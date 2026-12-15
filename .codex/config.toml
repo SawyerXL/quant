@@ -1,0 +1,7 @@
+# Project-local Codex config (loaded when /root/quant is trusted).
+# Red-team role only: read-only, no network, no production writes.
+sandbox_mode = "read-only"
+approval_policy = "on-request"
+
+[sandbox_workspace_write]
+network_access = false
