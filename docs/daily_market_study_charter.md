@@ -21,8 +21,11 @@
 |---|---|---|
 | 18:15（交易日） | 快照 `scripts/market_daily_study.py` → `logs/market_daily_study.csv` | cron 自动 |
 | 18:20（交易日） | 状态预测 `scripts/market_state_forecast.py`：登记次日 \|上证收益\| ≥1% / ≥1.5% 概率 → `logs/state_forecast_ledger.csv`；同时结算前一交易日 | cron 自动 |
-| 18:25（交易日） | 方向台账机评 `scripts/prediction_ledger.py` → `logs/prediction_score.json` | cron 自动 |
+| 18:25（交易日） | 方向台账 `scripts/prediction_ledger.py auto-base/score/report` → `logs/prediction_score.json`（h=1；2026-12-18 起自适应校准，h=5 自动预测暂时下线） | cron 自动 |
+| 19:45（交易日） | 科创50专项台账 `scripts/prediction_ledger_588000.py`（target=588000/000688；ETF晚场后） | cron 待安装 |
+| 22:48（每日） | 消息面预检 `scripts/news_precheck.py --date <今天> --lookback 1`（人工盘前预检前置） | cron 待安装 |
 | 盘后 | 阅读快照 + 分析（宽度/波动/位置/情绪） | 人工/会话 |
+| 次日 09:05 | `scripts/gap_nowcast.py --apply`（09:03 快照后；09:03–09:30 前）更新当日 gap 腿 | cron 待安装 |
 | 次日 09:30 前 | 登记方向预测 `scripts/prediction_ledger.py register` | 会话 |
 | 目标日收盘后 | 结算 `prediction_ledger.py score`，月度 `report` | 会话 |
 
@@ -33,6 +36,11 @@
 2. 登记后不可修改；确需更正=新登记一条（旧的保留）。
 3. 必填：p_up（概率）、direction、confidence、rationale（机制/证据）、
    features（当次快照关键值）；features_hash 自动生成。
+   - **v2（2026-11-24）**：可选登记 `p_gap_up` / `p_intra_up`（仅 h=1），
+     把“开盘/前收”和“收盘/开盘”分开；不登记则留空，不回填。
+   - `edge_status` 必须显式：`MODEL` / `NO_EDGE` / `EVENT` / `BASE_RATE`。
+     auto-base 一律 `NO_EDGE`，不得把基准率写成方向观点。
+   - `breadth_*` 自动带 T-1 收盘广度；只记录，未证明预测力前不进入概率。
 4. **没有优势时登记基准率**（regime 条件化），不许为了"像个预测"编方向。
 
 ## 4. 评分与判据
@@ -43,6 +51,9 @@
 - **技能成立门槛（出数前锁）**：≥60 条有效预测 且 Brier 优于基准率基线
   的幅度 > 1×SE（SE 用配对差分的样本标准误）且方向命中率 > 基准 + 1×SE。
   未达标 → 只记录，不改任何交易。
+- **v2 三腿（2026-11-24）**：close/gap/intra 分别评分；每腿都必须独立过
+  n≥60 与 Brier>1×SE 门槛。收盘方向是抛硬币不等于 gap 也是；不得用合并
+  样本量给单腿背书。详见 `docs/prediction_ledger_v2.md`。
 - **状态预测轨道（2026-10-22 起）**：目标不是方向，而是"次日波动幅度"
   （`abs_ret ≥ 1% / 1.5%`），依据是已知的波动聚集结构。条件基准率三档：
   C1 大波动日（今日 |ret|≥1%）、C2 vol20 当前值 ±2.5pp 档、C3 MA200 距离
@@ -133,8 +144,8 @@
 | 22:35 | `news_capture.py` 抓 CCTV/全球快讯 |
 | 22:40 后 | `news_event_ledger.py` 产当日候选事件（只读，候选非信号） |
 | 次日 09:03 | 盘前检查把隔夜外盘/消息映射为**跳空提示**，不改收盘方向 |
-| **预测登记前** | **必须跑 `news_precheck.py --date <公告日> --lookback 1`**；全量扫描 `news_feed` 的 material=1 与 policy 关键词命中，无事件也要有 `no_material_event`；禁止只看前一日事件文件或新闻尾部 |
-| 09:30 前 | 预测卡必须含 A/B/C 三层；B 层无事件写“无重大事件” |
+| **预测登记前** | **必须跑 `news_precheck.py --date <公告日> --lookback 1`**；全量扫描 `news_feed` 的 material=1 与 policy 关键词命中，无事件也要有 `no_material_event`；禁止只看前一日事件文件或新闻尾部。**预检文件 mtime 必须早于预测登记时间；晚于登记的预检不算数，必须重跑预检并重新登记**（2026-11-02 实锤：11-01 预检 19:52 晚于 19:37/19:44 两次登记，15:12/16:22 央行/证监会会议靠人工补入）。可执行检查：`python scripts/prediction_preflight.py --market-date <目标日>`，FAIL 不登记 |
+| 09:30 前 | 预测卡必须含 A/B/C 三层；B 层无事件写“无重大事件”。**若预测在美股收盘前登记，09:03 后必须二选一：显式确认不修改，或登记 preopen 修订；否则复盘标 `preopen_unconfirmed`，不得当作最终预测** |
 | 收盘后 | `news_event_outcome.py` 计算 T+1 开盘入场的 gap/1d/5d/20d → `logs/news_event_outcomes.csv`；未来 bar 不足记 None/pending，不写 0；通过闸门才登记为研究假设 |
 
 ### 6.5 禁止事项（新增）
@@ -147,7 +158,9 @@
 
 ### 6.6 外围消息/隔夜映射（2026-10-26 用户要求）
 
-**09:03 盘前必须记录以下快照（`preopen_check.py` / `overnight_market`）**：
+**09:03 盘前必须记录以下快照（`preopen_check.py` / `overnight_market`）**——
+落盘 `logs/preopen_snapshot_YYYYMMDD.json`；`prediction_preflight.py` 读它，
+缺失/早于 09:00 给告警（不 fail，外部源可能故障，但“没看外围就确认”必须可见）：
 
 | 维度 | 字段 |
 |---|---|
@@ -169,6 +182,11 @@
    入场做条件评估。
 5. `live` 盘中快照必须标 `as_of`，不能当收盘；09:03 的收盘快照才可
    用于次日预测的正式记录。
+6. **外盘冲突必须标两可**：当“离岸中国 ADR/FXI/KWEB 偏多”与
+   “SOX/纳指偏空”同时出现时，输出“gap 两可/高波动”，并分开写
+   大盘/价值与成长/小盘；不得压成单边“高开预期”
+   （2026-11-03 实锤：ADR 偏多 + SOX -3.37% → 上证 gap -0.37%，
+   科创50 -1.04%，但上证50 +0.10%）。
 
 **可回测外围事件 schema（补充）**：
 `event_time/source/category(US_index|Fed|tariff|sanction|oil|USDCNH|Asia)/
