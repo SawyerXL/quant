@@ -33,6 +33,8 @@ PATH=/usr/local/bin:/usr/bin:/bin
 45 15 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/settle_t_signals.py >> /root/quant/logs/cron_t_settle.log 2>&1
 # 盘前检查: 数据完整性+MA10触发清单+外盘跳空提示(9:03, 邮件送达)
 3 9 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/preopen_check.py >> /root/quant/logs/cron_preopen.log 2>&1
+# gap多特征nowcast(2026-12-18实装; 09:05在09:03快照之后; 更新当日gap腿)
+5 9 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/gap_nowcast.py --apply >> /root/quant/logs/cron_preopen.log 2>&1
 # QMT终端登录探针(2026-10-28 快照6连败后补): 09:10盘前/14:55快照前; 未登录=告警
 10 9 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/qmt_health_alert.py >> /root/quant/logs/cron_qmt_health.log 2>&1
 55 14 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/qmt_health_alert.py >> /root/quant/logs/cron_qmt_health.log 2>&1
@@ -68,6 +70,8 @@ PATH=/usr/local/bin:/usr/bin:/bin
 20 18 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/market_state_forecast.py >> /root/quant/logs/cron_state_forecast.log 2>&1 && /root/quant/.venv/bin/python scripts/market_state_forecast.py --score >> /root/quant/logs/cron_state_forecast.log 2>&1
 # 预测台账结算(研究轨道; 18:15快照之后)
 25 18 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/prediction_ledger.py auto-base >> /root/quant/logs/cron_prediction.log 2>&1 && /root/quant/.venv/bin/python scripts/prediction_ledger.py score >> /root/quant/logs/cron_prediction.log 2>&1 && /root/quant/.venv/bin/python scripts/prediction_ledger.py report >> /root/quant/logs/cron_prediction.log 2>&1
+# ETF专项预测台账(2026-12-18; 588000/000688/159530/588170; 19:45在ETF晚场19:37更新之后)
+45 19 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/prediction_ledger_588000.py auto-base >> /root/quant/logs/cron_prediction.log 2>&1 && /root/quant/.venv/bin/python scripts/prediction_ledger_588000.py score >> /root/quant/logs/cron_prediction.log 2>&1 && /root/quant/.venv/bin/python scripts/prediction_ledger_588000.py report >> /root/quant/logs/cron_prediction.log 2>&1
 # regime 前向纸面(月度; 1日08:00 刷新面板+记录上一完整月; 只读不交易)
 0 8 1 * * cd /root/quant && /root/quant/.venv/bin/python scripts/regime_data_build.py --refresh >> /root/quant/logs/cron_regime_panel.log 2>&1 && /root/quant/.venv/bin/python scripts/regime_forward_paper.py >> /root/quant/logs/cron_regime_forward.log 2>&1
 # tick采集新鲜度(Windows 15:10任务; 18:20 SSH只读检查)
@@ -77,6 +81,8 @@ PATH=/usr/local/bin:/usr/bin:/bin
 40 22 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/check_tick_freshness.py >> /root/quant/logs/cron_tick_check.log 2>&1
 # 消息面候选事件台账(2026-10-26 用户三层预测纪律; 22:35 CCTV之后, 每日含周末)
 45 22 * * * cd /root/quant && /root/quant/.venv/bin/python scripts/news_event_ledger.py >> /root/quant/logs/cron_news_ledger.log 2>&1
+# 消息面预检(2026-12-18补链; 22:48事件台账之后, 每日含周末; 供次日prediction_preflight)
+48 22 * * * cd /root/quant && /root/quant/.venv/bin/python scripts/news_precheck.py --date $(date +\%Y-\%m-\%d) --lookback 1 >> /root/quant/logs/cron_news_ledger.log 2>&1
 # 消息事件结果台账(2026-10-27; 22:45候选之后; T+1开盘口径; 只读不下单)
 50 22 * * * cd /root/quant && /root/quant/.venv/bin/python scripts/news_event_outcome.py >> /root/quant/logs/cron_news_outcome.log 2>&1
 # 消息层采集(2026-10-18; 新浪全球快讯每小时, 22:35 加新闻联播; 含周末)
