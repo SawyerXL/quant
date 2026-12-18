@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # coding: utf-8
-"""科创50专项预测台账（588000 / 000688；2026-12-18 立项）。
+"""高波动 ETF 专项预测台账（588000 / 000688 / 159530 / 588170；2026-12-18）。
 
-主台账只预测上证 SH000001，无法评估 588000/科创50 的预测准确率。
-本台账复用 prediction_ledger v2 的三腿口径（close/gap/intra）+ 自适应校准，
-新增 target 列支持 588000 ETF 与 000688 指数；特征记录 MA20/MA200 距离、
-vol20 及当日 09:03 preopen snapshot 的 SOX/USDCNH 等。
+主台账只预测上证 SH000001，无法评估用户重点交易的科创50/机器人/半导体 ETF。
+本台账复用 prediction_ledger v2 三腿口径（close/gap/intra）+ 自适应校准，
+新增 target 列；特征记录 MA20/MA200 距离、vol20 及 09:03 preopen snapshot
+的 SOX/USDCNH 等；额外记录每日 high/low/range 供后续做T研究。
 只做测量；不接策略、不下单。
 """
 from __future__ import annotations
@@ -27,11 +27,20 @@ import prediction_ledger as pl  # noqa: E402
 
 LEDGER = ROOT / "logs" / "prediction_ledger_588000.csv"
 SCORE = ROOT / "logs" / "prediction_score_588000.json"
-TARGETS = ("588000", "000688")
+TARGETS = ("588000", "000688", "159530", "588170")
+TARGET_INFO = {
+    "588000": {"name": "科创50ETF华夏", "local": "588000"},
+    "000688": {"name": "科创50指数", "local": "SH000688"},  # 不能读同名个股 000688
+    "159530": {"name": "机器人ETF易方达", "sina": "sz159530"},
+    "588170": {"name": "科创半导体ETF华夏", "sina": "sh588170",
+               "splits": [("2026-07-06", 3.0)]},  # 新浪未复权 1:3 拆分
+}
 # 000688 在 daily/ 与个股 000688(国城矿业) 同名；指数必须用 SH000688 键，
 # 防止读到个股价格（闸门十五/身份检查）。
 FILE_CODE = {"588000": "588000", "000688": "SH000688"}
-COLS = pl.COLS + pl.COLS_V3 + ["target"]
+COLS = pl.COLS + pl.COLS_V3 + ["target", "target_name",
+                               "outcome_high_pct", "outcome_low_pct",
+                               "outcome_range_pct"]
 
 
 def _read(path: Path | None = None) -> pd.DataFrame:
@@ -48,21 +57,75 @@ def _read(path: Path | None = None) -> pd.DataFrame:
     return df.reindex(columns=COLS)
 
 
+def _append_today_from_sina(d: pd.DataFrame, sym: str, code: str) -> pd.DataFrame:
+    """新浪 ETF 日线 T-1 滞后；收盘后(>=15:30)用实时快照补当日 bar。"""
+    import requests
+    try:
+        r = requests.get(f"http://hq.sinajs.cn/list={sym}",
+                         headers={"Referer": "https://finance.sina.com.cn"},
+                         timeout=6)
+        r.encoding = "gb2312"
+        parts = r.text.split('"')[1].split(",")
+        if len(parts) < 32 or not parts[30]:
+            return d
+        snap_date, t_str = parts[30], parts[31] if len(parts) > 31 else ""
+        if t_str and t_str < "15:30:00":
+            return d
+        t = pd.Timestamp(snap_date)
+        if t in d.index:
+            return d
+        o, hi, lo, cur = float(parts[1]), float(parts[4]), float(parts[5]), float(parts[3])
+        if not (o > 0 and hi >= lo and cur > 0):
+            return d
+        row = pd.DataFrame([{"date": t, "open": o, "high": hi, "low": lo,
+                             "close": cur, "code": code}])
+        row = row.set_index("date")
+        return pd.concat([d, row]).sort_index()
+    except Exception:
+        return d
+
+
+def _apply_splits(d: pd.DataFrame, code: str) -> pd.DataFrame:
+    """按公告把拆分日前价格除以比例；新浪 ETF 日线未做份额复权。"""
+    for split_date, ratio in TARGET_INFO.get(str(code), {}).get("splits", []):
+        mask = d.index < pd.Timestamp(split_date)
+        for c in ("open", "high", "low", "close"):
+            if c in d.columns:
+                d.loc[mask, c] = d.loc[mask, c] / ratio
+    return d
+
+
 def _ohlc(code: str, end: str | None = None) -> pd.DataFrame:
-    file_code = FILE_CODE.get(str(code), str(code))
-    frames = []
-    for yr in range(2018, date.today().year + 2):
-        p = Path(f"/data/quant_data_store/daily/{yr}/{file_code}.parquet")
-        if p.exists():
-            frames.append(pd.read_parquet(p))
-    if not frames:
-        return pd.DataFrame(columns=["open", "high", "low", "close"])
-    d = pd.concat(frames, ignore_index=True).drop_duplicates("date")
-    d["date"] = pd.to_datetime(d["date"])
-    for c in ("open", "high", "low", "close"):
-        if c in d.columns:
+    code = str(code)
+    info = TARGET_INFO.get(code, {})
+    if "local" in info:
+        file_code = info["local"]
+        frames = []
+        for yr in range(2018, date.today().year + 2):
+            p = Path(f"/data/quant_data_store/daily/{yr}/{file_code}.parquet")
+            if p.exists():
+                frames.append(pd.read_parquet(p))
+        if not frames:
+            return pd.DataFrame(columns=["open", "high", "low", "close"])
+        d = pd.concat(frames, ignore_index=True).drop_duplicates("date")
+        d["date"] = pd.to_datetime(d["date"])
+        for c in ("open", "high", "low", "close"):
+            if c in d.columns:
+                d[c] = pd.to_numeric(d[c], errors="coerce")
+        d = d.dropna(subset=["open", "close"]).set_index("date").sort_index()
+    elif "sina" in info:
+        import akshare as ak
+        d = ak.fund_etf_hist_sina(symbol=info["sina"])
+        d["date"] = pd.to_datetime(d["date"])
+        for c in ("open", "high", "low", "close"):
             d[c] = pd.to_numeric(d[c], errors="coerce")
-    d = d.dropna(subset=["open", "close"]).set_index("date").sort_index()
+        d = d.sort_values("date").drop_duplicates("date").set_index("date")
+        # 588170 拆分前价格必须除以比例；否则出现 -66.7% 假跌污染 MA/基准率
+        d = _apply_splits(d, code)
+        d = d.dropna(subset=["open", "close"]).sort_index()
+        d = _append_today_from_sina(d, info["sina"], code)
+    else:
+        return pd.DataFrame(columns=["open", "high", "low", "close"])
     if end:
         d = d[d.index <= pd.Timestamp(end)]
     return d
@@ -140,9 +203,10 @@ def auto_base(ledger_path: Path | None = None) -> list[dict]:
     out = []
     snap = _snapshot_feats(today)
     for code in TARGETS:
+        info = TARGET_INFO[code]
         o = _ohlc(code)
         if len(o) < 200 or str(o.index[-1].date()) != today:
-            print(f"{code}: 最新bar {str(o.index[-1].date()) if len(o) else '?'} != 今天 {today} → 跳过")
+            print(f"{code} {info['name']}: 最新bar {str(o.index[-1].date()) if len(o) else '?'} != 今天 {today} → 跳过")
             continue
         has = hist[(hist["target"].astype(str) == code)
                    & (hist["market_date"].astype(str) == target)
@@ -178,7 +242,8 @@ def auto_base(ledger_path: Path | None = None) -> list[dict]:
                     ";auto=base" +
                     f";p_raw={raw_p:.3f};calib_shrink={cdiag['shrink']:.2f};calib_n={cdiag['n']}")
         rationale = (
-            f"588000专项 auto base rate: target={code} MA200{'下方' if below else '上方'} "
+            f"ETF专项 auto base rate: target={code}({info['name']}) "
+            f"MA200{'下方' if below else '上方'} "
             f"h=1 raw P(close up)={raw_p:.1%} (n={n}); calibrated={p:.1%} "
             f"(shrink={cdiag['shrink']:.2f}, n={cdiag['n']}); "
             f"P(gap up)={pg_raw:.1%} (n={ng})→{pg:.1%}; "
@@ -195,10 +260,12 @@ def auto_base(ledger_path: Path | None = None) -> list[dict]:
             p_intra_up_raw=pi_raw, calibration_shrink=cdiag["shrink"],
             calibration_n=cdiag["n"])
         rec["target"] = code
+        rec["target_name"] = info["name"]
         _append(rec, ledger_path)
         out.append(rec)
-        print(f"登记 {code} {target}: close={p:.3f} raw={raw_p:.3f} "
-              f"shrink={cdiag['shrink']:.2f} gap={pg:.3f} intra={pi:.3f}")
+        print(f"登记 {code}({info['name']}) {target}: close={p:.3f} "
+              f"raw={raw_p:.3f} shrink={cdiag['shrink']:.2f} "
+              f"gap={pg:.3f} intra={pi:.3f}")
     return out
 
 
@@ -227,6 +294,8 @@ def score(ledger_path: Path | None = None) -> int:
         prev_close = float(o["close"].iloc[pos - 1])
         op = float(o["open"].iloc[pos])
         cl = float(o["close"].iloc[pos])
+        hi = float(o["high"].iloc[pos]) if "high" in o.columns else np.nan
+        lo = float(o["low"].iloc[pos]) if "low" in o.columns else np.nan
         if all(np.isfinite(x) and x > 0 for x in (prev_close, op, cl)):
             df.at[i, "outcome_pct"] = round((cl / prev_close - 1) * 100, 2)
             df.at[i, "outcome_up"] = int(cl > prev_close)
@@ -235,6 +304,10 @@ def score(ledger_path: Path | None = None) -> int:
             df.at[i, "outcome_gap_up"] = int(op > prev_close)
             df.at[i, "outcome_intra_pct"] = round((cl / op - 1) * 100, 2)
             df.at[i, "outcome_intra_up"] = int(cl > op)
+            if np.isfinite(hi) and np.isfinite(lo) and lo > 0:
+                df.at[i, "outcome_high_pct"] = round((hi / prev_close - 1) * 100, 2)
+                df.at[i, "outcome_low_pct"] = round((lo / prev_close - 1) * 100, 2)
+                df.at[i, "outcome_range_pct"] = round((hi / lo - 1) * 100, 2)
             df.at[i, "scored_at"] = datetime.now().isoformat(timespec="seconds")
     df.to_csv(path, index=False)
     n = int(pd.to_numeric(df["outcome_up"], errors="coerce").notna().sum())
@@ -260,7 +333,12 @@ def report(ledger_path: Path | None = None, out: Path | None = None) -> dict:
             "intra": pl.leg_stats(x, "p_intra_up", "outcome_intra_up"),
         }
         out_d["targets"][code] = {"n": int(len(x)), "legs": legs,
-                                  "latest": x["market_date"].max() if len(x) else None}
+                                  "latest": x["market_date"].max() if len(x) else None,
+                                  "name": TARGET_INFO[code]["name"]}
+        if "outcome_range_pct" in x.columns:
+            rng = pd.to_numeric(x["outcome_range_pct"], errors="coerce").dropna()
+            if len(rng):
+                out_d["targets"][code]["mean_range_pct"] = round(float(rng.mean()), 2)
     if out:
         Path(out).write_text(json.dumps(out_d, ensure_ascii=False, indent=1) + "\n",
                              encoding="utf-8")

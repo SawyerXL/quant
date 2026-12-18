@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
@@ -112,11 +113,28 @@ def test_588000_ledger_auto_base_and_report(tmp_path, monkeypatch):
             return pd.Timestamp("2026-12-18").date()
     monkeypatch.setattr(pl588, "date", _D)
     rows = pl588.auto_base(ledger)
-    assert len(rows) == 2
+    assert len(rows) == 4
     df = pd.read_csv(ledger, dtype={"target": str})
-    assert set(df["target"]) == {"588000", "000688"}
+    assert set(df["target"]) == {"588000", "000688", "159530", "588170"}
     assert (df["horizon_d"] == 1).all()
     assert all("ma200_dist_pct" in str(x) and "sox_prev_pct" in str(x)
                for x in df["features"])
+    assert "科创半导体ETF华夏" in set(df["target_name"])
     rep = pl588.report(ledger)
-    assert set(rep["targets"].keys()) == {"588000", "000688"}
+    assert set(rep["targets"].keys()) == {"588000", "000688", "159530", "588170"}
+
+
+def test_588170_split_adjustment():
+    idx = pd.to_datetime(["2026-07-02", "2026-07-03", "2026-07-06", "2026-07-07"])
+    d = pd.DataFrame({"open": [3.7, 3.6, 1.2, 1.25],
+                      "high": [3.8, 3.7, 1.3, 1.3],
+                      "low": [3.6, 3.5, 1.19, 1.2],
+                      "close": [3.7, 3.6, 1.2, 1.25]}, index=idx)
+    a = pl588._apply_splits(d.copy(), "588170")
+    assert a.loc[idx[1], "close"] == pytest.approx(1.2)
+    assert a.loc[idx[2], "close"] == pytest.approx(1.2)
+    assert a.loc[idx[3], "close"] == pytest.approx(1.25)
+    assert (a["close"].pct_change().dropna().abs() < 0.05).all()
+    # 159530 不调整
+    b = pl588._apply_splits(d.copy(), "159530")
+    assert b.equals(d)

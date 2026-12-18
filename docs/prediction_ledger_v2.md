@@ -18,7 +18,7 @@
 | 目标日 09:03–09:30 | 人工/模型确认或修订，`register --preopen-confirmed` | 新台账行（旧行保留） |
 | 目标日收盘后 | `score` 结算 close/gap/intra | 只填观测值，不改预测 |
 | 每日 18:25 | `report` | `logs/prediction_score.json` v2 |
-| 每日 19:45（ETF晚场数据后） | `prediction_ledger_588000.py auto-base/score/report` | `logs/prediction_ledger_588000.csv`、`prediction_score_588000.json`（target=588000/000688） |
+| 每日 19:45（ETF晚场数据后） | `prediction_ledger_588000.py auto-base/score/report` | `logs/prediction_ledger_588000.csv`、`prediction_score_588000.json`（target=588000/000688/159530/588170） |
 
 ## 字段
 
@@ -128,8 +128,9 @@ python scripts/prediction_eval.py
   仍差于 0.5 常值 0.25；生产 auto-base 在 n≥30 后自动向 0.5 收缩。
 - gap 多特征：`logs/gap_multifeature_20261218.{json,md}` OOS Brier 0.1931，
   n=1444，PASS_DEPLOY_CANDIDATE；`gap_nowcast.py` 已实装。
-- 588000 专项：`prediction_ledger_588000.py` 已实装（target 588000/000688，
-  000688 用 `SH000688` 指数键，禁止读同名个股 000688）。
+- ETF 专项：`prediction_ledger_588000.py` 已实装（target 588000/000688/159530/588170；
+  000688 用 `SH000688` 指数键，588170 拆分前价格按 1:3 复权，159530/588170 走新浪
+  ETF 历史+收盘后实时补当日；额外记录 high/low/range 供做T研究）。
 - 5 日自动预测暂时下线；历史行保留评估（Brier 0.2653 vs 0.25）。
 
 ## 2026-11-24 基线（迁移后首次报告）

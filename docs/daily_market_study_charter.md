@@ -22,7 +22,7 @@
 | 18:15（交易日） | 快照 `scripts/market_daily_study.py` → `logs/market_daily_study.csv` | cron 自动 |
 | 18:20（交易日） | 状态预测 `scripts/market_state_forecast.py`：登记次日 \|上证收益\| ≥1% / ≥1.5% 概率 → `logs/state_forecast_ledger.csv`；同时结算前一交易日 | cron 自动 |
 | 18:25（交易日） | 方向台账 `scripts/prediction_ledger.py auto-base/score/report` → `logs/prediction_score.json`（h=1；2026-12-18 起自适应校准，h=5 自动预测暂时下线） | cron 自动 |
-| 19:45（交易日） | 科创50专项台账 `scripts/prediction_ledger_588000.py`（target=588000/000688；ETF晚场后） | cron 待安装 |
+| 19:45（交易日） | ETF专项台账 `scripts/prediction_ledger_588000.py`（target=588000/000688/159530/588170；ETF晚场后） | cron 待安装 |
 | 22:48（每日） | 消息面预检 `scripts/news_precheck.py --date <今天> --lookback 1`（人工盘前预检前置） | cron 待安装 |
 | 盘后 | 阅读快照 + 分析（宽度/波动/位置/情绪） | 人工/会话 |
 | 次日 09:05 | `scripts/gap_nowcast.py --apply`（09:03 快照后；09:03–09:30 前）更新当日 gap 腿 | cron 待安装 |

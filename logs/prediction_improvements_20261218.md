@@ -36,14 +36,18 @@
 - 风险提示：校准分箱显示高概率桶偏乐观（>=.60 预测均值 75.6% vs 实际 67.6%），
   极端概率不宜按字面解读。
 
-## 3. 科创50/588000 专项台账（priority 3）
+## 3. ETF 专项台账（588000/000688/159530/588170；2026-12-18 扩项）
 
-- `scripts/prediction_ledger_588000.py`：target=588000 与 000688（000688 必须读
-  `SH000688` 指数键，已防止读成同名个股 000688）。
+- `scripts/prediction_ledger_588000.py`：target=588000、000688、159530、588170。
+  - 000688 必须读 `SH000688` 指数键（已防止同名个股 000688）；
+  - 588170 新浪 ETF 日线未复权，2026-07-06 前价格按 1:3 拆分复权；
+  - 159530/588170 走 `ak.fund_etf_hist_sina` + 收盘后实时快照补当日；
+  - 588000/000688 走本地日线库。
 - 三腿 close/gap/intra、自适应校准、特征含 MA20/MA200 距离、vol20、09:03 snapshot
-  的 SOX/纳指/A50/USDCNH；输出 `logs/prediction_ledger_588000.csv`、
+  的 SOX/纳指/A50/USDCNH；额外记录 `outcome_high_pct / outcome_low_pct /
+  outcome_range_pct` 供后续做T研究；输出 `logs/prediction_ledger_588000.csv`、
   `logs/prediction_score_588000.json`。
-- 首次自动登记需今日 19:37 ETF 数据更新后运行（cron 待用户批准；可手动执行
+- 首次自动登记需今日 19:37 数据更新后运行（cron 待用户批准；可手动执行
   `python scripts/prediction_ledger_588000.py auto-base`）。
 
 ## 4. 消息面预检补链（priority 4）
