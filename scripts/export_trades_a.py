@@ -111,8 +111,8 @@ def get_rebal_dates(calendar):
 
 
 def _min_lot(code: str) -> int:
-    """科创板（688开头）最小手数200股，其他100股。"""
-    return 200 if str(code).startswith("688") else 100
+    """科创板（688/689开头，含CDR）最小200股，其他100股。"""
+    return 200 if str(code).startswith(("688", "689")) else 100
 
 
 def main():

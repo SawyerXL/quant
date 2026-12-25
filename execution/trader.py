@@ -621,7 +621,7 @@ class Trader:
 
         target_shares = {
             code: (lambda lot: int((cap * w / current_price[code]) // lot) * lot)(
-                200 if str(code).startswith("688") else MIN_LOT
+                200 if str(code).startswith(("688", "689")) else MIN_LOT
             )
             for code, w in target_weights.items()
             if current_price.get(code)

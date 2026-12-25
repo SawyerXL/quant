@@ -26,7 +26,7 @@ from monitoring.alerts import send_alert
 
 logger.add("logs/signal_a_v2_{time:YYYY-MM-DD}.log", rotation="1 day", retention="365 days")
 
-TRACK_A_CAPITAL = 1_000_000  # 2026-09-02 摊平口径定案: 股票100万(2组×50万, 过渡期单日历按全量生成; 摊平日历部署后按组50万拆分) + CB60万
+TRACK_A_CAPITAL = 300_000  # 2026-09-02 摊平口径定案: 股票100万(2组×50万, 过渡期单日历按全量生成; 摊平日历部署后按组50万拆分) + CB60万
 N_HOLDINGS      = 30
 MAX_VOL20       = 5.0   # v2.1 拥挤度过滤: 剔除20日波动率>5%的票(严格口径, 不含最近一日)
 MA10_EXIT_DAYS  = 4   # 2026-09-02 权威口径对齐(v2.3 MA10-4d; 原=3是遗留偏差, ptrade决策点4)
@@ -98,7 +98,7 @@ def _fill_missing_shares(holdings, shares, prices, capital):
             continue
         p = prices.get(code)
         if p and not np.isnan(float(p)) and float(p) > 0:
-            min_lot = 200 if code.startswith("688") else 100
+            min_lot = 200 if code.startswith(("688", "689")) else 100
             out[code] = int(budget / float(p) / min_lot) * min_lot
     return out
 
@@ -134,7 +134,7 @@ def _select_top_turnover(amt_panel, prices, capital, n=60, exclude=None):
             pass
         p = prices.get(code)
         if p and not pd.isna(p) and p > 0:
-            min_lot = 200 if str(code).startswith("688") else 100
+            min_lot = 200 if str(code).startswith(("688", "689")) else 100
             if p * min_lot <= budget:
                 affordable.append(code)
     return affordable[:n]
@@ -147,7 +147,7 @@ def _calc_shares(holdings, prices, total_capital):
         price = prices.get(code)
         if price and not np.isnan(float(price)) and float(price) > 0:
             capital  = total_capital / n
-            min_lot  = 200 if str(code).startswith("688") else 100
+            min_lot  = 200 if str(code).startswith(("688", "689")) else 100
             lots     = int(capital / float(price) / min_lot)
             shares[code] = lots * min_lot
         else:

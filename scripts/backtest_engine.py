@@ -25,7 +25,7 @@ from scripts.backtest_config import BacktestConfig
 def limit_status(panel, idx, code):
     """涨跌停判定(F区P1, 2026-09-29): 返回 "up"/"down"/None。
     涨停价/跌停价=昨收×(1±幅度)四舍五入到0.01(交易所口径), 收盘触及=封板。
-    幅度按板块: 688/300/301=20%, 8xx/4xx/920=30%(北交所), 其余=10%。
+    幅度按板块: 68x/30x=20%, 8xx/4xx/920=30%(北交所), 其余=10%。
     盲区声明: ST 5% 不区分(无历史ST库, P3降级已判; pool30罕见ST)。
     昨收取 idx 之前最后一个有效收盘(ffill 语义, 停牌无昨收→None)。
     模块级(可单测); 引擎内经 _limit_status 闭包调用。"""
@@ -45,7 +45,7 @@ def limit_status(panel, idx, code):
         return None
     c = str(code)
     pct = 0.30 if (c.startswith("8") or c.startswith("4") or c.startswith("92")) \
-        else 0.20 if (c.startswith("688") or c.startswith("300") or c.startswith("301")) \
+        else 0.20 if (c.startswith("68") or c.startswith("30")) \
         else 0.10
     up_lim = round(prev * (1 + pct), 2)
     dn_lim = round(prev * (1 - pct), 2)
@@ -145,7 +145,7 @@ def apply_filters(pool_codes, panel, idx, config, return_tags=False,
     return selected
 
 
-def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, open_panel=None, cash_asset_ret=None, pit_members=None, universe_members=None, exclude_map=None):
+def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, open_panel=None, cash_asset_ret=None, pit_members=None, universe_members=None, exclude_map=None, force_exit_map=None):
     """
     主回测引擎。open_panel 可选(ma10_exit_delay=True 时用于次日开盘卖价)。
     cash_asset_ret: 现金资产的日收益序列(如国债ETF), 传入则现金部分按该资产计收益
@@ -153,6 +153,8 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
     pit_members: {date_str: [codes]} — pool_style="pit800" 时池=该日PIT成员
     universe_members: {date_str: [codes]} — amount 池的选股宇宙限制
       (PIT-800 复刻实盘; None=全面板, 行为不变)
+    force_exit_map: {date_str: set(codes)} — 质量卖出: 当日强制退出已持有的
+      坏票, 并禁止当日新买 (默认 None=行为不变; 2026-11-13 质量 exit 研究)。
     (2026-09-08 T3: A0 重建为同引擎退化臂, 池语义与臂端同路径)。
     返回: (nav_series, metrics_dict)
     """
@@ -186,6 +188,7 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
     cooldown_until = {}  # ma10_reentry_cool: code -> 解冻日索引
 
     trade_count = 0; total_sells = 0; total_buys = 0
+    force_exit_sells = 0  # quality exit 真正卖出的持仓数（不是坏票全集大小）
     exit_ma10_sells = 0.0    # MA10/止损退出的权重和(换手分解诊断用)
     rotation_sells = 0.0     # 调仓轮换卖出的权重和(2026-09-06 换手口径对齐)
     rebal_sells = 0.0        # 调仓轮换卖出的权重和
@@ -196,6 +199,7 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
     lot_skip_total = 0           # lot约束: 买不起一手被跳过的票次数
     limit_up_blocked = 0         # 涨跌停闸: 涨停买不进跳过的次数(F区P1)
     limit_down_blocked = 0       # 涨跌停闸: 跌停卖不出顺延的次数
+    max_turnover_capped = 0      # live-signal MAX_TURNOVER=0.50 生效次数
     exposure_ts = []             # 敞口诊断: (date, 实际权重, 目标权重, nav)
     skip_ts = []                 # 敞口诊断: (date, 该调仓跳票数)
     # MA10重入冷却: code -> 冷却截止日索引(2026-09-02 修复: 原引用未定义
@@ -555,17 +559,21 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
                 if getattr(config, "ma10_reentry_cool", 0) > 0 and i >= config.min_bars:
                     pool = [c for c in pool if cooldown_until.get(c, -1) <= i]
                 old_set = set(cur_weights.keys())
-                exclude = exclude_map.get(date_str, set()) if exclude_map else None
+                exclude = set(exclude_map.get(date_str, set())) if exclude_map else set()
+                force_bad = set(force_exit_map.get(date_str, set())) if force_exit_map else set()
+                if force_bad:
+                    exclude |= force_bad
+                exclude = exclude or None
                 selected, sel_tags = apply_filters(
                     pool, panel, i, config, return_tags=True,
-                    exclude=exclude, held=old_set)
+                    exclude=exclude, held=(set() if force_bad else old_set))
                 n = min(len(selected), config.pool_size)
                 # rank buffer: 旧持仓排名在池子规模×mult 以内者保留(进N出N×mult)
                 # 2026-09-02 修复: old_set原先在此块之后定义, 开启即NameError
                 rbm = getattr(config, "rank_buffer_mult", 1.0)
                 if rbm > 1.0 and i >= config.min_bars:
                     exit_rank = int(config.pool_size * rbm)
-                    keep_old = [c for c in pool[:exit_rank] if c in old_set and c not in selected]
+                    keep_old = [c for c in pool[:exit_rank] if c in old_set and c not in selected and c not in force_bad]
                     for c in keep_old:
                         if c in panel.columns:
                             selected.append(c)
@@ -586,44 +594,78 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
                             limit_down_blocked += 1
                             new_set.add(c)
 
+                # live-signal MAX_TURNOVER 对齐(2026-11-09): 实盘
+                # daily_signal_a_v2 在 (买+卖)/(2*N) > 0.50 时只替换
+                # 最差的 max_replace 只，保留其余旧持仓。None=关闭。
+                live_buy_list = None
+                max_turn = getattr(config, "max_turnover", None)
+                if max_turn is not None and n:
+                    _buys = [c for c in selected[:n] if c not in old_set]
+                    _sells = [c for c in old_set if c not in new_set]
+                    _turn = (len(_buys) + len(_sells)) / (2.0 * config.pool_size)
+                    if _turn > max_turn:
+                        max_replace = max(0, int(config.pool_size * max_turn))
+                        old_to_replace = [c for c in cur_weights
+                                          if c not in new_set]
+                        sell_cap = set(old_to_replace[:max_replace])
+                        keep_old = {c for c in (old_set - sell_cap) if c not in force_bad}
+                        buy_cap = [c for c in selected[:n]
+                                   if c not in keep_old][:max_replace]
+                        new_set = set((list(keep_old) + buy_cap)[:config.pool_size])
+                        live_buy_list = buy_cap
+                        max_turnover_capped += 1
+
+                if force_bad:
+                    new_set = {c for c in new_set if c not in force_bad}
                 # Keep existing weights for stocks that stay, cap at max_single
                 new_w = {}
                 # 切档显性化(2026-08-31): 换档降仓必须真卖并付佣金——
                 # 回测乘系数零成本与实盘分叉, 此前成本被系统性低估
                 tier_reduce = max(0.0, prev_pos_ratio - pos_ratio)
-                for c in old_set & new_set:
-                    w = cur_weights[c] * pos_ratio
-                    if w > config.max_single:
-                        w = config.max_single
-                    if tier_reduce > 0:
-                        sell_w = cur_weights[c] * (tier_reduce / prev_pos_ratio) if prev_pos_ratio > 0 else 0.0
-                        if not getattr(config, "exec_t1_open", False):
-                            total_commission_paid += sell_w * config.commission
-                            port_rets.iloc[i] -= sell_w * config.commission
-                        tier_sells += sell_w
-                    new_w[c] = w
-
-                # Remaining cash = pos_ratio - old_weights + excess from capping
-                remaining_cash = pos_ratio - sum(new_w.values())
-                new_only = [c for c in selected[:n] if c not in old_set]
-                # 涨跌停闸(2026-09-29): 涨停日禁买——跳过不重归一
-                # (与lot跳过同语义: 现金拖累, 实盘涨停买不进同构)
-                if config.limit_gate:
-                    _no = []
-                    for c in new_only:
-                        if _limit_status(c, i) == "up":
-                            limit_up_blocked += 1
-                            continue
-                        _no.append(c)
-                    new_only = _no
-                if new_only and remaining_cash > 0.01:
-                    w_per_base = min(config.max_position_pct, remaining_cash / len(new_only))
-                    for c in new_only:
-                        w = w_per_base
-                        # 过热股仓位打折
-                        if config.overheat_mode == "reduce" and overheat_tags.get(c, False):
-                            w *= config.overheat_position_ratio
+                if getattr(config, "equal_rebalance", False):
+                    # live-signal 等权: selected 全部 1/N（不是旧权重漂移）
+                    if not new_set:
+                        continue
+                    w_eq = pos_ratio / len(new_set)
+                    new_w = {c: w_eq for c in new_set}
+                    new_only = []
+                    remaining_cash = 0.0
+                else:
+                    for c in old_set & new_set:
+                        w = cur_weights[c] * pos_ratio
+                        if w > config.max_single:
+                            w = config.max_single
+                        if tier_reduce > 0:
+                            sell_w = cur_weights[c] * (tier_reduce / prev_pos_ratio) if prev_pos_ratio > 0 else 0.0
+                            if not getattr(config, "exec_t1_open", False):
+                                total_commission_paid += sell_w * config.commission
+                                port_rets.iloc[i] -= sell_w * config.commission
+                            tier_sells += sell_w
                         new_w[c] = w
+
+                    # Remaining cash = pos_ratio - old_weights + excess from capping
+                    remaining_cash = pos_ratio - sum(new_w.values())
+                    new_only = (live_buy_list if live_buy_list is not None
+                                else [c for c in selected[:n] if c not in old_set])
+                    # 涨跌停闸(2026-09-29): 涨停日禁买——跳过不重归一
+                    # (与lot跳过同语义: 现金拖累, 实盘涨停买不进同构)
+                    if config.limit_gate:
+                        _no = []
+                        for c in new_only:
+                            if _limit_status(c, i) == "up":
+                                limit_up_blocked += 1
+                                continue
+                            _no.append(c)
+                        new_only = _no
+                    if new_only and remaining_cash > 0.01:
+                        w_per_base = min(config.max_position_pct,
+                                         remaining_cash / len(new_only))
+                        for c in new_only:
+                            w = w_per_base
+                            # 过热股仓位打折
+                            if config.overheat_mode == "reduce" and overheat_tags.get(c, False):
+                                w *= config.overheat_position_ratio
+                            new_w[c] = w
 
                 # 逆波动率加权(2026-09-05 IC立项V1): 保持总权重=档位,
                 # 内部按1/vol20重分配(T-1严格); 单票上限由lot/max_position_pct兜底。
@@ -665,7 +707,7 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
                         if not px or pd.isna(px) or px <= 0:
                             del new_w[c]
                             continue
-                        lotsize = 200 if str(c).startswith("688") else config.lot_size
+                        lotsize = 200 if str(c).startswith(("688", "689")) else config.lot_size
                         shares = int((cap_value * new_w[c] / px) // lotsize) * lotsize
                         if shares <= 0:
                             lot_skip_total += 1
@@ -701,6 +743,8 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
                         total_buys += 1; trade_count += 1
                 # Remove tracking for sold stocks
                 for c in old_set - set(new_w.keys()):
+                    if force_bad and c in force_bad:
+                        force_exit_sells += 1
                     entry_prices.pop(c, None); days_below_ma10.pop(c, None)
                     trail_hwm.pop(c, None)   # 2026-09-02: 重买票不得继承旧高水位
                     rotation_sells += cur_weights.get(c, 0.0)
@@ -774,11 +818,13 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
 
     return nav, {
         "trades": trade_count, "buys": total_buys, "sells": total_sells,
+        "force_exit_sells": force_exit_sells,
         "total_commission": total_commission_paid,
         "annual_cost_drag": annual_cost_drag,
         "lot_skips": lot_skip_total,
         "limit_up_blocked": limit_up_blocked,
         "limit_down_blocked": limit_down_blocked,
+        "max_turnover_capped": max_turnover_capped,
         "exposure_ts": exposure_ts, "skip_ts": skip_ts,
         "holding_spans": holding_spans,
         "max_single_weight": max_single_seen,

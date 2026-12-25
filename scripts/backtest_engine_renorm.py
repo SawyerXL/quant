@@ -29,7 +29,7 @@ from scripts.backtest_config import BacktestConfig
 def limit_status(panel, idx, code):
     """涨跌停判定(F区P1, 2026-09-29): 返回 "up"/"down"/None。
     涨停价/跌停价=昨收×(1±幅度)四舍五入到0.01(交易所口径), 收盘触及=封板。
-    幅度按板块: 688/300/301=20%, 8xx/4xx/920=30%(北交所), 其余=10%。
+    幅度按板块: 68x/30x=20%, 8xx/4xx/920=30%(北交所), 其余=10%。
     盲区声明: ST 5% 不区分(无历史ST库, P3降级已判; pool30罕见ST)。
     昨收取 idx 之前最后一个有效收盘(ffill 语义, 停牌无昨收→None)。
     模块级(可单测); 引擎内经 _limit_status 闭包调用。"""
@@ -49,7 +49,7 @@ def limit_status(panel, idx, code):
         return None
     c = str(code)
     pct = 0.30 if (c.startswith("8") or c.startswith("4") or c.startswith("92")) \
-        else 0.20 if (c.startswith("688") or c.startswith("300") or c.startswith("301")) \
+        else 0.20 if (c.startswith("68") or c.startswith("30")) \
         else 0.10
     up_lim = round(prev * (1 + pct), 2)
     dn_lim = round(prev * (1 - pct), 2)
@@ -663,7 +663,7 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
                         if not px or pd.isna(px) or px <= 0:
                             del new_w[c]
                             continue
-                        lotsize = 200 if str(c).startswith("688") else config.lot_size
+                        lotsize = 200 if str(c).startswith(("688", "689")) else config.lot_size
                         shares = int((cap_value * new_w[c] / px) // lotsize) * lotsize
                         if shares <= 0:
                             lot_skip_total += 1
