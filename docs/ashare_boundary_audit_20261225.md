@@ -18,6 +18,12 @@
 2. **689 最小买入单位应为 200 股**：
    - 同步修正 `qmt_builtin/p2_risk.py::lot_size`、`execution/trader.py::rebalance`、`scripts/daily_signal_a_v2.py`（3处）、`scripts/export_trades_a.py::_min_lot`，以及三个回测引擎的 lot 约束。
    - 保留我们原有的保守整手网格（688/689 以 200 股为步长、其他 100 股）；Vibe 的精确规则是科创板 200 股起、北交所 100 股起后按 1 股步进；我们使用更保守的整百/整二百步长，**不会产生非法委托**，但会比真实可买数量更少，属于已知保守近似，不在本次改动（若改会改变历史回测/实盘手数，需走 A/B）。
+3. **`exec_t1_open=True` 路径按次日开盘价判涨跌停**（2026-12-25 修复）：
+   - 新增 `limit_status_at_price(code, price, prev_close)`（与 `limit_status` 共用 `_board_limit_pct`，按昨收四舍五入到 0.01 的交易所口径）；三个引擎（main/renorm/lotfill）复用同一实现。
+   - Step 0c：`pending_buys` 次日开盘价触及涨停 → 不成交、计入 `limit_up_blocked`；
+   - Step 1b：`pending_exits` 次日开盘价触及跌停 → 不成交、保留 `pending_exits` 次日重试、计入 `limit_down_blocked`；
+   - `exec_t1_open=True` 时关闭信号日收盘价涨跌停闸（Step 2 止损/Step 4 轮动买卖），由执行时点开盘价闸承接，避免用收盘价预判次日开盘（price-limit lookahead）。
+4. **附带修复沙箱引擎 `bear` 未定义残留**：`931be5f` 清理 `ma200_bear_pos` 时在 `backtest_engine_renorm.py` / `backtest_engine_lotfill.py` 留下引用未定义 `bear` 的 `if` 块（运行时触发即 NameError）；已删除残留、与主引擎默认行为一致。
 
 ## 已验证的现有规则
 
@@ -26,14 +32,17 @@
 - ST 5% 档：回测引擎仍不区分 ST（原有盲区：无历史 ST 库）；实盘 `execution/trader._limit_prices` 用 `stock_info_full.is_st` 区分，保留该差异。
 - 交易费用：我们引擎默认 `commission=0.0013` 是打包口径（佣金+印花+滑点）；Vibe 的 ChinaAEngine 分项默认（佣金万2.5最低5元、印花万5卖出、过户费、滑点）仅作对照，不改我们的参数。
 
-## 未修复的已知差异（需 A/B 后才能动）
+## exec_t1_open 修复 A/B（smoke_t1_open.py 2 路径，主窗）
 
-**`exec_t1_open=True` 路径缺少“次日开盘价涨跌停”判定**：
-- `backtest_engine.py` Step 0c 的 `pending_buys` 直接按次日开盘价成交，没有再判断次日开盘是否涨停；
-- Step 1b 的 `pending_exits` 直接按次日开盘价卖出，没有再判断次日开盘是否跌停；
-- `limit_gate` 目前只在信号日收盘检查（适合 close 执行模型，但不适合 T+1 open 执行模型）。
-- 已加入 `xfail` 记录用例：`tests/test_ashare_boundary_audit_20261225.py::test_t1_open_limit_up_at_open_is_blocked`。
-- 影响面：`exec_t1_open` 默认 False，生产回测使用 close 模型；但研究脚本 `smoke_t1_open*.py` 及部分 A/B 使用该开关。修复会改变这些研究工件，需单独跑 smoke/A-B 后合入，本次未改。
+| 模式 | 改前 | 改后 |
+|---|---|---|
+| close 执行 | +3.41%（+5.22 / +1.61） | +3.41%（+5.22 / +1.61） |
+| t1_open 执行 | +1.93%（+4.11 / −0.25） | +2.37%（+3.91 / +0.84） |
+
+- close 路径逐位一致（修复只在 `exec_t1_open=True` 生效）。
+- t1_open 路径均值 +0.44pp（路径差 −0.20pp / +1.09pp）；次日开盘按开盘价拦截涨停买入/跌停卖出后的净效应。close 与 t1_open 均值差由 1.48pp 收窄到 1.04pp，仍在 smoke 预期带（Δ<2.5pp）内。
+
+**新闸门盲区**：仍不区分 ST 5% 档；开盘价恰好触及涨跌停即视为不可成交，未建模集合竞价成交量/盘中开板（偏保守）；权重引擎不建模现金约束，跌停卖单被保留重试时当日 pending 买单仍按计划开盘执行；开盘价缺失沿用原行为（买单跳过/卖单不做修正），不触发涨跌停判定。
 
 ## Vibe-Trading 其他可借鉴项（未接入）
 
@@ -43,5 +52,5 @@
 
 ## 验证
 
-- 新增测试：`tests/test_ashare_boundary_audit_20261225.py`（4 passed, 1 xfailed）。
-- 全量测试见提交前 pytest 输出。
+- 新增测试：`tests/test_ashare_boundary_audit_20261225.py`（10 passed：4 个规则用例 + t1_open 涨停/跌停用例各覆盖 main/renorm/lotfill 三引擎）。
+- 全量测试：`507 passed`。

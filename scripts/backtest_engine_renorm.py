@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from loguru import logger; logger.remove(); logger.add(sys.stderr, level='ERROR')
 
 from scripts.backtest_config import BacktestConfig
+from scripts.backtest_engine import limit_status_at_price
 
 
 def limit_status(panel, idx, code):
@@ -308,8 +309,6 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
 
         if getattr(config, "vol_target", 0) <= 0:
             pos_ratio_now = TIER_POS[tier_state]
-            if bear is not None and tier_state == 0:
-                pos_ratio_now = bear
 
         # ── Step 0: 回撤熔断检查 ──
         if getattr(config, "halt_mode", "none") != "none" and not halted:
@@ -352,6 +351,10 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
                 if not (w > 0 and o_t and pp and not pd.isna(o_t)
                         and not pd.isna(pp) and pp > 0):
                     continue
+                if config.limit_gate and limit_status_at_price(
+                        code, float(o_t), float(pp)) == "up":
+                    limit_up_blocked += 1
+                    continue
                 cur_weights[code] = cur_weights.get(code, 0.0) + w
                 entry_prices[code] = float(o_t)
                 port_rets.iloc[i] -= w * (float(o_t) / pp - 1.0) \
@@ -390,6 +393,10 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
                     # = w×(今开/昨收−1) 精确成立
                     if (o_t and c_t and pp and not pd.isna(o_t)
                             and not pd.isna(c_t) and not pd.isna(pp) and pp > 0):
+                        if config.limit_gate and limit_status_at_price(
+                                code, float(o_t), float(pp)) == "down":
+                            limit_down_blocked += 1
+                            continue
                         port_rets.iloc[i] -= sold * (c_t - o_t) / pp
                 total_commission_paid += sold * config.commission
                 port_rets.iloc[i] -= sold * config.commission
@@ -421,7 +428,9 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
 
                 # 涨跌停闸(2026-09-29): 跌停日禁卖——止损/MA10 触发顺延持有,
                 # 次日条件仍在再触发(实盘跌停卖不出的同构)
-                if config.limit_gate and _limit_status(code, i) == "down":
+                # exec_t1_open 的成交在次日开盘，禁卖留到 Step 1b 按开盘价判。
+                if config.limit_gate and not getattr(config, "exec_t1_open", False) \
+                        and _limit_status(code, i) == "down":
                     limit_down_blocked += 1
                     continue
 
@@ -586,7 +595,8 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
 
                 # 涨跌停闸(2026-09-29): 跌停日轮出券禁卖——顺延持有
                 # (并入new_set走保留路径, 下一调仓日不在名单再卖)
-                if config.limit_gate:
+                # exec_t1_open 的组合调仓在次日开盘执行，禁卖留到 Step 1b。
+                if config.limit_gate and not getattr(config, "exec_t1_open", False):
                     for c in old_set - new_set:
                         if _limit_status(c, i) == "down":
                             limit_down_blocked += 1
@@ -614,7 +624,8 @@ def run_backtest(panel, amount_panel, rebal_dates, config, index_close=None, ope
                         new_w[c] = cur_weights.get(c, 0.0)
                 # 涨停禁买：仅新增票跳过（权重留现金，不重归一；
                 # 与实盘涨停买不进同构）
-                if config.limit_gate:
+                # exec_t1_open 在次日开盘成交，禁买留到 Step 0c 按开盘价判。
+                if config.limit_gate and not getattr(config, "exec_t1_open", False):
                     for c in list(new_w):
                         if c not in old_set and _limit_status(c, i) == "up":
                             limit_up_blocked += 1

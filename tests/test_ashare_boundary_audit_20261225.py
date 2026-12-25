@@ -4,8 +4,8 @@
 board order grid 测试思路，独立复核我们自己的回测/执行实现：
   - 689 科创板 CDR 应沿用科创板 ±20% 与 200 股最小买入单位；
   - 涨跌停判定按昨收取整到 0.01；
-  - 已知差异：Vibe 按“执行时点”判涨跌停；我们默认 close 执行模型按收盘价判，
-    exec_t1_open 路径尚未按“次日开盘价”判涨跌停（xfail 记录，待 A/B 后修）。
+  - close 执行模型按收盘价判涨跌停；exec_t1_open 按次日开盘价判涨跌停
+    （Vibe price-limit-lookahead 对照，2026-12-25 修复）。
 """
 import sys
 from dataclasses import replace
@@ -19,10 +19,15 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from backtest_engine import limit_status, run_backtest  # noqa: E402
+from scripts.backtest_engine_renorm import run_backtest as run_backtest_renorm  # noqa: E402
+from scripts.backtest_engine_lotfill import run_backtest as run_backtest_lotfill  # noqa: E402
 from backtest_config import DEFAULT_CONFIG  # noqa: E402
 from qmt_builtin.p2_risk import limit_band, lot_size, round_buy_qty  # noqa: E402
 from execution.trader import _limit_prices  # noqa: E402
 from daily_signal_a_v2 import _calc_shares  # noqa: E402
+
+ENGINES = [run_backtest, run_backtest_renorm, run_backtest_lotfill]
+ENGINE_IDS = ["main", "renorm", "lotfill"]
 
 
 def _panel(vals):
@@ -74,10 +79,8 @@ def test_close_execution_uses_close_based_limit_gate():
     assert info["trades"] == 0
 
 
-@pytest.mark.xfail(reason="known audit gap: exec_t1_open Step0c does not apply "
-                          "open-price limit gate; close-model gate is not valid "
-                          "for next-day open execution", strict=False)
-def test_t1_open_limit_up_at_open_is_blocked():
+@pytest.mark.parametrize("engine", ENGINES, ids=ENGINE_IDS)
+def test_t1_open_limit_up_at_open_is_blocked(engine):
     """Vibe price-limit-lookahead 对照：次日开盘即涨停时买入不应成交。"""
     n = 300
     idx = pd.bdate_range("2024-01-02", periods=n)
@@ -91,7 +94,32 @@ def test_t1_open_limit_up_at_open_is_blocked():
                   pool_size=1, min_bars=5, max_vol20=999, commission=0.0,
                   enable_stops=False, enable_take_profit=False,
                   enable_ma10_exit=False, lot_size=0, max_position_pct=1.0)
-    _, info = run_backtest(panel, amt, [str(idx[260].date())], cfg, None,
-                           open_panel=openp)
+    _, info = engine(panel, amt, [str(idx[260].date())], cfg, None,
+                     open_panel=openp)
     assert info["trades"] == 0
     assert info["limit_up_blocked"] >= 1
+
+
+@pytest.mark.parametrize("engine", ENGINES, ids=ENGINE_IDS)
+def test_t1_open_limit_down_at_open_blocks_sell(engine):
+    """exec_t1_open 次日开盘跌停时卖单应受阻（保留下周期重试）。"""
+    n = 300
+    idx = pd.bdate_range("2024-01-02", periods=n)
+    panel = pd.DataFrame({"A": np.full(n, 100.0), "B": np.full(n, 100.0)}, index=idx)
+    openp = panel.shift(1).ffill().copy()
+    amt = pd.DataFrame({"A": np.full(n, 1e8), "B": np.zeros(n)}, index=idx)
+    # 成交额均值窗口取调仓日前 20 日（不含当日）：B 需在窗口内胜出才能在 idx270 选入
+    amt.loc[idx[266]:, "A"] = 0.0
+    amt.loc[idx[266]:, "B"] = 1e9
+    # 第二次调仓（idx270 卖 A）的次日开盘 A 跌停
+    openp.loc[idx[271], "A"] = 90.0
+    panel.loc[idx[271], "A"] = 90.0
+    cfg = replace(DEFAULT_CONFIG, exec_t1_open=True, limit_gate=True,
+                  pool_size=1, min_bars=5, max_vol20=999, commission=0.0,
+                  enable_stops=False, enable_take_profit=False,
+                  enable_ma10_exit=False, lot_size=0, max_position_pct=1.0,
+                  enable_entry_filter=False)
+    _, info = engine(panel, amt,
+                     [str(idx[260].date()), str(idx[270].date())],
+                     cfg, None, open_panel=openp)
+    assert info["limit_down_blocked"] >= 1
