@@ -23,6 +23,10 @@ class AkshareSource(DataSource):
         df = self._daily_sina(code, start, end)
         if df.empty:
             df = self._daily_em(code, start, end)
+        if df.empty:
+            # 2026-12-26: 新浪对部分代码报 No value to decode（实锤 sh689009
+            # 自 12-04 起断供），东财被封锁 → baostock qfq 兜底（同 万股/万元契约）
+            df = self._daily_baostock(code, start, end)
         return df
 
     def _daily_em(self, code: str, start: str, end: str) -> pd.DataFrame:
@@ -76,6 +80,48 @@ class AkshareSource(DataSource):
             return df[self._COLS].sort_values("date")
         except Exception as e:
             logger.warning(f"get_daily(新浪) {code} failed: {e}")
+            return pd.DataFrame()
+
+    def _daily_baostock(self, code: str, start: str, end: str) -> pd.DataFrame:
+        """baostock qfq 兜底（新浪/东财均空时），输出单位契约与主源一致。"""
+        try:
+            import baostock as bs
+            prefix = "sh" if code.startswith("6") else (
+                "bj" if code[:1] in "489" else "sz")
+            lg = bs.login()
+            if getattr(lg, "error_code", "0") != "0":
+                return pd.DataFrame()
+            fields = "date,open,high,low,close,volume,amount,pctChg,tradestatus"
+            rs = bs.query_history_k_data_plus(
+                f"{prefix}.{code}", fields,
+                start_date=start, end_date=end,
+                frequency="d", adjustflag="2")
+            rows = []
+            while getattr(rs, "error_code", "0") == "0" and rs.next():
+                rows.append(rs.get_row_data())
+            try:
+                bs.logout()
+            except Exception:
+                pass
+            if not rows:
+                return pd.DataFrame()
+            df = pd.DataFrame(rows, columns=rs.fields)
+            df = df.rename(columns={"pctChg": "pct_chg"})
+            for c in ("open", "high", "low", "close", "volume", "amount",
+                      "pct_chg"):
+                df[c] = pd.to_numeric(df[c], errors="coerce")
+            if "tradestatus" in df.columns:
+                ts = pd.to_numeric(df["tradestatus"], errors="coerce")
+                df = df[ts == 1]
+            df = df.dropna(subset=["date", "open", "high", "low", "close"])
+            if df.empty:
+                return pd.DataFrame()
+            df["code"] = code
+            df["volume"] = df["volume"] / 1e4     # 股 → 万股
+            df["amount"] = df["amount"] / 1e4     # 元 → 万元
+            return df[self._COLS].sort_values("date").reset_index(drop=True)
+        except Exception as e:
+            logger.warning(f"get_daily(baostock兜底) {code} failed: {e}")
             return pd.DataFrame()
 
     def get_daily_all(self, date: str) -> pd.DataFrame:
