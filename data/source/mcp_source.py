@@ -140,6 +140,36 @@ class MCPSource(DataSource):
         df = self._first_table(results)
         if df.empty:
             return pd.DataFrame()
+        # 2026-12-26 身份闸门: MCP FinQuery 曾把别只股票历史写进 80 个代码
+        # （001257→波导股份/002181→马应龙/603012→美股LTRX），行内带
+        # 股票代码/证券代码/币种 时必须与请求 code 一致，否则整表判空。
+        import re as _re
+
+        def _norm_code(v):
+            s = str(v).strip().upper()
+            m = _re.search(r"(\d{6})", s)
+            if m:
+                return m.group(1)
+            m = _re.fullmatch(r"(\d+)(?:\.0+)?", s)
+            return m.group(1).zfill(6) if m else s
+
+        want = str(code).zfill(6)
+        for col in df.columns:
+            cname = str(col).replace(" ", "")
+            if cname.endswith("代码"):
+                vals = df[col].dropna().astype(str)
+                if len(vals):
+                    norm = vals.map(_norm_code)
+                    if not (norm == want).any():
+                        logger.warning(
+                            f"MCP 对个股码 {code} 返回身份不符数据 "
+                            f"({cname}样本={vals.iloc[0]}), 判空")
+                        return pd.DataFrame()
+        if "币种" in df.columns:
+            cur = df["币种"].dropna().astype(str).str.upper()
+            if len(cur) and (cur != "CNY").mean() > 0.5:
+                logger.warning(f"MCP 对个股码 {code} 返回非CNY币种, 判空")
+                return pd.DataFrame()
         # 2026-09-18 实锤: MCP 把歧义个股码映射成指数(000016=深康佳A
         # 返回上证50点位级 close 2844)——个股查询语义下返回指数数据=
         # 答非所问, 直接判空(守卫层拒绝是第二道, 这里从源头不引入)

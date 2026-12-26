@@ -116,6 +116,31 @@ def save_daily(code: str, df: pd.DataFrame) -> int:
     # code 列统一为6位零填充字符串
     if "code" in df.columns:
         df["code"] = df["code"].astype(str).str.zfill(6)
+    # 身份闸门（2026-12-26 实锤 MCP 初始建库把别只股票历史写进 80 个代码）:
+    # 原始行自带 股票代码/证券代码/币种 时，与入库 code 不符或非 CNY 的行拒绝。
+    bare_code = str(code).zfill(6)
+    if "股票代码" in df.columns:
+        sc = pd.to_numeric(df["股票代码"], errors="coerce")
+        bad = sc.notna() & (sc.astype("Int64").astype(str).str.zfill(6) != bare_code)
+        if bad.any():
+            logger.warning(f"{code}: 拒绝{int(bad.sum())}行股票代码≠入库code(身份错配)")
+            df = df[~bad].copy(); rejected += int(bad.sum())
+    if "证券代码" in df.columns:
+        sc = df["证券代码"].dropna().astype(str).str.upper()
+        bad = pd.Series(False, index=df.index)
+        bad.loc[sc.index] = sc != bare_code
+        if bad.any():
+            logger.warning(f"{code}: 拒绝{int(bad.sum())}行证券代码≠入库code(身份错配)")
+            df = df[~bad].copy(); rejected += int(bad.sum())
+    if "币种" in df.columns:
+        cur = df["币种"].dropna().astype(str).str.upper()
+        bad = pd.Series(False, index=df.index)
+        bad.loc[cur.index] = cur != "CNY"
+        if bad.any():
+            logger.warning(f"{code}: 拒绝{int(bad.sum())}行币种≠CNY(身份错配)")
+            df = df[~bad].copy(); rejected += int(bad.sum())
+    if df.empty:
+        return rejected
     # 丢弃已知问题列（akshare格式不稳定）
     for bad in ["量比","成交笔数（笔）","换手率","振幅（%）","涨跌幅","前收盘（元）","均价（元）","涨跌（元）","股票名称","股票代码"]:
         if bad in df.columns: df=df.drop(columns=[bad])
