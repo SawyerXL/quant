@@ -23,6 +23,7 @@
    - Step 0c：`pending_buys` 次日开盘价触及涨停 → 不成交、计入 `limit_up_blocked`；
    - Step 1b：`pending_exits` 次日开盘价触及跌停 → 不成交、保留 `pending_exits` 次日重试、计入 `limit_down_blocked`；
    - `exec_t1_open=True` 时关闭信号日收盘价涨跌停闸（Step 2 止损/Step 4 轮动买卖），由执行时点开盘价闸承接，避免用收盘价预判次日开盘（price-limit lookahead）。
+   - 方向性用例（对照 Vibe `test_price_limit_lookahead.py`）：开盘在带内、收盘封涨停 → 仍成交；开盘封涨停、收盘开板 → 仍不可买；卖单开盘在带内、收盘跌停 → 仍可卖；卖单开盘封跌停、收盘回升 → 仍不可卖（三引擎覆盖）。
 4. **附带修复沙箱引擎 `bear` 未定义残留**：`931be5f` 清理 `ma200_bear_pos` 时在 `backtest_engine_renorm.py` / `backtest_engine_lotfill.py` 留下引用未定义 `bear` 的 `if` 块（运行时触发即 NameError）；已删除残留、与主引擎默认行为一致。
 
 ## 已验证的现有规则
@@ -44,6 +45,13 @@
 
 **新闸门盲区**：仍不区分 ST 5% 档；开盘价恰好触及涨跌停即视为不可成交，未建模集合竞价成交量/盘中开板（偏保守）；权重引擎不建模现金约束，跌停卖单被保留重试时当日 pending 买单仍按计划开盘执行；开盘价缺失沿用原行为（买单跳过/卖单不做修正），不触发涨跌停判定。
 
+## 因果性（未来函数）审计
+
+对照 Vibe `factors/test_lookahead.py` 的“污染未来行”方法，新增两条引擎级因果性用例：
+
+- `test_engine_decisions_do_not_use_future_rows`（close 模型）：把调仓日之后的行情/成交额乘以 50，历史净值与 `apply_filters` 选股结果逐位一致；
+- `test_t1_open_decisions_do_not_use_rows_after_execution_day`（`exec_t1_open`）：把次日开盘成交之后的行情/成交额污染，已实现净值逐位一致。
+
 ## Vibe-Trading 其他可借鉴项（未接入）
 
 - **Alpha Zoo**：5 组因子库共约 460 个定义（qlib158 157、gtja191 193、alpha101 103、academic 14、fundamental 21）；MIT/上游 Apache 归属清晰。仅作为未来预登记假设来源，不作为 alpha 背书。
@@ -52,5 +60,5 @@
 
 ## 验证
 
-- 新增测试：`tests/test_ashare_boundary_audit_20261225.py`（10 passed：4 个规则用例 + t1_open 涨停/跌停用例各覆盖 main/renorm/lotfill 三引擎）。
-- 全量测试：`507 passed`。
+- 新增测试：`tests/test_ashare_boundary_audit_20261225.py`（24 passed：4 个规则用例 + t1_open 涨停/跌停对称与方向性用例共 18 个 + 2 个因果性用例）。
+- 全量测试：`521 passed`。
