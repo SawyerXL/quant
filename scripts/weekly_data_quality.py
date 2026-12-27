@@ -44,6 +44,15 @@ def _load_meta(name):
     return pd.read_parquet(p) if p.exists() else pd.DataFrame()
 
 
+def _verified_suspensions():
+    """独立源核验停牌集合 {(code, date)}（baostock tradestatus=0）。"""
+    d = _load_meta("verified_suspensions")
+    if d.empty or "code" not in d.columns or "date" not in d.columns:
+        return set()
+    return set(zip(d["code"].astype(str).str.zfill(6),
+                   pd.to_datetime(d["date"]).dt.strftime("%Y-%m-%d")))
+
+
 def _load_calendar():
     cal = _load_meta("trade_calendar")
     if cal.empty:
@@ -147,6 +156,8 @@ def scan_daily(cal, universe):
     latest = []
     dup_dates = []
     missing_recent = []
+    susp_verified = _verified_suspensions()
+    susp_exempt = []
     for code in universe:
         frames = []
         dups = 0
@@ -171,6 +182,10 @@ def scan_daily(cal, universe):
         recent_cal = [d for d in cal if d <= date.today().strftime("%Y-%m-%d")][-RECENT_TRADE_DAYS:]
         have = set(dts)
         miss = [d for d in recent_cal if d not in have]
+        raw_n = len(miss)
+        miss = [d for d in miss if (code, d) not in susp_verified]
+        if raw_n > len(miss):
+            susp_exempt.append((code, raw_n - len(miss)))
         if miss:
             missing_recent.append((code, len(miss), miss[-1]))
 
@@ -186,8 +201,10 @@ def scan_daily(cal, universe):
     f["items"].append({"check": "文件内重复日期", "ok": len(dup_dates) == 0,
                        "detail": f"{len(dup_dates)}只存在重复date", "dup_dates": dup_dates[:20]})
     f["items"].append({"check": "近{N}交易日缺失".format(N=RECENT_TRADE_DAYS), "ok": len(missing_recent) == 0,
-                       "detail": f"{len(missing_recent)}只缺失近{RECENT_TRADE_DAYS}交易日数据",
-                       "missing_recent": missing_recent[:30]})
+                       "detail": f"{len(missing_recent)}只缺失近{RECENT_TRADE_DAYS}交易日数据"
+                                 + (f"（已核验停牌豁免{sum(n for _, n in susp_exempt)}日）" if susp_exempt else ""),
+                       "missing_recent": missing_recent[:30],
+                       "suspension_exempt": susp_exempt[:30]})
 
     # 1.3 近一年 OHLC/量价异常
     ohlc_bad, zero_price, jump, ratio_bad = [], [], [], []
@@ -325,8 +342,15 @@ def scan_constituents():
 # ── D4 停复牌（推断）─────────────────────────────────────
 def scan_suspension(cal, universe):
     f = {"domain": "停复牌", "items": []}
-    f["items"].append({"check": "停复牌专表", "ok": False,
-                       "detail": "无独立停复牌表；停牌只能从日线缺失/close<=0推断。此检查为推断口径，非独立源。"})
+    vs = _load_meta("verified_suspensions")
+    if not vs.empty:
+        vs_codes = vs["code"].astype(str).str.zfill(6).nunique() if "code" in vs.columns else 0
+        f["items"].append({"check": "停复牌独立核验表", "ok": True,
+                           "detail": f"baostock tradestatus=0 核验 {len(vs)}行/{vs_codes}只；仅覆盖查过的缺口，其余仍靠推断（盲区）"})
+    else:
+        f["items"].append({"check": "停复牌独立核验表", "ok": False,
+                           "detail": "无独立停复牌核验表；停牌只能从日线缺失/close<=0推断"})
+    susp_verified = _verified_suspensions()
     # 长缺口：近90个交易日缺失>10天的宇宙票（排除已退市/长期停牌，仅报告）
     long_gap = []
     for code in universe:
@@ -343,9 +367,11 @@ def scan_suspension(cal, universe):
         df = pd.concat(frames)
         dts = pd.to_datetime(df["date"]).dt.strftime("%Y-%m-%d")
         recent = [d for d in cal if d <= date.today().strftime("%Y-%m-%d")][-90:]
-        miss = len([d for d in recent if d not in set(dts)])
+        miss_dates = [d for d in recent if d not in set(dts)]
+        raw_n = len(miss_dates)
+        miss = len([d for d in miss_dates if (code, d) not in susp_verified])
         if miss > 10:
-            long_gap.append((code, miss))
+            long_gap.append((code, miss, raw_n - miss))
     f["items"].append({"check": "近90交易日长缺口(推断停牌)", "ok": len(long_gap) == 0,
                        "detail": f"{len(long_gap)}只缺>10个交易日(停牌/退市/数据断更)", "long_gap": long_gap[:30]})
     return f

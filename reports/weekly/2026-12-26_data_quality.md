@@ -135,3 +135,15 @@ members_history 15 个周快照均 800 只。
   `data/source/akshare_source.py` 加 **baostock qfq 兜底**（新浪+东财均空时自动启用，
   万股/万元契约；689009 12-25 实测与库内一致，3 个单测通过）；QMT 快照/隧道仍停
   （与数据周检无关）。
+
+## 2026-12-27 追加：停牌独立核验与周检 5→3
+
+- 新增 `scripts/verify_suspensions_baostock_20261227.py`：对近 120 交易日有缺失的 11 只宇宙代码查 baostock `tradestatus`，
+  生成 `data_store/meta/verified_suspensions.parquet`（54 行 / 8 只，独立源核验停牌；日志 `logs/verify_suspensions_20261227.json`）。
+- 周检 `scripts/weekly_data_quality.py` 接入豁免：近 20 日缺失 `301611`（12-11~12-24，10 日）→ 豁免；停复牌专表 → 独立核验表；
+  最终周检（`logs/weekly_data_quality_20261227.json`）由 5 项未通过降为 **3 项**：
+  1. 量价比值 59 只（历史 qfq vs 未复权成交额，待裁定）；
+  2. 分红负/未来/非交易日：未来除权日 1（000688 12-30 合法公告）、除权日缺失 48；
+  3. 分红覆盖：宇宙内无分红记录 21 只。
+- 未核验缺口 6 行：`001248`/`600236`/`601126` 于 2026-07-03、07-06（baostock 无 `tradestatus=0` 记录，保留为缺口，待核）。
+- 空目录 73 → 0，杂散文件 0；身份错配 0；财务缺 0。
