@@ -1,0 +1,50 @@
+{
+  "hypothesis_id": "H20261227_shortline_video_proxy",
+  "title": "头条短线打法日线代理（小盘活跃+昨日强势，T+1开盘，TP11%/SL6.6%/次日低开割）",
+  "mechanism": "视频《短线打法拆解》（篱下品茶的老友，2026-12-25）宣称：选当天最热题材的小盘活跃股（昨日强势、次日继续上冲），9:25集合竞价或13:00-13:30买入，赚单平均+11%分批贴均价卖，亏单平均-6.6%、次日低开即割、绝不补仓扛单；3个月26战净赚1200万、胜率73%。本代理用本地日线可执行部分检验其规则是否有成本后正期望；不引入题材热度/PIT概念、9:25逐笔盘口、午后13:00-13:30窗口（数据缺），不是原方法完整复刻。",
+  "institutional_root": "other",
+  "mechanism_why": "短线强势/小盘活跃属价格动量与注意力流候选，没有A股制度化根源（按新假设门槛可能不合格）；登记目的仅是检验视频可复现部分是否具备可交易正期望，避免被宣传战绩误导。",
+  "data_sources": [
+    "data_store/daily/ 2019-2026（as_of 2026-12-25；已修复80只身份错配与689009重建）",
+    "data_store/meta/float_shares/（PIT流通股本，1287只，2018-2026-10-23）",
+    "data_store/meta/stock_info_full.parquet（当前ST过滤，历史ST不可得）",
+    "data_store/meta/trade_calendar.parquet（交易日历）"
+  ],
+  "universe": "float_shares覆盖的A股（主口径；剔除当前ST/停牌/开盘涨停）；主口径不做题材热度筛选（无历史PIT题材数据，盲区）",
+  "signal_time": "T_close：T日涨幅>=5%、T日PIT流通市值处于当日横截面后30%、T日换手率>=5%（成交活跃）；T+1开盘需高开（open>close_T）且未开盘涨停",
+  "entry_time": "T+1_open",
+  "entry_rule_detail": "T+1开盘价（9:25集合竞价结果代理）买入；开盘涨停/停牌不可成交按limit_gate跳过；午后13:00-13:30窗口无历史全样本，不纳入主口径",
+  "horizon": "最长5个交易日（T+1开盘入场；T+2开盘若低于入场价即割；否则T+2~T+6检查TP+11%/SL-6.6%，同日双触按止损优先；第5日收盘强平）",
+  "cost_assumption": "双边0.33%（佣金+印花+滑点，沿用R1c口径）；敏感性0.23%/0.53%",
+  "mde": "事件层0.50%/笔；预计事件>=200；实际样本不足或SE过大则标UNDERPOWERED，不降门槛",
+  "criteria": [
+    "OOS（2023-01-01~2026-12-25）事件净均值>0 且按入场日期聚类 t>=2.0",
+    "扣除双边0.33%成本仍>0；成本+50%仍>0",
+    "同时报胜率/平均盈利/平均亏损/盈亏比/期望值，不以高胜率代替期望",
+    "有效事件>=200；若<200标UNDERPOWERED",
+    "与同期等权全样本（或CSI800）同持有期基准比较，净超额必须>0"
+  ],
+  "oos_plan": "IS 2019-01-02~2022-12-31；OOS 2023-01-01~2026-12-25只用一次；锁定参数：涨幅5%、小盘后30%、换手5%、TP11%、SL6.6%、最多5日、T+2低开割；不网格搜索",
+  "multiple_testing_n": 122,
+  "kill_criteria": [
+    "OOS净均值<=0或日聚类t<1.5",
+    "成本+50%后<=0",
+    "有效事件<200（UNDERPOWERED）",
+    "收益由少数极端事件/单日贡献（剔除top5%后<=0）",
+    "发现前视/数据身份/复权/停牌/涨停口径问题未修复"
+  ],
+  "status": "draft",
+  "proxy_rule_locked": {
+    "signal_ret_min": 0.05,
+    "small_cap_quantile": 0.30,
+    "turnover_min": 0.05,
+    "entry_open_gt_prev_close": true,
+    "take_profit": 0.11,
+    "stop_loss": 0.066,
+    "next_day_low_open_cut": "T+2 open < entry_px -> exit at open",
+    "max_hold_days": 5,
+    "same_day_both_hit": "stop first",
+    "cost_roundtrip": 0.0033
+  },
+  "known_data": "2026-12-27；视频页面（toutiao.com/video/7723118410762076723，篱下品茶的老友《短线打法拆解》，2026-12-25，109秒）视频帧已读取；未跑回测。近似证据：R1/R1b/R1c涨停短线研究均判死；涨停池/T/ETF趋势等此前无稳定edge；历史PIT题材、9:25逐笔盘口、13:00全样本、历史ST不可得，本代理只能测技术/执行骨架。"
+}

@@ -1,0 +1,129 @@
+{
+  "hypothesis_id": "H20261227_shortline_video_proxy",
+  "multiple_testing_n": 122,
+  "data_as_of": {
+    "daily": "2026-12-25",
+    "float_shares": "2026-10-23"
+  },
+  "universe_codes": 1266,
+  "panel_rows": 2246702,
+  "signal_rows": 15160,
+  "skipped": {
+    "no_entry_bar": 28,
+    "entry_not_gap_up": 8854,
+    "entry_limit_up": 290,
+    "missing_exit_bars": 30
+  },
+  "locked_params": {
+    "ret_min": 0.05,
+    "small_q": 0.3,
+    "turnover_min": 0.05,
+    "tp": 0.11,
+    "sl": 0.066,
+    "max_hold": 5,
+    "cost": 0.0033
+  },
+  "all": {
+    "n": 5958,
+    "n_days": 1570,
+    "mean_gross": 0.005371368283602477,
+    "mean_net": 0.002071368283602479,
+    "median_net": -0.02273199889623931,
+    "win_rate_net": 0.31671701913393757,
+    "win_rate_gross": 0.319906008727761,
+    "avg_win_net": 0.10758869454779932,
+    "avg_loss_net": -0.04683828405256541,
+    "payoff_win_loss": 2.2970246823529075,
+    "profit_factor": 1.0647225683124384,
+    "t_day_net": -0.11164582910519569,
+    "mean_bench_gross": 0.0032855692642065415,
+    "mean_excess_net": -0.0012142009806040647,
+    "t_day_excess_net": -1.59737083287703,
+    "trimmed_top5pct_mean_net": -0.007879104977756405,
+    "avg_hold_bars": 1.7683786505538772,
+    "exit_reasons": {
+      "low_open_cut": 3309,
+      "take_profit": 1054,
+      "max_hold": 630,
+      "tp_gap": 485,
+      "stop": 420,
+      "stop_gap": 60
+    }
+  },
+  "is": {
+    "n": 3296,
+    "n_days": 826,
+    "mean_gross": 0.0027656750743579647,
+    "mean_net": -0.0005343249256420322,
+    "median_net": -0.02238948424001855,
+    "win_rate_net": 0.3091626213592233,
+    "win_rate_gross": 0.3131067961165049,
+    "avg_win_net": 0.10126799921770285,
+    "avg_loss_net": -0.04609276511100367,
+    "payoff_win_loss": 2.1970476054934545,
+    "profit_factor": 0.9832198111540755,
+    "t_day_net": -0.43091940381836324,
+    "mean_bench_gross": 0.003947244431771956,
+    "mean_excess_net": -0.004481569357413989,
+    "t_day_excess_net": -1.698626601126252,
+    "trimmed_top5pct_mean_net": -0.008752523704561753,
+    "avg_hold_bars": 1.7873179611650485,
+    "exit_reasons": {
+      "low_open_cut": 1841,
+      "take_profit": 608,
+      "max_hold": 350,
+      "stop": 244,
+      "tp_gap": 220,
+      "stop_gap": 33
+    }
+  },
+  "oos": {
+    "n": 2662,
+    "n_days": 744,
+    "mean_gross": 0.008597651085131367,
+    "mean_net": 0.005297651085131369,
+    "median_net": -0.023403153674461084,
+    "win_rate_net": 0.32607062359128475,
+    "win_rate_gross": 0.32832456799398946,
+    "avg_win_net": 0.11500895784430662,
+    "avg_loss_net": -0.047784519632239925,
+    "payoff_win_loss": 2.406824610343279,
+    "profit_factor": 1.1645059987614081,
+    "t_day_net": 0.2964488980882795,
+    "mean_bench_gross": 0.0024663050447115737,
+    "mean_excess_net": 0.0028313460404197945,
+    "t_day_excess_net": -0.5379841238519613,
+    "trimmed_top5pct_mean_net": -0.0066613561516429675,
+    "avg_hold_bars": 1.7449286250939144,
+    "exit_reasons": {
+      "low_open_cut": 1468,
+      "take_profit": 446,
+      "max_hold": 280,
+      "tp_gap": 265,
+      "stop": 176,
+      "stop_gap": 27
+    }
+  },
+  "cost_sensitivity_all": {
+    "0.0023": 0.0030713682836024806,
+    "0.0033": 0.002071368283602479,
+    "0.00495_cost_plus50pct": 0.00042136828360247346,
+    "0.0053": 7.136828360247939e-05
+  },
+  "cost_sensitivity_oos": {
+    "0.0023": 0.006297651085131371,
+    "0.0033": 0.005297651085131369,
+    "0.00495_cost_plus50pct": 0.0036476510851313655,
+    "0.0053": 0.0032976510851313707
+  },
+  "yearly_net_mean": {
+    "2019": -0.004087227545001269,
+    "2020": 0.002632564552348016,
+    "2021": 0.001505407724543835,
+    "2022": -0.0058852333714331795,
+    "2023": 0.002058341813112922,
+    "2024": 0.015598760877980723,
+    "2025": 0.0007631204161049415,
+    "2026": -0.0010308355541858519
+  }
+}
