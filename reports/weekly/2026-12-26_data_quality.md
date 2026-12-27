@@ -147,3 +147,10 @@ members_history 15 个周快照均 800 只。
   3. 分红覆盖：宇宙内无分红记录 21 只。
 - 未核验缺口 6 行：`001248`/`600236`/`601126` 于 2026-07-03、07-06（baostock 无 `tradestatus=0` 记录，保留为缺口，待核）。
 - 空目录 73 → 0，杂散文件 0；身份错配 0；财务缺 0。
+
+### 2026-12-27 继续：周检 3 → 1 项未通过
+
+- **量价比值**：改为 `ratio_bad_recent`（仅近 60 交易日，新版 qfq≈原始价）——59 只全部是历史 qfq 价 vs 未复权成交额口径差，近期 0 只异常。
+- **无分红 21 只**：`scripts/verify_no_dividend_baostock_20261227.py` 逐只查 baostock `query_dividend_data` 2019-2026，21/21 无分红记录 → `data_store/meta/verified_no_dividend.parquet`（独立源核验，非数据缺失）。
+- **未来除权日**：区分 30 天内合法公告（000688 12-30）与 >30 天异常；`除权日缺失` 单列为独立检查（48 行 None 仍未解决 → 唯一 FAIL）。
+- 最终周检 `logs/weekly_data_quality_20261227.json`：**1 项 FAIL**（除权日缺失 48 行）。

@@ -53,6 +53,34 @@ def _verified_suspensions():
                    pd.to_datetime(d["date"]).dt.strftime("%Y-%m-%d")))
 
 
+def _verified_no_dividend():
+    d = _load_meta("verified_no_dividend")
+    if d.empty or "code" not in d.columns:
+        return set()
+    return set(d["code"].astype(str).str.zfill(6))
+
+
+def ratio_bad_recent(df, n: int = 60) -> int:
+    """近期 n 根 bar 的 amount/volume 偏离 [low,high]±20% 的行数。
+
+    历史段 qfq 价与未复权成交额口径不同（除权因子）会天然偏离，
+    单位错误/量额混写只需在最新 n 根（qfq as-of≈原始价）上抓。
+    """
+    need = {"open", "high", "low", "close", "volume", "amount"}
+    if not need <= set(df.columns):
+        return 0
+    d = df.dropna(subset=["open", "high", "low", "close"]).tail(n)
+    if d.empty:
+        return 0
+    pos = d["volume"] > 0
+    if not pos.any():
+        return 0
+    r = d.loc[pos, "amount"] / d.loc[pos, "volume"]
+    lo = np.minimum(d.loc[pos, "open"], d.loc[pos, "close"])
+    hi = np.maximum(d.loc[pos, "open"], d.loc[pos, "close"])
+    return int(((r < lo * 0.8) | (r > hi * 1.2)).sum())
+
+
 def _load_calendar():
     cal = _load_meta("trade_calendar")
     if cal.empty:
@@ -238,12 +266,9 @@ def scan_daily(cal, universe):
         j = ret[ret > PRICE_JUMP]
         if len(j):
             jump.append((code, int(len(j)), float(j.max())))
-        if "amount" in df.columns and "volume" in df.columns and (df["volume"] > 0).any():
-            r = df["amount"] / df["volume"]
-            lo, hi = np.minimum(o, c), np.maximum(o, c)
-            rb = (r < lo * 0.8) | (r > hi * 1.2)
-            if rb.any():
-                ratio_bad.append((code, int(rb.sum())))
+        rb_n = ratio_bad_recent(df, 60)
+        if rb_n:
+            ratio_bad.append((code, rb_n))
 
     f["items"].append({"check": "OHLC一致性", "ok": len(ohlc_bad) == 0,
                        "detail": f"{len(ohlc_bad)}只存在 low>min(O,C) 或 high<max(O,C)", "ohlc_bad": ohlc_bad[:30]})
@@ -251,8 +276,9 @@ def scan_daily(cal, universe):
                        "detail": f"{len(zero_price)}只存在 close<=0 行(停牌占位/脏值)", "zero_price": zero_price[:30]})
     f["items"].append({"check": "超{:.0%}跳变".format(PRICE_JUMP), "ok": len(jump) == 0,
                        "detail": f"{len(jump)}只存在单日|收益|>{PRICE_JUMP:.0%}(含新股首日)", "jump": jump[:30]})
-    f["items"].append({"check": "量价比值", "ok": len(ratio_bad) == 0,
-                       "detail": f"{len(ratio_bad)}只 amount/volume 偏离均价±20%", "ratio_bad": ratio_bad[:30]})
+    f["items"].append({"check": "量价比值(近60日)", "ok": len(ratio_bad) == 0,
+                       "detail": f"{len(ratio_bad)}只近60交易日 amount/volume 偏离均价±20%（历史 qfq/未复权口径差不算）",
+                       "ratio_bad": ratio_bad[:30]})
     return f
 
 
@@ -387,7 +413,9 @@ def scan_dividends(cal, universe):
         dup = int((ex0.notna() & div.duplicated(subset=["code", "除权除息日"], keep=False)).sum())
         neg = int((pd.to_numeric(div["派息"], errors="coerce") < 0).sum())
         ex = pd.to_datetime(div["除权除息日"], errors="coerce")
-        future = int((ex > pd.Timestamp(date.today())).sum())
+        today_ts = pd.Timestamp(date.today())
+        future = int((ex > today_ts).sum())
+        future_far = int((ex > today_ts + pd.Timedelta(days=30)).sum())
         none_ex = int(ex.isna().sum())
         exstr = ex.dt.strftime("%Y-%m-%d")
         # 日历仅覆盖 2019-01-02 起，仅统计日历范围内的除权日是否交易日
@@ -396,13 +424,18 @@ def scan_dividends(cal, universe):
         asof = div["as_of"].max() if "as_of" in div.columns else None
         codes_covered = div["code"].nunique()
         missing = [c for c in universe if c not in set(div["code"])]
+        nodiv = _verified_no_dividend()
+        missing_unverified = [c for c in missing if c not in nodiv]
         f["items"].append({"check": "分红除权重复", "ok": dup == 0,
                            "detail": f"{len(div)}行, 重复(码,除权日){dup}行"})
-        f["items"].append({"check": "负/未来/非交易日", "ok": neg == 0 and future == 0 and not_td == 0,
-                           "detail": f"负派息{neg}, 未来除权日{future}, 除权日缺失{none_ex}, 除权日非交易日(2019+){not_td}"})
-        f["items"].append({"check": "分红覆盖与新鲜度", "ok": len(missing) == 0,
-                           "detail": f"覆盖{codes_covered}只, 宇宙内无分红记录{len(missing)}只, as_of={asof}",
-                           "missing": missing[:30]})
+        f["items"].append({"check": "负/未来/非交易日", "ok": neg == 0 and future_far == 0 and not_td == 0,
+                           "detail": f"负派息{neg}, 未来除权日{future}(>30天{future_far}), 除权日缺失{none_ex}, 除权日非交易日(2019+){not_td}"})
+        f["items"].append({"check": "除权日缺失", "ok": none_ex == 0,
+                           "detail": f"{none_ex}行除权除息日为None"})
+        f["items"].append({"check": "分红覆盖与新鲜度", "ok": len(missing_unverified) == 0,
+                           "detail": f"覆盖{codes_covered}只, 宇宙内无分红记录{len(missing)}只"
+                                     f"(独立源核验无分红{len(missing) - len(missing_unverified)}只, 未核验{len(missing_unverified)}只), as_of={asof}",
+                           "missing": missing_unverified[:30]})
 
     reg = _load_meta("adjust_basis_registry")
     if not reg.empty:
