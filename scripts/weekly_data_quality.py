@@ -60,6 +60,20 @@ def _verified_no_dividend():
     return set(d["code"].astype(str).str.zfill(6))
 
 
+def _dividend_exdate_exceptions():
+    """已知源缺失的现金分红除权日例外（需带独立源证据的 JSON）。"""
+    p = META / "dividend_exdate_exceptions.json"
+    if not p.exists():
+        return set()
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        return {(str(x["code"]).zfill(6), str(x["ann_date"])[:10],
+                 round(float(x["dividend"]), 5))
+                for x in d.get("cash_missing_exceptions", [])}
+    except Exception:
+        return set()
+
+
 def ratio_bad_recent(df, n: int = 60) -> int:
     """近期 n 根 bar 的 amount/volume 偏离 [low,high]±20% 的行数。
 
@@ -417,6 +431,18 @@ def scan_dividends(cal, universe):
         future = int((ex > today_ts).sum())
         future_far = int((ex > today_ts + pd.Timedelta(days=30)).sum())
         none_ex = int(ex.isna().sum())
+        ann_str = pd.to_datetime(div["公告日期"], errors="coerce").dt.strftime("%Y-%m-%d")
+        paid = pd.to_numeric(div["派息"], errors="coerce").fillna(0)
+        ex_missing = ex.isna()
+        zero_missing = ex_missing & (paid == 0)
+        cash_missing = ex_missing & (paid > 0)
+        exc = _dividend_exdate_exceptions()
+        known_cash = []
+        unknown_cash = []
+        for i in div.index[cash_missing]:
+            key = (str(div.at[i, "code"]).zfill(6), str(ann_str.at[i])[:10],
+                   round(float(paid.at[i]), 5))
+            (known_cash if key in exc else unknown_cash).append(key)
         exstr = ex.dt.strftime("%Y-%m-%d")
         # 日历仅覆盖 2019-01-02 起，仅统计日历范围内的除权日是否交易日
         in_cal_range = (ex >= pd.Timestamp("2019-01-01")) & (ex <= pd.Timestamp(date.today()))
@@ -430,8 +456,14 @@ def scan_dividends(cal, universe):
                            "detail": f"{len(div)}行, 重复(码,除权日){dup}行"})
         f["items"].append({"check": "负/未来/非交易日", "ok": neg == 0 and future_far == 0 and not_td == 0,
                            "detail": f"负派息{neg}, 未来除权日{future}(>30天{future_far}), 除权日缺失{none_ex}, 除权日非交易日(2019+){not_td}"})
-        f["items"].append({"check": "除权日缺失", "ok": none_ex == 0,
-                           "detail": f"{none_ex}行除权除息日为None"})
+        f["items"].append({"check": "除权日缺失", "ok": len(unknown_cash) == 0,
+                           "detail": f"现金分红(派息>0)缺除权日{int(cash_missing.sum())}行"
+                                     f"(已知源缺失例外{len(known_cash)}行, 未解释{len(unknown_cash)}行); "
+                                     f"非现金转增记录缺源除权日{int(zero_missing.sum())}行(派息=0, 不计)",
+                           "known_exceptions": sorted(known_cash),
+                           "unknown": sorted(unknown_cash)})
+        f["items"].append({"check": "非现金转增记录", "ok": True,
+                           "detail": f"{int(zero_missing.sum())}行派息=0且无除权日(原始新浪/Tushare核验为转增/送股，非现金分红事件)"})
         f["items"].append({"check": "分红覆盖与新鲜度", "ok": len(missing_unverified) == 0,
                            "detail": f"覆盖{codes_covered}只, 宇宙内无分红记录{len(missing)}只"
                                      f"(独立源核验无分红{len(missing) - len(missing_unverified)}只, 未核验{len(missing_unverified)}只), as_of={asof}",
