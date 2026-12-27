@@ -1,0 +1,278 @@
+{
+  "as_of": "2026-12-27 17:38:12",
+  "source": "eastmoney RPTA_WEB_KZZ_LS (cached parquet) + akshare bond_zh_cov + sina spot active list",
+  "caveat": "仅当前301只活跃CB（2021-2026持续存续样本），生存者偏差；历史负溢价机会可能被低估",
+  "historical": {
+    "rows_valid": 212704,
+    "bonds": 301,
+    "dates": 1423,
+    "date_min": "2021-02-10",
+    "date_max": "2026-12-25"
+  },
+  "by_year": {
+    "2021": {
+      "bond_days": 3469,
+      "bonds": 35,
+      "neg_count": 72,
+      "neg_share": 0.020755260882098586,
+      "lt_neg1_count": 58,
+      "lt_neg2_count": 42,
+      "min_premium": -9.11551724,
+      "median_premium": 28.67836861
+    },
+    "2022": {
+      "bond_days": 16813,
+      "bonds": 104,
+      "neg_count": 40,
+      "neg_share": 0.0023791114018913936,
+      "lt_neg1_count": 8,
+      "lt_neg2_count": 2,
+      "min_premium": -3.73480148,
+      "median_premium": 41.95010196
+    },
+    "2023": {
+      "bond_days": 34034,
+      "bonds": 176,
+      "neg_count": 101,
+      "neg_share": 0.0029676206146794382,
+      "lt_neg1_count": 16,
+      "lt_neg2_count": 6,
+      "min_premium": -9.91612079,
+      "median_premium": 40.898707635
+    },
+    "2024": {
+      "bond_days": 45239,
+      "bonds": 198,
+      "neg_count": 445,
+      "neg_share": 0.00983664537235571,
+      "lt_neg1_count": 140,
+      "lt_neg2_count": 65,
+      "min_premium": -6.38806452,
+      "median_premium": 49.38795737
+    },
+    "2025": {
+      "bond_days": 51037,
+      "bonds": 227,
+      "neg_count": 375,
+      "neg_share": 0.007347610557046848,
+      "lt_neg1_count": 77,
+      "lt_neg2_count": 26,
+      "min_premium": -6.7408789,
+      "median_premium": 38.32354667
+    },
+    "2026": {
+      "bond_days": 62112,
+      "bonds": 301,
+      "neg_count": 123,
+      "neg_share": 0.0019802936630602783,
+      "lt_neg1_count": 28,
+      "lt_neg2_count": 12,
+      "min_premium": -11.40873859,
+      "median_premium": 51.9353512
+    }
+  },
+  "thresholds": {
+    "0": {
+      "bond_days": 1156,
+      "bonds": 79,
+      "days": 593,
+      "mean_premium": -0.9883450114100345,
+      "min_premium": -11.40873859
+    },
+    "-0.5": {
+      "bond_days": 590,
+      "bonds": 73,
+      "days": 361,
+      "mean_premium": -1.7214736688305083,
+      "min_premium": -11.40873859
+    },
+    "-1": {
+      "bond_days": 327,
+      "bonds": 62,
+      "days": 228,
+      "mean_premium": -2.5218600563914375,
+      "min_premium": -11.40873859
+    },
+    "-2": {
+      "bond_days": 153,
+      "bonds": 44,
+      "days": 125,
+      "mean_premium": -3.7821621550326796,
+      "min_premium": -11.40873859
+    },
+    "-3": {
+      "bond_days": 89,
+      "bonds": 27,
+      "days": 80,
+      "mean_premium": -4.736344393820225,
+      "min_premium": -11.40873859
+    },
+    "-5": {
+      "bond_days": 30,
+      "bonds": 9,
+      "days": 28,
+      "mean_premium": -6.378802607000001,
+      "min_premium": -11.40873859
+    }
+  },
+  "current": {
+    "date": "2026-12-25",
+    "bonds": 301,
+    "neg_count": 1,
+    "le_0_5_count": 2,
+    "lt_1_count": 3,
+    "median_premium": 54.15115044,
+    "min_premium": -0.01159524,
+    "price_lt_100": 16,
+    "price_lt_110": 49,
+    "lowest_premium": [
+      {
+        "code": "123243",
+        "name": "严牌转债",
+        "fclose": 151.229,
+        "swapvalue": 151.2465374,
+        "swapor": -0.01159524
+      },
+      {
+        "code": "113062",
+        "name": "常银转债",
+        "fclose": 121.455,
+        "swapvalue": 121.2890625,
+        "swapor": 0.13681159
+      },
+      {
+        "code": "113643",
+        "name": "风语转债",
+        "fclose": 104.707,
+        "swapvalue": 104.15254237,
+        "swapor": 0.53235151
+      },
+      {
+        "code": "113056",
+        "name": "重银转债",
+        "fclose": 116.667,
+        "swapvalue": 114.96746204,
+        "swapor": 1.47827736
+      },
+      {
+        "code": "123107",
+        "name": "温氏转债",
+        "fclose": 108.8,
+        "swapvalue": 107.02299565,
+        "swapor": 1.66039489
+      },
+      {
+        "code": "113631",
+        "name": "皖天转债",
+        "fclose": 120.654,
+        "swapvalue": 118.42105263,
+        "swapor": 1.8856
+      },
+      {
+        "code": "123131",
+        "name": "奥飞转债",
+        "fclose": 141.21,
+        "swapvalue": 138.08574277,
+        "swapor": 2.26254874
+      },
+      {
+        "code": "118051",
+        "name": "皓元转债",
+        "fclose": 270.68,
+        "swapvalue": 261.67455769,
+        "swapor": 3.44146653
+      }
+    ]
+  },
+  "worst_negative_events": [
+    {
+      "date": "2026-05-06",
+      "code": "110092",
+      "name": "三房转债",
+      "fclose": 70.697,
+      "swapvalue": 79.8013245,
+      "swapor": -11.40873859
+    },
+    {
+      "date": "2023-11-16",
+      "code": "127053",
+      "name": "豪美转债",
+      "fclose": 160.617,
+      "swapvalue": 178.29716194,
+      "swapor": -9.91612079
+    },
+    {
+      "date": "2021-10-27",
+      "code": "113051",
+      "name": "节能转债",
+      "fclose": 175.71,
+      "swapvalue": 193.33333333,
+      "swapor": -9.11551724
+    },
+    {
+      "date": "2021-10-12",
+      "code": "113051",
+      "name": "节能转债",
+      "fclose": 163.78,
+      "swapvalue": 178.27160494,
+      "swapor": -8.12894737
+    },
+    {
+      "date": "2021-09-30",
+      "code": "113051",
+      "name": "节能转债",
+      "fclose": 179.34,
+      "swapvalue": 194.81481481,
+      "swapor": -7.94334601
+    },
+    {
+      "date": "2021-10-28",
+      "code": "113051",
+      "name": "节能转债",
+      "fclose": 171.28,
+      "swapvalue": 184.19753086,
+      "swapor": -7.01286863
+    },
+    {
+      "date": "2021-10-28",
+      "code": "113048",
+      "name": "晶科转债",
+      "fclose": 168.03,
+      "swapvalue": 180.58608059,
+      "swapor": -6.95296146
+    },
+    {
+      "date": "2021-09-03",
+      "code": "113048",
+      "name": "晶科转债",
+      "fclose": 178.18,
+      "swapvalue": 191.42335766,
+      "swapor": -6.91836034
+    },
+    {
+      "date": "2025-04-07",
+      "code": "111012",
+      "name": "福新转债",
+      "fclose": 266.613,
+      "swapvalue": 285.88410104,
+      "swapor": -6.7408789
+    },
+    {
+      "date": "2024-12-26",
+      "code": "123241",
+      "name": "欧通转债",
+      "fclose": 260.5,
+      "swapvalue": 278.27648115,
+      "swapor": -6.38806452
+    }
+  ],
+  "issuance_2026": {
+    "issues_2026": 75,
+    "sum_issue_size_yi": 861.6011070000001,
+    "allotment_rate_pct_mean": 0.002904372952702703,
+    "allotment_rate_pct_median": 0.0016812878500000001,
+    "allotment_rate_pct_min": 0.0002098731,
+    "allotment_rate_pct_max": 0.04071622,
+    "n_with_rate": 74
+  }
+}

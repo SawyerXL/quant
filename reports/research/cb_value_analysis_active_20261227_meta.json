@@ -1,0 +1,10 @@
+{
+  "fetched_at": "2026-12-27 17:35:13",
+  "source": "eastmoney RPTA_WEB_KZZ_LS",
+  "active_codes": 301,
+  "rows": 217636,
+  "missing": [],
+  "date_min": "2021-01-25 00:00:00",
+  "date_max": "2026-12-25 00:00:00",
+  "path": "reports/research/cb_value_analysis_active_20261227.parquet"
+}
