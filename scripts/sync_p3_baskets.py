@@ -107,6 +107,8 @@ def plan_uploads(staging: Path, root: Path = ROOT) -> List[Tuple[str, Path, str]
          P1_DIR + "/target_cb.csv"),
         ("manifest.json", staging / "manifest.json",
          P1_DIR + "/manifest.json"),
+        ("manifest_p3.json", staging / "manifest.json",
+         P3_DIR + "/manifest.json"),
     ]
 
 
