@@ -1,0 +1,118 @@
+# QMT 内置 Python 唯一通道迁移 runbook（2026-11-17）
+
+> 用户裁定：独立交易单元/极速通道被叫停，**只能通过 QMT 内置 Python
+> 模型交易**；外部 xtquant/MiniQMT 类外接冻结。
+> 本 runbook 只做迁移与只读验证；**任何 passorder 都要单独批准**。
+
+## 0. 当前状态
+
+- 新 UAT 客户端 2.1.19 目录存在 `bin.x64` + 同级 `userdata_mini`；
+- Windows `XtItClient.exe` 在运行；外部 xtquant 探针仍 `result=-1`，
+  但**外部链已冻结，不再作为交易/快照主路径**；
+- 旧 `.env QMT_PATH`（2.0.13）不再更新、不再用于交易；
+- 内置资产：
+  - `model_p1_readonly.py`：只读；
+  - `model_p2_snapshot_ready.py`：只读账户/持仓/委托快照；
+  - `model_p2_cb_execute_ready.py`：CB 批量执行（仿真已验证过）；
+  - `model_p3_stock_dryrun.py`：股票差量 plan，无 `passorder`；
+  - `model_p3_stock_execute_ready.py`：股票 execute，默认
+    `EXEC_ENABLED=False`，未运行；
+- 默认：仿真户（模型内 ACCOUNT_ID）、P3 `CAPITAL=300000`（2×15，
+  30/70 目标）；若改 40/60 2×20，需先改模型 CAPITAL 并重跑 dry-run。
+
+## 1. P1 只读（第一步，不下单）
+
+在 2.1.19 QMT「模型研究 → Python 模型」：
+
+1. 新建模型，编码 GBK，粘贴 `qmt_builtin/model_p1_readonly.py`；
+2. 默认品种 000001.SH，周期 1 分钟，不复权，快速计算 500；
+3. 模型交易 → 模拟，运行；
+4. 通过标准：
+   - 读到篮子（哨兵完整）；
+   - `get_trade_detail_data` 读到账户/持仓；
+   - 定时器触发；
+   - 无 `passorder`、无报错。
+
+## 2. P2 内置快照（替代外部 qmt_snapshot）
+
+1. 导入 `model_p2_snapshot_ready.py`，模型交易 → 模拟；
+2. 每 30 秒输出 `QMT_SNAPSHOT {json}`；
+3. Linux 侧用 `scripts/qmt_snapshot_from_log.py` 读 QMT 日志解析；
+4. 通过标准：
+   - 能读到账户/持仓/委托；
+   - 负持仓不被静默丢弃（002028 必须出现在 raw/negative 字段）；
+   - 快照时间戳/日志可追踪；
+   - 无 `passorder`。
+
+> 外部 `qmt_snapshot.py` 不再作为实盘快照；只保留历史日志/研究。
+> 2026-12-31 接线：`daily_health_line.py` 的 `builtin_snapshot` 字段与
+> `reconcile.py` 的离线持仓优先读 `logs/qmt_snapshot_latest.json`；
+> 旧 `qmt_positions_latest.json` / `qmt_snapshot_state.json` 仅作历史保留
+> （内置快照有效时不再报旧外部链失败；旧负持仓 002028 仍以 legacy 提醒保留）。
+
+## 3. P3 股票 dry-run（无 passorder）
+
+1. Linux 生成篮子：
+   ```bash
+   .venv/bin/python scripts/build_qmt_baskets.py \
+     --signal-dir /data/quant_data_store/meta \
+     --out-dir /root/quant/qmt_builtin/baskets_staging
+   ```
+2. 复制 `target_a_g0.csv`/`target_a_g1.csv`/`industry_code.csv` 到
+   `C:/quant_sim/p3_stock_baskets/`；
+3. 导入 `model_p3_stock_dryrun.py`，运行；
+4. 检查 `[P3] plan`：
+   - 目标与哨兵条数一致；
+   - 差量 = 目标 − 持仓（负持仓按 0）；
+   - T+1、100/200 股整手、0.01 tick、涨跌停、5% 单票、30% 行业、
+     10 万拆单、现金缓冲；
+   - **无 passorder**。
+5. 若 plan 与手工预期不一致 → 停，不进入 execute。
+
+## 4. P3 execute 仿真 smoke（需要用户批准）
+
+只有第 1–3 步全过、且用户明确批准后才做：
+
+1. 用**样本篮子/单票小单**先冒烟，不直接用全组合；
+2. `model_p3_stock_execute_ready.py` 内 `EXEC_ENABLED=True` 仅限
+   仿真 UAT；`RUN_DATE` 必须改为当日，one-shot latch；
+3. 只允许仿真户；单笔/单票/总资金上限按模型内风控；
+4. 成交后核对：委托=成交=持仓；无废单；无重复下单；
+5. 当天 smoke 通过后，再做 **5 日仿真**（每日篮子重建、快照、对账）；
+6. 任何 `result=-1`/废单/未知持仓 → 立即停，回 P1/P2 只读。
+
+## 5. CB P2 批量复验
+
+1. 导入 `model_p2_cb_execute_ready.py`（仿真，`EXEC_ENABLED` 按需）；
+2. 25 只 CB + 哨兵，5 单/30s；每票只下一次；
+3. 先 dry-run/plan，再用户批准后 smoke；
+4. 检查 tick/整手/10万/集中度/在途/负持仓。
+
+## 6. Gate 0 / 100 万不变
+
+内置通道只解决“交易方式”，不解决：
+
+- 002028 −399 未清零；
+- 快照/对账仍需内置 P2 快照跑通；
+- 真实 1M QMT 权限/账户；
+- tick 83/200；
+- 30/70/40/60 配置切换需用户裁定。
+
+**100 万切换、30/70 patch、实盘下单都不在本 runbook 内。**
+
+## 7. 角色分工
+
+| 事项 | 谁做 |
+|---|---|
+| QMT 模型导入/运行、账户登录、权限确认 | 用户/券商 |
+| 篮子生成、日志解析、测试、对账脚本 | 本仓库 |
+| 任何 `EXEC_ENABLED=True` / passorder | 用户单独批准 |
+| 100 万/配比切换 | 用户裁定 + Gate 0 |
+
+## 8. 停止条件
+
+- 篮子哨兵不完整/文件缺失 → ABORT，不交易；
+- 账户/持仓字段读不到 → 回 P2 数据探针；
+- 负持仓未显示 → 不进入执行；
+- 任何外部 xtquant 依赖被重新引入 → 停，回到内置模型；
+- 废单/重复单/未知持仓 → 停，人工核对。

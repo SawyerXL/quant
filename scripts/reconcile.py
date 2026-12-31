@@ -7,10 +7,11 @@
     python scripts/reconcile.py --dry       # 只读，不写任何文件
 
 离线对账（Linux上运行）：
-    1. 在 Windows 运行: python scripts/export_qmt_positions.py
-       → 自动推送 logs/qmt_positions_latest.json 到 Linux
-    2. 在 Linux 运行: python scripts/reconcile.py
-       → 自动读取 logs/qmt_positions_latest.json 进行对账
+    1. 主路径：QMT 内置 model_p2_snapshot_ready.py 日志 → 解析为
+       logs/qmt_snapshot_latest.json（scripts/qmt_snapshot_from_log.py）
+    2. 历史回退：Windows export_qmt_positions.py 推送
+       logs/qmt_positions_latest.json（外部链已冻结，仅作回退）
+    3. 在 Linux 运行: python scripts/reconcile.py
 """
 import argparse
 import json
@@ -29,6 +30,7 @@ from monitoring.alerts import send_alert
 SIGNAL_A    = Path("data_store/meta/signal_a_latest.json")
 SIGNAL_B    = Path("data_store/meta/signal_b_latest.json")
 QMT_POS_FILE = Path("logs/qmt_positions_latest.json")
+BUILTIN_SNAPSHOT_FILE = Path("logs/qmt_snapshot_latest.json")
 
 # track_a 持仓范围 = 股票(6/0/3开头); CB与511360是独立腿, 不在对账范围
 CB_PREFIXES = ("110", "111", "113", "118", "123", "127", "128")
@@ -77,7 +79,8 @@ def load_actual_positions() -> tuple[dict, dict, str]:
     """
     获取 QMT 实际持仓。优先顺序：
     1. 若 xtquant 可用（Windows），直接查询 QMT
-    2. 否则读取 logs/qmt_positions_latest.json（由 export_qmt_positions.py 推送）
+    2. 内置快照 logs/qmt_snapshot_latest.json（model_p2_snapshot_ready.py 日志解析）
+    3. 旧离线快照 logs/qmt_positions_latest.json（外部链，保留为历史回退）
     返回 (actual_pos, account_info, source_desc)
     """
     from execution.qmt_client import QMT_AVAILABLE
@@ -91,6 +94,25 @@ def load_actual_positions() -> tuple[dict, dict, str]:
         # QMT返回代码含交易所后缀（如600816.SH），统一去掉
         clean_pos = {code.split(".")[0]: v for code, v in raw_pos.items()}
         return (clean_pos, client.get_account_info(), "QMT直连")
+
+    # 内置快照优先（2026-12-31：外部 xtquant 快照链冻结后的唯一活链）
+    if BUILTIN_SNAPSHOT_FILE.exists():
+        try:
+            from scripts.builtin_snapshot import load_builtin_snapshot
+            bs = load_builtin_snapshot(BUILTIN_SNAPSHOT_FILE)
+            if bs.get("status") == "ok" and bs.get("positions") is not None:
+                ts = bs.get("ts", "?")
+                age_hrs = bs.get("age_hours")
+                age_warn = (f" ⚠️ 数据已 {age_hrs:.0f}小时前，建议确认内置模型在运行"
+                            if age_hrs is not None and age_hrs > 48 else "")
+                actual_pos = {c: v for c, v in bs["positions"].items()
+                              if v.get("volume", 0) > 0}
+                return (actual_pos, bs.get("account") or {},
+                        f"内置快照({ts}{age_warn})")
+            logger.warning(f"内置快照不可用(status={bs.get('status')}, "
+                           f"error={bs.get('error')}); 回退旧离线快照")
+        except Exception as e:
+            logger.warning(f"内置快照解析失败: {e}; 回退旧离线快照")
 
     # 离线模式：读取 Windows 端推送的持仓快照
     if QMT_POS_FILE.exists():

@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import pandas as pd
 from data.storage import load_daily, load_meta
+from builtin_snapshot import load_builtin_snapshot, freshness_alert
 
 OUT = Path("logs/daily_health_line.json")
 
@@ -61,6 +62,8 @@ def main():
                 neg_positions = d.get("negative_positions") or {}
             except Exception:
                 pass
+    legacy_snap_time = snap_time
+    legacy_neg_positions = dict(neg_positions)
 
     # 复权口径: 当前股票持仓的 basis (C 方案第二步; unknown/raw 不得当 qfq)
     adj_holdings, adj_bad, adj_counts = {}, [], {}
@@ -131,6 +134,25 @@ def main():
     if last_td != "?" and last_td in tds:
         i = tds.index(last_td)
         prev_td = tds[i - 1] if i > 0 else None
+
+    # 内置快照(2026-12-31): 外部 xtquant 快照链已冻结，健康行快照新鲜度
+    # 改看 model_p2_snapshot_ready.py 产出、qmt_snapshot_from_log.py 落盘的
+    # logs/qmt_snapshot_latest.json；旧 positions_latest/snapshot_state 保留作历史。
+    try:
+        _bs = load_builtin_snapshot(
+            Path("logs/qmt_snapshot_latest.json"),
+            expected_date=(last_td if last_td != "?" else now[:10]))
+        builtin_snapshot = {k: _bs.get(k) for k in (
+            "status", "fresh", "ts", "parsed_at", "source_log", "account",
+            "positions_count", "orders_count", "negative_positions",
+            "age_hours", "expected_date", "error")}
+    except Exception as e:  # noqa: BLE001
+        builtin_snapshot = {"status": "error", "fresh": False,
+                            "error": f"builtin_snapshot 读取失败: {str(e)[:80]}"}
+    # 内置快照为主源；仅在解析成功（含陈旧）时覆盖旧源输出字段
+    if builtin_snapshot.get("status") in ("ok", "stale"):
+        snap_time = str(builtin_snapshot.get("ts") or snap_time)
+        neg_positions = dict(builtin_snapshot.get("negative_positions") or {})
 
     # CB 持仓冻结状态(2026-09-15): "停用链"在有持仓时不是稳定状态——
     # 6 只 CB 按 09-04 信号持有、冻结调整带到期日; 过期仍未处置 → 告警
@@ -235,6 +257,9 @@ def main():
         alerts.append(f"负持仓伪影 {len(neg_positions)} 只: "
                       f"{list(neg_positions)[:5]} (执行层已按0隔离, "
                       f"修复窗口 2026-10-29 前)")
+    if legacy_neg_positions and not neg_positions:
+        alerts.append(f"旧快照历史负持仓记录 {list(legacy_neg_positions)[:5]} "
+                      f"未在新内置快照出现（执行层仍按0隔离，缺清零证据）")
     if adj_bad:
         alerts.append(f"股票持仓复权口径非qfq: {adj_bad[:5]} "
                       f"(旧史raw/unknown, 信号与回测需复核; 见 "
@@ -266,9 +291,13 @@ def main():
     if cb_unknown_recent > 5:
         alerts.append(f"CB日线近90天可疑缺口(未知): {cb_unknown_recent} 只"
                       f"(阈值5; 未知总量{cb_unknown}只多为已退市无记录)")
-    if snap_state.get("date") == now[:10] and not snap_state.get("ok"):
-        alerts.append(f"今日快照 {snap_state.get('attempts', '?')} 次尝试全败, "
-                      f"持仓不可观测")
+    # 内置快照为主：有效时旧外部链的失败仅留作历史，不再重复告警；
+    # 缺失/陈旧/异常由 builtin_snapshot 自己的告警覆盖（闸门十二）。
+    _bs_alert = freshness_alert(builtin_snapshot)
+    if _bs_alert:
+        alerts.append(_bs_alert)
+    elif snap_state.get("date") == now[:10] and not snap_state.get("ok"):
+        pass
     if guard_rej > 0:
         alerts.append(f"价格守卫今日拒绝 {guard_rej} 行(冻结即事件, 见闸门十四)")
     # 官方成分归档新鲜度(2026-09-16): 低频关键链最容易静默腐烂——
@@ -794,6 +823,9 @@ def main():
             "cb_signal_date": cb_date, "cb_data_max_date": cb_data_max,
             "cb_unknown_gaps": cb_unknown, "cb_unknown_recent": cb_unknown_recent,
             "guard_rejected_rows": guard_rej, "snapshot_state": snap_state,
+            "builtin_snapshot": builtin_snapshot,
+            "legacy_snapshot": {"positions_snapshot": legacy_snap_time,
+                                "negative_positions": legacy_neg_positions},
             "cb_holdings_frozen": cb_frozen, "index_members_as_of": members_asof,
             "win_sync": win_sync, "live_reconcile": lvbc,
             "manual_exec_lock": manual_lock,
