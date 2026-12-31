@@ -116,3 +116,20 @@
 - 负持仓未显示 → 不进入执行；
 - 任何外部 xtquant 依赖被重新引入 → 停，回到内置模型；
 - 废单/重复单/未知持仓 → 停，人工核对。
+
+## 9. 无GUI自动化链（2026-12-31）
+
+- 14:25 `daily_signal_a_grouped.py`、14:28 `cb_signal.py`（既有 cron）；
+- 14:29 `sync_p3_baskets.py --build`：构建 `target_a_g0/g1.csv`、
+  `target_cb.csv`、新增 `industry_code.csv`（L1→稳定整数码），
+  经 SSH 上传到 `C:/quant_sim/p3_stock_baskets/` 与 `C:/quant_sim/p1_baskets/`，
+  逐文件 SHA-256 校验，信号日期非当日/篮子不完整即 fail-closed，
+  状态写 `logs/p3_basket_sync_state.json`（健康行 `basket_sync` 告警）；
+- 15:05 `qmt_snapshot_from_log.py` 解析内置快照 → `logs/qmt_snapshot_latest.json`
+  （替换旧外部 `qmt_snapshot.py` cron）；
+- 15:10 `reconcile.py --track a`（内置快照优先）；
+- 18:40 `daily_health_line.py` 读内置快照 + 篮子同步状态；
+- 仍待人工/验证：QMT 登录与模型启动；execute 模型 `RUN_DATE`/`EXEC_ENABLED`
+  日期门需另行批准改造；桌面版 DeepSeek Harness CUA 运行在交互 Session 1，
+  但 SSH/headless 在 Session 0，无法读屏/控制窗口（2026-12-31 实测：
+  CopyFromScreen 句柄无效、0 个可见窗口），需通过桌面 App 自身会话驱动。

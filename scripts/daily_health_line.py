@@ -298,6 +298,25 @@ def main():
         alerts.append(_bs_alert)
     elif snap_state.get("date") == now[:10] and not snap_state.get("ok"):
         pass
+    # 篮子同步状态(2026-12-31): 无GUI链 Step2; 失败/停滞必须可见
+    basket_sync = {"error": "missing"}
+    bsp = Path("logs/p3_basket_sync_state.json")
+    if bsp.exists():
+        try:
+            bj = json.loads(bsp.read_text(encoding="utf-8"))
+            basket_sync = {k: bj.get(k) for k in
+                           ("ts", "date", "ok", "skipped", "error",
+                            "signal_dates")}
+            if bj.get("ok") is not True:
+                alerts.append(f"篮子同步失败: {bj.get('error') or bj.get('ts')}")
+            elif last_td != "?" and not bj.get("skipped") and \
+                    str(bj.get("date", "")) < last_td:
+                alerts.append(f"篮子同步停滞: 状态{bj.get('date')} "
+                              f"< 上一交易日{last_td}")
+        except Exception as e:  # noqa: BLE001
+            basket_sync = {"error": f"read_fail: {str(e)[:60]}"}
+    if basket_sync.get("error"):
+        alerts.append(f"篮子同步状态异常: {basket_sync['error']}")
     if guard_rej > 0:
         alerts.append(f"价格守卫今日拒绝 {guard_rej} 行(冻结即事件, 见闸门十四)")
     # 官方成分归档新鲜度(2026-09-16): 低频关键链最容易静默腐烂——
@@ -824,6 +843,7 @@ def main():
             "cb_unknown_gaps": cb_unknown, "cb_unknown_recent": cb_unknown_recent,
             "guard_rejected_rows": guard_rej, "snapshot_state": snap_state,
             "builtin_snapshot": builtin_snapshot,
+            "basket_sync": basket_sync,
             "legacy_snapshot": {"positions_snapshot": legacy_snap_time,
                                 "negative_positions": legacy_neg_positions},
             "cb_holdings_frozen": cb_frozen, "index_members_as_of": members_asof,

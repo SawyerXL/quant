@@ -61,7 +61,11 @@ PATH=/usr/local/bin:/usr/bin:/bin
 # CB月度调仓验证(2026-10-21; 快照日后首个交易日15:40; 非调仓日跳过; 内置已知失败selftest)
 40 15 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/verify_cb_monthly_rebalance.py >> /root/quant/logs/cron_cb_monthly_verify.log 2>&1
 2,7,12,17,22,27,32,37,42,47,52,57 * * * * cd /root/quant && /root/quant/.venv/bin/python scripts/tunnel_watchdog.py >> /root/quant/logs/cron_tunnel.log 2>&1
-5 15 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/qmt_snapshot.py >> /root/quant/logs/cron_qmt_snapshot.log 2>&1
+5 15 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/qmt_snapshot_from_log.py >> /root/quant/logs/cron_qmt_snapshot.log 2>&1
+# 无GUI链: 信号后构建并同步篮子到Windows仿真目录(2026-12-31; 只写篮子不下单)
+29 14 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/sync_p3_baskets.py --build >> /root/quant/logs/cron_basket_sync.log 2>&1
+# 内置快照解析后对账(2026-12-31; 非调仓日/信号日期不符时 reconcile 自行跳过)
+10 15 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/reconcile.py --track a >> /root/quant/logs/cron_reconcile.log 2>&1
 55 15 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/measure_execution_costs.py --pull >> /root/quant/logs/cron_cost_pull.log 2>&1
 5 18 * * 1-5 cd /root/quant && /root/quant/.venv/bin/python scripts/measure_execution_costs.py --report >> /root/quant/logs/cron_cost_report.log 2>&1
 10 19 * * * cd /root/quant && /root/quant/.venv/bin/python scripts/p0_alerts.py --sweep >> /root/quant/logs/cron_p0.log 2>&1
