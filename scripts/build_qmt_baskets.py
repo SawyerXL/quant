@@ -40,6 +40,7 @@ DEFAULT_SIGNAL_DIR = Path("/data/quant_data_store/meta")
 DEFAULT_OUT_DIR = ROOT / "qmt_builtin" / "baskets_staging"
 SENTINEL_CODE = "511990.SH"
 SENTINEL_BASE = 1  # sentinel qty = target count + base
+DATE_META_CODE = "511991.SH"  # qty = YYYYMMDD; execution models fail closed if stale
 STOCK_FILES = (("target_a_g0.csv", "signal_a_g0.json", "g0"),
                ("target_a_g1.csv", "signal_a_g1.json", "g1"))
 CB_FILE = ("target_cb.csv", "signal_cb_latest.json")
@@ -168,11 +169,16 @@ def _cb_entries(signal: dict, label: str) -> Tuple[List[Tuple[str, int]], dict]:
     return entries, {"target_count": len(entries), "target_shares": sum(q for _, q in entries)}
 
 
-def _with_sentinel(entries: List[Tuple[str, int]]) -> List[Tuple[str, int]]:
-    if any(norm_code(c) == norm_code(SENTINEL_CODE) for c, _ in entries):
-        raise BasketError("target collides with sentinel %s" % SENTINEL_CODE)
+def _with_sentinel(entries: List[Tuple[str, int]],
+                   as_of: date | None = None) -> List[Tuple[str, int]]:
+    if any(norm_code(c) in (norm_code(SENTINEL_CODE), norm_code(DATE_META_CODE))
+           for c, _ in entries):
+        raise BasketError("target collides with sentinel/meta code")
     # Quantity encodes expected count so a truncated file is detectable.
-    return [(SENTINEL_CODE, SENTINEL_BASE + len(entries))] + entries
+    out = [(SENTINEL_CODE, SENTINEL_BASE + len(entries))]
+    if as_of is not None:
+        out.append((DATE_META_CODE, int(as_of.strftime("%Y%m%d"))))
+    return out + entries
 
 
 def _write_csv(path: Path, entries: List[Tuple[str, int]]) -> str:
@@ -232,13 +238,15 @@ def build(signal_dir: Path, out_dir: Path, as_of: date, max_age_days: int,
         "signal_sha256": hashes,
         "sentinel": {"code": SENTINEL_CODE, "base": SENTINEL_BASE,
                      "rule": "qty = target_count + base"},
+        "date_meta": {"code": DATE_META_CODE,
+                      "value": int(as_of.strftime("%Y%m%d"))},
         "baskets": {},
         "source": "scripts/build_qmt_baskets.py",
     }
     for filename, name, label in STOCK_FILES:
         signal = signals[label]
         entries, meta = _stock_entries(signal, label)
-        full = _with_sentinel(entries)
+        full = _with_sentinel(entries, as_of)
         digest = _write_csv(out_dir / filename, full)
         manifest["baskets"][filename] = {
             "group": label,
@@ -254,7 +262,7 @@ def build(signal_dir: Path, out_dir: Path, as_of: date, max_age_days: int,
             "meta": meta,
         }
     entries, meta = _cb_entries(cb_data, "cb")
-    full = _with_sentinel(entries)
+    full = _with_sentinel(entries, as_of)
     digest = _write_csv(out_dir / CB_FILE[0], full)
     manifest["baskets"][CB_FILE[0]] = {
         "group": "cb",

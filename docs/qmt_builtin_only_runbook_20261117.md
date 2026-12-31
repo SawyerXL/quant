@@ -134,3 +134,20 @@
   （标题 `80008641 - 国金QMT交易端模拟 2.1.36.0`，1806×965），但无元素树
   （getAccessibilityTree 不支持/崩溃），只能像素级读屏，未做点击/输入；
   SSH/headless 在 Session 0 无读屏能力。CUA 可用于视觉核对，不得用于柜台界面下单。
+
+## 10. 执行模型每日化/默认禁用改造（2026-12-31）
+
+- 篮子新增日期元数据 `511991.SH,<YYYYMMDD>`（`build_qmt_baskets.py` 写入）；
+  执行模型要求日期元数据==当日，缺失/不符 ABORT（`stale_basket_date`/`basket_date_missing`）。
+- `model_p3_stock_execute_ready.py`：`EXEC_ENABLED=False`、`RUN_DATE="AUTO"`（工作日）、
+  执行窗口 14:30-14:55、按交易日重置 latch/basket 缓存、缺失篮子不缓存、
+  `parse_target(expected_date=...)` 校日期；dry-run 期间只打印 plan，不下单。
+- `model_p2_cb_execute_ready.py`：`EXEC_ENABLED=False`（原 run copy 为 True）、
+  `EXEC_DATE="AUTO"`、执行窗口 14:30-14:55、按交易日重置、日期元数据闸、
+  CAPITAL=700000 / TOTAL_CAPITAL=1000000（30/70），CB 仓位上限 70% 总名义；
+  新增卖出轮换（先卖不在目标/超目标的 CB，T+1 can_use、跌停、单笔 10 万检查），
+  先卖后买，每 30s 最多 5 单，每票每日一次。
+- 新增测试 `tests/test_daily_exec_models.py`（日期元数据、日切重置、dry-run 无单、
+  CB 卖出轮换 opType=24）；全量 564 passed。
+- **仍未开启任何下单**：两模型默认禁用；启用 `EXEC_ENABLED=True` 需要用户单独批准
+  并先在仿真做 smoke/5 日验证；实盘/100 万仍冻结。
