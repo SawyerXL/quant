@@ -79,7 +79,36 @@ Linux 侧（`/root/quant`）是唯一代码、Git、研究流水线、配置与�
   `model_p2_snapshot_ready.py` 内 `ACCOUNT_ID = "80008641"`，与登录账号不一致时先改模型常量再运行。
 - 当前 100 万/CB 月度/002028 继续冻结，任何快照/对账恢复都不自动触发下单。
 
-## 6. 两周试点验收（2027-01-14 复盘）
+## 6. 接线实现（2026-12-31 实测）
+
+- Windows 端为 DeepSeek Harness 桌面版（Electron，`F:\Users\Administrator\AppData\Local\Programs\DeepSeek Harness\`），
+  同时有 CLI `C:\Users\Administrator\AppData\Local\deepseek-harness\bin\dsh.cmd`（`dsh --version` = 0.2.1-rc.2）。
+- 一次性调用入口：`dsh --profile headless`（任务从 stdin 读，stdout 返回答案，退出即销毁）。
+- 默认 headless profile 禁用 GUI 凭据库，直接调用报 `MISSING_CREDENTIAL: llm-deepseek`。
+  README 给出的恢复方式：在 `--patch` overlay 中启用 credentials/authorization/deepseek-account 三项。
+  本机已建 `C:\quant_sim\win_harness\headless_auth_patch.yml`（只含 disabled: false，不含任何密钥）；
+  Linux 侧不读取 `.credentials.yaml`，凭据由 dsh 自己解析。
+- 工作目录必须是 `C:\quant_sim\win_harness`（在 `C:\Users\Administrator` 下运行会触发
+  `Windows ACL temp root must be outside the workspace`，shell 工具不可用；文件读写工具仍可用）。
+  调用模板（PowerShell/cmd 均可，任务文本用 UTF-8 文件经 `<` 重定向传入，避免中文编码损坏）：
+
+```cmd
+cd /d C:\quant_sim\win_harness
+C:\Users\Administrator\AppData\Local\deepseek-harness\bin\dsh.cmd --profile headless ^
+  --patch C:\quant_sim\win_harness\headless_auth_patch.yml - ^
+  < C:\quant_sim\win_harness\inbox\task_<n>.txt
+```
+
+- 任务文件由 Linux 写为 UTF-8（经 base64 过 SSH 落盘），提示词内必须重申本文件 §3 的红线，并指定报告写到
+  `C:\quant_sim\win_harness\outbox\report_<ts>.json`；stdout 会包含 reasoning 文本，**以 outbox 文件为准**。
+- 已知局限：headless 的 shell 进程枚举与 SSH 会话看到的进程表不一致（首测它报 `XtItClient.exe` 未运行、
+  DeepSeek Harness 进程 2 个；Linux 经 SSH 实测 `XtItClient.exe` PID 4056 在运行、DeepSeek Harness 7 个）。
+  **进程/端口类事实以 Linux 侧直接 SSH 查询为准**，headless 报告仅作日志/文件内容取证。
+- 首测（`qmt_log_check`，2026-12-31 10:10）：`F:\国金QMT交易端模拟\userdata\log\XtClient_FormulaOutput_20261231.log`
+  存在但 0 字节，无 `QMT_SNAPSHOT` 标记；`userdata_mini\log` 最新文件仍是 2026-11-03。
+  结论：内置 Python 快照模型尚未在 QMT 中启动/输出。
+
+## 7. 两周试点验收（2027-01-14 复盘）
 
 只看两件事，任一不达标即收缩或关闭：
 1. 内置模型能否启动并稳定每 30 秒产出 `QMT_SNAPSHOT` 行（每天至少连续 30 分钟）；
