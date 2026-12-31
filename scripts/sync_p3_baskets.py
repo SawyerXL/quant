@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import gzip
 import hashlib
 import json
 import subprocess
@@ -135,12 +136,21 @@ def ensure_remote_dirs(host: str, port: int, user: str, key: str) -> None:
 def upload_bytes(remote_path: str, data: bytes, host: str, port: int,
                  user: str, key: str) -> str:
     local_hash = hashlib.sha256(data).hexdigest()
-    b64 = base64.b64encode(data)
+    # gzip keeps the 70KB industry CSV under ~23KB base64; raw 90KB stdin
+    # was observed to hang Windows PowerShell ReadToEnd past 90s.
+    b64 = base64.b64encode(gzip.compress(data))
     tmp = remote_path + ".tmp"
     ps = (
         "$ErrorActionPreference='Stop'; "
         "$b=[Console]::In.ReadToEnd(); "
-        "[IO.File]::WriteAllBytes('%s', [Convert]::FromBase64String($b)); "
+        "$raw=[Convert]::FromBase64String($b); "
+        "$ms=New-Object IO.MemoryStream(,$raw); "
+        "$gz=New-Object IO.Compression.GZipStream($ms,"
+        "[IO.Compression.CompressionMode]::Decompress); "
+        "$out=New-Object IO.MemoryStream; $gz.CopyTo($out); "
+        "$gz.Dispose(); $ms.Dispose(); "
+        "[IO.File]::WriteAllBytes('%s', $out.ToArray()); "
+        "$out.Dispose(); "
         "Move-Item -Force -LiteralPath '%s' -Destination '%s'; "
         "(Get-FileHash -Algorithm SHA256 -LiteralPath '%s').Hash.ToLower()"
         % (tmp, tmp, remote_path, remote_path))

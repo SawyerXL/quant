@@ -103,7 +103,10 @@ def test_upload_bytes_verifies_remote_sha(tmp_path, monkeypatch):
                             "127.0.0.1", 2222, "Administrator", "/k")
     assert got == digest
     assert "Move-Item -Force" in " ".join(calls["cmd"])
-    assert calls["input"] == __import__("base64").b64encode(data)
+    import base64
+    import gzip
+    assert calls["input"] == base64.b64encode(gzip.compress(data))
+    assert "GZipStream" in " ".join(calls["cmd"])
 
 
 def test_is_trading_day_reads_calendar(tmp_path):
