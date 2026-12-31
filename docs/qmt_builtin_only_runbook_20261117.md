@@ -130,6 +130,7 @@
 - 15:10 `reconcile.py --track a`（内置快照优先）；
 - 18:40 `daily_health_line.py` 读内置快照 + 篮子同步状态；
 - 仍待人工/验证：QMT 登录与模型启动；execute 模型 `RUN_DATE`/`EXEC_ENABLED`
-  日期门需另行批准改造；桌面版 DeepSeek Harness CUA 运行在交互 Session 1，
-  但 SSH/headless 在 Session 0，无法读屏/控制窗口（2026-12-31 实测：
-  CopyFromScreen 句柄无效、0 个可见窗口），需通过桌面 App 自身会话驱动。
+  日期门需另行批准改造；桌面 App 会话（Session 1）CUA 已实测能截取 QMT 窗口
+  （标题 `80008641 - 国金QMT交易端模拟 2.1.36.0`，1806×965），但无元素树
+  （getAccessibilityTree 不支持/崩溃），只能像素级读屏，未做点击/输入；
+  SSH/headless 在 Session 0 无读屏能力。CUA 可用于视觉核对，不得用于柜台界面下单。

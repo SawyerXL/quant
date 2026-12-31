@@ -108,6 +108,22 @@ C:\Users\Administrator\AppData\Local\deepseek-harness\bin\dsh.cmd --profile head
   存在但 0 字节，无 `QMT_SNAPSHOT` 标记；`userdata_mini\log` 最新文件仍是 2026-11-03。
   结论：内置 Python 快照模型尚未在 QMT 中启动/输出。
 
+## 6b. 桌面 CUA 实测（2026-12-31 10:44，桌面 App 会话）
+
+- 桌面 App 会话 shell 在 **Session 1**（Console 窗口站），`CopyFromScreen` 成功，
+  抓到 1707×960 全屏；与 SSH/headless 的 Session 0（截屏报“句柄无效”、可见窗口 0）不同。
+- 桌面会话有 `cua_run_code`，`getCapabilities`：screenRecording/accessibility/systemInput
+  均为 true，桌面未锁屏。
+- `getApp('…\\XtItClient.exe')` → `getWindows()` 读到：
+  `windowId 527578`，标题 `80008641 - 国金QMT交易端模拟 2.1.36.0`，边界 2560×1368，
+  `isOnScreen: true`；`getWindow(...).getScreenshot()` 成功返回 1806×965 图像（QMT 主界面）。
+- `getAccessibilityTree()`：应用级“当前平台不支持”；窗口级两次把原生桥打崩
+  （`NATIVE_EOF` → `NATIVE_EXITED`，`dsh-cua-windows.exe --serve` 自动重启）。
+  **QMT 只支持像素级读屏，不支持元素树/invoke。**
+- 未做任何坐标点击/键盘输入（交易终端盲点有下单风险）；未修改任何文件。
+- 结论：CUA 只读截屏可用，仅限桌面 App 会话内发起；headless/SSH 轨迹仍无 CUA。
+  可用于“日志之外的视觉核对”（模型是否在跑、是否有弹窗），**不得用于柜台界面点击下单**。
+
 ## 7. 两周试点验收（2027-01-14 复盘）
 
 只看两件事，任一不达标即收缩或关闭：
