@@ -50,5 +50,12 @@
 - `scripts/dsh_local.py`：调用 Linux DeepSeek Harness headless 只读复核，
   归档 `reports/redteam/dsh_local_*.md`（带 meta）；Linux 端凭据位于
   `~/.dsh/.env`，运行目录固定 `/root/dsh_desk` 避开项目 `.env`。
+- `scripts/desk_tca.py`：Execution TCA 分析师——从内置快照订单+本地日线
+  基准计算成交/废单统计与滑点（无成交时指标为 null，不写 0），输出
+  `reports/desk/tca_*.md/json`；局限：快照无订单到达时间戳，不能算 arrival mid。
+- `scripts/desk_daily_recon.py`：Middle/Back Office 每日对账——账户算术、
+  持仓市值汇总、浮盈亏、前快照日度变动、股票目标 vs 实际差异，输出
+  `reports/recon/daily_recon_*.md/json` 与 `logs/daily_recon_state.json`。
+- `docs/role_task_templates_20270101.md`：TCA / 独立模型验证等按需角色任务模板。
 - `scripts/sync_p3_baskets.py`、`deploy_builtin_models.py`、
   `builtin_snapshot.py`、`scripts/research_pipeline.py` 等既有链路。

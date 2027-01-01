@@ -1,0 +1,25 @@
+{
+ "as_of": "2027-01-01T22:53:44",
+ "snapshot_ts": "2026-12-31 15:04:53",
+ "snapshot_date": "2026-12-31",
+ "status": "no_orders",
+ "order_counts": {
+  "total": 0,
+  "fill": 0,
+  "cancel": 0,
+  "reject": 0,
+  "other": 0
+ },
+ "fills_count": 0,
+ "weighted_slippage_bp": {
+  "prev_close": null,
+  "open": null,
+  "close": null,
+  "vwap": null
+ },
+ "fills": [],
+ "limitations": [
+  "snapshot has no order arrival timestamp; arrival mid not computable",
+  "benchmarks use local daily bars; price basis raw vs qfq may differ"
+ ]
+}
