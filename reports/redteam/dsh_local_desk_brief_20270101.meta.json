@@ -1,0 +1,8 @@
+{
+ "ts": "2027-01-01T22:43:04",
+ "task_sha256": "eac940f9bf073b795eb7b9a671311f60e6b7976185c23c9ab8b1be645c3a07bb",
+ "returncode": 0,
+ "out": "reports/redteam/dsh_local_desk_brief_20270101.md",
+ "stdout_len": 999,
+ "stderr_tail": "f optional, main no args so now local. Fine. If as_of weird not user controlled via main. Writes only reports/desk.\n\nNeed under 150 words, file:line evidence, failure mode, repro, severity, unverified. We must not write. No tools needed further. Ensure under 150 words. Provide \"no P0/P1 findings\" explicitly. Maybe mention P2.\n\nLet's craft concise.\n\nPotential line refs:\n71-76 expected_date.\n56-62 stage.\n3-7/152-163 writes.\nImport risk lines 20,50 unverified side effects.\n\nUnder 150 words. Count.\n"
+}

@@ -9,6 +9,7 @@
 | 风控官（确定性） | `execution/risk.py`、`p2_risk.py`、`p3_stock_plan.py`、`daily_health_line.py` | 代码硬规则，无 LLM；可 veto | plan/ABORT/告警 |
 | Windows Ops / 取证员 | DeepSeek Harness headless（Session 0） | 由 Linux 经 SSH 派发一次性任务；读写 `win_harness/{inbox,outbox}`；无 CUA；不下单 | `outbox/report_*.json` |
 | 红队审计 A（独立验证） | Codex CLI（Linux，read-only sandbox，`AGENTS.md`） | 只读仓库、无网络、无写、无交易；`scripts/codex_redteam.py` | `reports/redteam/codex_*.md` |
+| 红队审计 C（独立复核） | Linux DeepSeek Harness headless（`/usr/bin/dsh` 0.2.1-rc.2） | 由 `scripts/dsh_local.py` 在 `/root/dsh_desk` 调用；提示词限定只读；凭据 `~/.dsh/.env` | `reports/redteam/dsh_local_*.md` |
 | 红队审计 B / 视觉观察 | 桌面 DeepSeek Harness（Session 1） | 用户转达；CUA 只读截图 QMT；不点击运行/交易；无元素树 | 对话回报 / review 审计 |
 | CIO / 最终审批 | 用户 | 资金/参数/实盘/开启 `EXEC_ENABLED=True`/QMT 登录点击 | 批准/否决 |
 
@@ -46,5 +47,8 @@
 - `scripts/desk_brief.py`：只读交易主管简报（`reports/desk/`）。
 - `scripts/codex_redteam.py`：调用 Codex 只读红队审计并归档
   `reports/redteam/codex_*.md`（带 meta）。
+- `scripts/dsh_local.py`：调用 Linux DeepSeek Harness headless 只读复核，
+  归档 `reports/redteam/dsh_local_*.md`（带 meta）；Linux 端凭据位于
+  `~/.dsh/.env`，运行目录固定 `/root/dsh_desk` 避开项目 `.env`。
 - `scripts/sync_p3_baskets.py`、`deploy_builtin_models.py`、
   `builtin_snapshot.py`、`scripts/research_pipeline.py` 等既有链路。
