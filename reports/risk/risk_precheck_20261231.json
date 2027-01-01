@@ -1,0 +1,49 @@
+{
+ "as_of": "2027-01-01T23:18:19",
+ "snapshot_ts": "2026-12-31 15:04:53",
+ "snapshot_date": "2026-12-31",
+ "ok": true,
+ "findings": [
+  {
+   "severity": "medium",
+   "code": "missing_price",
+   "detail": "110093"
+  },
+  {
+   "severity": "medium",
+   "code": "missing_price",
+   "detail": "110095"
+  },
+  {
+   "severity": "medium",
+   "code": "missing_price",
+   "detail": "111009"
+  },
+  {
+   "severity": "medium",
+   "code": "missing_price",
+   "detail": "113059"
+  },
+  {
+   "severity": "medium",
+   "code": "missing_price",
+   "detail": "113647"
+  },
+  {
+   "severity": "medium",
+   "code": "missing_price",
+   "detail": "118031"
+  }
+ ],
+ "stock_target_value": 0.0,
+ "cb_target_value": 435501.86,
+ "actual_cb_mv": 565119.77,
+ "limits": {
+  "stock_capital": 300000.0,
+  "cb_capital": 700000.0,
+  "single_stock_pct": 0.05,
+  "industry_stock_pct": 0.3,
+  "cb_sleeve_pct": 0.7,
+  "max_order": 100000.0
+ }
+}

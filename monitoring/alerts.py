@@ -20,6 +20,19 @@ ALERT_EMAIL   = os.getenv("ALERT_EMAIL",   SMTP_USER)
 # 2027-01-01 用户要求暂时关停邮件告警: 默认关闭, 需显式 ALERT_EMAIL_ENABLED=1 才发
 EMAIL_ENABLED = os.getenv("ALERT_EMAIL_ENABLED", "0").strip().lower() in (
     "1", "true", "yes", "on")
+_LOCAL_ALERT_FILE = Path(__file__).parent.parent / "logs" / "alerts_local.jsonl"
+
+
+def _record_local_alert(content: str, level: str) -> None:
+    """Email off: keep alerts in a local JSONL outbox so they are not lost."""
+    try:
+        rec = {"ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+               "level": level, "content": content}
+        _LOCAL_ALERT_FILE.parent.mkdir(parents=True, exist_ok=True)
+        with _LOCAL_ALERT_FILE.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"本地告警落盘失败: {e}")
 
 # P0 告警状态文件: 用本文件位置锚定(调用方 cwd 各不相同, 相对路径会再犯
 # tunnel_watchdog 的 /root/scripts 错位类 bug)
@@ -68,6 +81,8 @@ def send_alert(content: str, level: str = "info") -> bool:
         return True
 
     sent = _send_email(f"[量化{level}] {content[:40]}...", message)
+    if not EMAIL_ENABLED:
+        _record_local_alert(content, level)
 
     # 企业微信作为辅助通道
     if WECHAT_WEBHOOK:

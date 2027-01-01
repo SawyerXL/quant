@@ -1,0 +1,8 @@
+{
+ "ts": "20270101_231837",
+ "archive": "state_20270101_230910.tar.gz",
+ "ok": true,
+ "checked": 16,
+ "expected": 16,
+ "mismatches": []
+}
