@@ -25,18 +25,38 @@ import news_event_ledger as nel
 
 FEED = ROOT / "logs" / "news_feed.csv"
 OUT_DIR = ROOT / "logs"
-POLICY_PAT = ("座谈会", "召开会议", "资本市场工具", "回购增持再贷款",
-              "央行", "人民银行", "证监会", "金融监管总局")
+POLICY_PAT = (
+    "座谈会", "召开会议", "资本市场工具", "回购增持再贷款",
+    "央行", "人民银行", "证监会", "金融监管总局", "财政部", "发改委",
+    "全国人大常委会", "国务院", "国常会", "政治局", "交易所", "上交所",
+    "深交所", "北交所", "社保基金", "社会保障基金", "人社部",
+    "先行赔付", "金融法", "证券法", "注册会计师", "注册制", "做市",
+    "REITs", "LOF", "创业板", "科创板", "中长期资金", "长期资金",
+    "稳市", "平准基金", "汇金", "印花税", "退市", "减持", "分红",
+    "回购", "并购重组", "再融资", "市值管理", "投资者保护", "基金投顾",
+    "公募基金", "改革", "新规", "管理办法", "指导意见", "实施细则",
+    "公开征求意见", "规则", "指引", "指南", "资本市场")
+CAPTURE_STATE = ROOT / "logs" / "news_capture_state.json"
+REQUIRED_SOURCES = ("sina_global", "csrc", "sse", "szse", "mof", "gov_cn")
 
 
-def scan(days: list[str]) -> dict:
+def _norm_pub_time(v) -> str:
+    s = str(v or "").strip()
+    if len(s) >= 8 and s[:8].isdigit():
+        base = f"{s[:4]}-{s[4:6]}-{s[6:8]}"
+        rest = s[8:].strip()
+        return base + (" " + rest[:8] if rest else " 00:00:00")
+    return s[:19]
+
+
+def scan(days: list[str], capture_state: Path | None = None) -> dict:
     rows = []
     n_feed_rows = 0
     feed_latest = ""
     if FEED.exists():
         with FEED.open(encoding="utf-8") as f:
             for r in csv.DictReader(f):
-                pt = str(r.get("pub_time", ""))
+                pt = _norm_pub_time(r.get("pub_time", ""))
                 if pt:
                     feed_latest = max(feed_latest, pt)
                 if pt[:10] not in days:
@@ -68,6 +88,23 @@ def scan(days: list[str]) -> dict:
                 feed_latest[:19], "%Y-%m-%d %H:%M:%S")).total_seconds() / 3600, 2)
         except ValueError:
             stale_h = None
+    state_path = Path(capture_state or CAPTURE_STATE)
+    cov = {}
+    cov_errors = []
+    try:
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        srcs = state.get("sources") or {}
+        for name in REQUIRED_SOURCES:
+            ent = srcs.get(name) or {}
+            ok = bool(ent.get("ok"))
+            cov[name] = {"ok": ok, "last_success_at": ent.get("last_success_at"),
+                         "error": ent.get("error")}
+            if not ok:
+                cov_errors.append(f"{name}: {ent.get('error') or 'not ok'}")
+        if not state.get("ts"):
+            cov_errors.append("capture state ts missing")
+    except Exception as e:  # noqa: BLE001
+        cov_errors.append(f"capture state unreadable: {type(e).__name__}: {str(e)[:80]}")
     return {
         "days": days,
         "n_feed_rows": n_feed_rows,
@@ -81,7 +118,34 @@ def scan(days: list[str]) -> dict:
         "feed_stale_hours": stale_h,
         "feed_stale": bool(stale_h is not None and stale_h > 12),
         "no_data": n_feed_rows == 0,
+        "source_coverage": cov,
+        "coverage_errors": cov_errors,
+        "feed_incomplete": bool(cov_errors),
     }
+
+
+def _previous_trading_day(target: date):
+    """Return last trading day strictly before target, or None if unavailable."""
+    try:
+        import pandas as pd
+        p = ROOT / "data_store" / "meta" / "trade_calendar.parquet"
+        df = pd.read_parquet(p)
+        col = "trade_date" if "trade_date" in df.columns else df.columns[0]
+        days = sorted({str(x)[:10] for x in df[col] if str(x)[:10] < target.isoformat()})
+        return date.fromisoformat(days[-1]) if days else None
+    except Exception:
+        return None
+
+
+def effective_lookback(target: date, requested: int) -> int:
+    """Expand lookback across weekends/holidays and to a weekly policy window.
+
+    Minimum 7 natural days so a Monday precheck sees the prior week's reforms
+    (e.g. 2026-12-29 SSE/SZSE market-making rules) and not only Friday's file.
+    """
+    prev = _previous_trading_day(target)
+    gap = max(0, (target - prev).days) if prev else 0
+    return max(int(requested), gap, 7)
 
 
 def main() -> int:
@@ -91,9 +155,12 @@ def main() -> int:
                     help="同时扫描前 N 个自然日（默认 1）")
     args = ap.parse_args()
     d0 = datetime.strptime(args.date, "%Y-%m-%d").date()
+    eff_lb = effective_lookback(d0, args.lookback)
     days = [(d0 - timedelta(days=i)).isoformat()
-            for i in range(args.lookback + 1)]
+            for i in range(eff_lb + 1)]
     out = scan(days)
+    out["requested_lookback"] = args.lookback
+    out["effective_lookback"] = eff_lb
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     p = OUT_DIR / f"news_precheck_{d0.strftime('%Y%m%d')}.json"
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -110,6 +177,13 @@ def main() -> int:
         lines.append("- **NO_DATA**：目标窗口 feed 无行，不能声称“无事件”。")
     elif out["feed_stale"]:
         lines.append("- **FEED_STALE**：feed 超过 12h 未更新，不能声称“无事件”。")
+    if out.get("feed_incomplete"):
+        lines.append("- **FEED_INCOMPLETE**：官方源未全部覆盖成功，"
+                     "不能声称“无事件”：")
+        for x in out.get("coverage_errors") or []:
+            lines.append(f"  - {x}")
+    else:
+        lines.append(f"- source coverage ok: {', '.join(REQUIRED_SOURCES)}")
     if out["no_material_event"]:
         lines.append("- **no_material_event**：未发现重大国内政策事件。")
     else:

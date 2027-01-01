@@ -1,0 +1,23 @@
+{
+ "ts": "20270101_235737",
+ "ok": false,
+ "checks": [
+  {
+   "name": "pytest",
+   "ok": false,
+   "rc": 1,
+   "tail": "=========================== short test summary info ============================ | FAILED tests/test_news_event_ledger.py::test_broker_commentary_not_material | 1 failed, 594 passed in 7.06s"
+  },
+  {
+   "name": "required_docs",
+   "ok": true,
+   "missing": []
+  },
+  {
+   "name": "research_registrations",
+   "ok": true,
+   "n_files": 3,
+   "bad": []
+  }
+ ]
+}

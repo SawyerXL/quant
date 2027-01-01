@@ -128,6 +128,10 @@ def check(
             fails.append("预检 NO_DATA：窗口无新闻行，不能声称无事件")
         if data.get("feed_stale"):
             fails.append("预检 FEED_STALE：feed 超过 12h 未更新")
+        if data.get("feed_incomplete"):
+            detail = "; ".join(str(x) for x in (data.get("coverage_errors") or []))[:300]
+            fails.append("预检 FEED_INCOMPLETE：官方新闻源覆盖不完整，"
+                         "不能声称无事件" + (f" ({detail})" if detail else ""))
         # 预检必须早于最终（最新）人工预测登记；同目标日更早的登记可被
         # 盘前确认/修订行取代，夜间自动重跑 precheck 不应把有效修订判晚。
         late = []
