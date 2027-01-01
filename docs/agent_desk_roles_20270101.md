@@ -62,6 +62,10 @@
   负持仓、人工锁），输出 `reports/compliance/compliance_*.md/json`。
 - `scripts/ci_gate.py`：本地 CI 门（pytest + 必需文档 + 研究登记校验），
   输出 `reports/ci/ci_*.md/json`；`scripts/backup_state.py`：无密钥状态备份
-  到 `backups/state_*.tar.gz` + sha256 清单。
+  到 `backups/state_*.tar.gz` + sha256 清单；`scripts/restore_drill.py`：
+  解包校验最新备份（18/18 文件通过）。
+- `scripts/risk_precheck.py`：交易前跨模型风控预检（股票单票5%/行业30%、
+  CB 腿70%、预计单笔>10万、负持仓、人工锁），输出 `reports/risk/risk_precheck_*`。
+- 邮件关闭期间告警写 `logs/alerts_local.jsonl` 本地 outbox（不丢失）。
 - `scripts/sync_p3_baskets.py`、`deploy_builtin_models.py`、
   `builtin_snapshot.py`、`scripts/research_pipeline.py` 等既有链路。
