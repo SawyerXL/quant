@@ -1,0 +1,23 @@
+{
+ "ts": "20270101_233456",
+ "ok": true,
+ "checks": [
+  {
+   "name": "pytest",
+   "ok": true,
+   "rc": 0,
+   "tail": "........................................................................ [ 99%] | ...                                                                      [100%] | 579 passed in 6.86s"
+  },
+  {
+   "name": "required_docs",
+   "ok": true,
+   "missing": []
+  },
+  {
+   "name": "research_registrations",
+   "ok": true,
+   "n_files": 3,
+   "bad": []
+  }
+ ]
+}

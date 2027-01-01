@@ -27,6 +27,8 @@ def _snap(dirp, d8, exported, pos):
 
 def test_sleeve_navs_and_combined(tmp_path, monkeypatch):
     monkeypatch.setattr(nav_mod, "SNAP_DIR", tmp_path)
+    monkeypatch.setattr(nav_mod, "BUILTIN_ARCHIVE_DIR",
+                        tmp_path / "qmt_snapshot_archive")
     monkeypatch.setattr(nav_mod, "CASH_YIELD", 0.0)
     monkeypatch.setattr(nav_mod, "COMMISSION", 0.0)
     _snap(tmp_path, "20261020", "2026-10-20T15:05:00",
@@ -36,10 +38,14 @@ def test_sleeve_navs_and_combined(tmp_path, monkeypatch):
     df = nav_mod.build_nav()
     assert len(df) == 2
     r = df.iloc[-1]
-    assert r["nav_a"] == pytest.approx(1.01, abs=1e-9)
-    assert r["nav_cb"] == pytest.approx(1.0 + 10000 / 600000, abs=1e-9)
-    assert r["nav_combined"] == pytest.approx(1.0 + 20000 / 1600000, abs=1e-9)
+    assert r["nav_a"] == pytest.approx(
+        1.0 + 10000 / nav_mod.NOTIONAL, abs=1e-9)
+    assert r["nav_cb"] == pytest.approx(
+        1.0 + 10000 / nav_mod.NOTIONAL_CB, abs=1e-9)
+    assert r["nav_combined"] == pytest.approx(
+        1.0 + 20000 / (nav_mod.NOTIONAL + nav_mod.NOTIONAL_CB), abs=1e-9)
     assert r["nav"] == pytest.approx(r["nav_a"], abs=1e-12)
     assert r["n_pos_a"] == 1 and r["n_pos_cb"] == 1
     assert r["invested_pct"] < 100  # 股票腿 invested/equity，不再被 CB 撑到 >100%
-    assert r["ret_combined"] == pytest.approx(0.0125, abs=1e-9)
+    assert r["ret_combined"] == pytest.approx(
+        20000 / (nav_mod.NOTIONAL + nav_mod.NOTIONAL_CB), abs=1e-9)
