@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT))
 META = ROOT / "data_store" / "meta"
 RESULTS = ROOT / "logs"
 STATE = ROOT / "logs" / "exec_check_state.json"
+CALENDAR = META / "trade_calendar.parquet"
 
 
 def _load(path: Path):
@@ -35,6 +36,22 @@ def _load(path: Path):
 
 def _norm_date(s):
     return str(s or "").replace("-", "")[:8]
+
+
+def is_trading_day(day: str, cal_path: Path = CALENDAR) -> bool:
+    """Fail-open on missing calendar: never silently suppress a real check.
+
+    The calendar has to be explicit for a skip; an unreadable calendar means
+    we do not know it is a holiday, so keep the check active.
+    """
+    d8 = _norm_date(day)
+    try:
+        df = __import__("pandas").read_parquet(cal_path)
+        col = "trade_date" if "trade_date" in df.columns else df.columns[0]
+        return d8 in {str(x).replace("-", "")[:8] for x in df[col]}
+    except Exception as exc:  # noqa: BLE001
+        logger.warning(f"交易日历不可读，按交易日继续检查: {exc}")
+        return True
 
 
 def evaluate(today: str, signals: dict, results: dict):
@@ -88,11 +105,20 @@ def _stock_signal():
     }
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default=date.today().strftime("%Y%m%d"))
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     today = _norm_date(args.date)
+    if not is_trading_day(today):
+        state = {"checked_at": str(__import__("datetime").datetime.now()),
+                 "date": today, "skipped": "non_trading_day",
+                 "issues": [], "warnings": [], "notes": []}
+        STATE.write_text(json.dumps(state, ensure_ascii=False, indent=2),
+                         encoding="utf-8")
+        logger.info(f"{today} 非交易日，跳过执行链检查")
+        print(json.dumps(state, ensure_ascii=False, indent=2))
+        return 0
     signals = {"a": _stock_signal(),
                "cb": _load(META / "signal_cb_latest.json")}
     results = {
