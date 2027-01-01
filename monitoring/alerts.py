@@ -17,6 +17,9 @@ SMTP_PORT     = int(os.getenv("SMTP_PORT",  "465"))
 SMTP_USER     = os.getenv("SMTP_USER",     "")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 ALERT_EMAIL   = os.getenv("ALERT_EMAIL",   SMTP_USER)
+# 2027-01-01 用户要求暂时关停邮件告警: 默认关闭, 需显式 ALERT_EMAIL_ENABLED=1 才发
+EMAIL_ENABLED = os.getenv("ALERT_EMAIL_ENABLED", "0").strip().lower() in (
+    "1", "true", "yes", "on")
 
 # P0 告警状态文件: 用本文件位置锚定(调用方 cwd 各不相同, 相对路径会再犯
 # tunnel_watchdog 的 /root/scripts 错位类 bug)
@@ -27,6 +30,10 @@ P0_ESCALATE_DAYS = 2
 
 def _send_email(subject: str, body: str) -> bool:
     """通过 SMTP 发送邮件告警。"""
+    if not EMAIL_ENABLED:
+        # 跳过也是事件：写日志，不静默（闸门十二）
+        logger.info(f"邮件告警已临时关闭(ALERT_EMAIL_ENABLED!=1)，跳过发送: {subject}")
+        return False
     if not SMTP_USER or not SMTP_PASSWORD:
         logger.debug("SMTP 未配置，跳过邮件推送")
         return False

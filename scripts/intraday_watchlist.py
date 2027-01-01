@@ -88,6 +88,10 @@ def send_email(subject: str, body: str):
     from email.header import Header
     from dotenv import load_dotenv
     load_dotenv(ROOT / ".env")
+    if os.getenv("ALERT_EMAIL_ENABLED", "0").strip().lower() not in (
+            "1", "true", "yes", "on"):
+        print("邮件告警已临时关闭，跳过发送")
+        return
     user = os.getenv("SMTP_USER", ""); pw = os.getenv("SMTP_PASSWORD", "")
     if not user or not pw: raise RuntimeError("SMTP not configured")
     srv = os.getenv("SMTP_SERVER", "smtp.yeah.net")
