@@ -28,7 +28,7 @@ def test_account_includes_raw_reconciliation_fields(monkeypatch):
         m_dPositionProfit = 12.0
 
     monkeypatch.setattr(snap, "get_trade_detail_data",
-                        lambda *a, **k: [A()])
+                        lambda *a, **k: [A()], raising=False)
     acct = snap._account()
     assert acct["total"] == 1000.0
     assert acct["cash"] == 900.0
