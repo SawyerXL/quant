@@ -161,6 +161,16 @@ def main() -> int:
                 out, snapshot.get("ts"),
                 len(snapshot.get("positions") or {}),
                 len(snapshot.get("orders") or []))
+    try:
+        from qmt_nav_track import rebuild_and_save
+        nav = rebuild_and_save()
+        if nav is not None and not nav.empty:
+            logger.info("NAV rebuild ok rows={} last={} nav_combined={}",
+                        len(nav), str(nav.iloc[-1]["date"])[:10],
+                        round(float(nav.iloc[-1]["nav_combined"]), 6))
+    except Exception as exc:  # noqa: BLE001
+        # NAV failure must be visible but must not block snapshot parsing/health
+        logger.error("NAV rebuild failed after snapshot: {}", exc)
     return 0
 
 

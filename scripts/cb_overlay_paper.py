@@ -29,10 +29,19 @@ def combined_nav():
     q["date"] = pd.to_datetime(q["date"])
     q = q.set_index("date")
     live = q["nav_cb"].dropna()
+    if len(live) == 0:
+        return nav, live, pd.Series(dtype=float)
+    # 2027-01-02 approved reset: if live resumes after a gap, carry the
+    # backtest last level unchanged to the first live date as an anchor;
+    # this invents no gap return and gives the reset day a defined level.
+    if live.index[0] > nav.index[-1]:
+        anchor = pd.Series([float(nav.iloc[-1])], index=[live.index[0]],
+                           name=nav.name)
+        nav = pd.concat([nav, anchor]).sort_index()
     lr = live.pct_change().dropna()
-    lr = lr[lr.index > nav.index[-1]]
+    lr = lr[lr.index > nav.index[-1]] if len(lr) else lr
     if len(lr):
-        ext = (1 + lr).cumprod() * nav.iloc[-1]
+        ext = (1 + lr).cumprod() * float(nav.iloc[-1])
         nav = pd.concat([nav, ext]).sort_index()
     return nav, live, lr
 
@@ -63,9 +72,15 @@ def main():
     if last.strftime("%Y-%m-%d") < PAPER_START:
         print("paper not started (latest live", last.date(), ")")
         return
-    cb_ret = float(lr.iloc[-1])
-    prev_sig = float(sig.shift(1).iloc[-1])
-    paper_ret = prev_sig * cb_ret + (1 - prev_sig) * CASH
+    if len(lr):
+        cb_ret = float(lr.iloc[-1])
+        prev_sig = float(sig.shift(1).iloc[-1])
+        paper_ret = prev_sig * cb_ret + (1 - prev_sig) * CASH
+    else:
+        # reset seed day: no live return yet; zero paper return, no fake P&L
+        cb_ret = 0.0
+        prev_sig = float(sig.shift(1).iloc[-1]) if len(sig) > 1 else 0.0
+        paper_ret = 0.0
     row = {"date": last.strftime("%Y-%m-%d"), "signal_prev": prev_sig,
            "signal_now": int(sig.iloc[-1]), "cb_ret": round(cb_ret, 6),
            "paper_ret": round(paper_ret, 6)}

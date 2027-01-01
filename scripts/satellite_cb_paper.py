@@ -3,7 +3,9 @@
 口径（只读+纸面，不下单、不碰实盘账户）：
 - 卫星 = 与核心 CB 腿同一策略（同一 25 只、同一月度 snapdelay 信号），
   1x notional（不杠杆；用户允许 ≤3x，但 1x 已把卫星风险预算用在 CB 上）。
-- 规模 = 核心名义(160 万)的 10%/20%/30%（16/32/48 万），三档并行纸面。
+- 2027-01-02 迁移：核心统一为当前 30/70 的 100 万（股票 30 万 + CB 70 万）；
+  卫星档位按核心 100 万的 5%~75%（sat05..sat75）+ 100 万核心/5 万卫星并行纸面。
+  旧 1.6M 核心档账本已归档 logs/archive/，不得与新口径混接。
 - 卫星 NAV = S × (nav_cb / nav_cb_start)；核心 = logs/qmt_nav_history.parquet
   的 nav_combined（100 万股票 + 60 万 CB，qmt_nav_track 每日 15:35 重建）。
 - 合并 NAV = (160万×nav_combined + S×nav_cb/nav_cb_start)/(160万+S)。
@@ -27,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 NAV = Path("logs/qmt_nav_history.parquet")
 STATE = Path("logs/satellite_cb_paper_state.json")
 OUT = Path("logs/satellite_cb_paper.csv")
-CORE = 1_600_000.0
+CORE = 1_000_000.0
 # 2026-10-23: 100万实盘口径的卫星账本(40万股票+60万CB核心 + 5万CB-only卫星)
 CORE_100W = 1_000_000.0
 SAT_100W = 50_000.0

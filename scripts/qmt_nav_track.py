@@ -31,6 +31,7 @@ QMT 实盘 NAV 追踪 — 正确口径的净值曲线。
     from qmt_nav_track import rebuild_and_save
 """
 import re, json, sys
+from datetime import datetime
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 sys.path.insert(0, str(Path(__file__).parent))
@@ -48,6 +49,7 @@ CB_PREFIX  = ("110", "111", "113", "118", "123", "127", "128")
 SNAP_DIR   = Path("logs")
 BUILTIN_ARCHIVE_DIR = SNAP_DIR / "qmt_snapshot_archive"
 NAV_FILE   = Path("logs/qmt_nav_history.parquet")
+NAV_META   = Path("logs/qmt_nav_history.meta.json")
 SNAP_RE    = re.compile(r"qmt_positions_(\d{8})(?:_\d{4})?\.json$")
 MAX_GAP_DAYS = 20  # fail-closed: do not compute P&L across large snapshot gaps
 STALE_DAYS = 5  # 兜底收盘价超过5天未更新视为过期 → 告警
@@ -165,8 +167,11 @@ def _close_panel(codes: set[str], start: str, end: str) -> pd.DataFrame:
     return pd.DataFrame(ser).sort_index() if ser else pd.DataFrame()
 
 
-def build_nav() -> pd.DataFrame:
+def build_nav(reset_from: str | None = None) -> pd.DataFrame:
     snaps = load_snapshots()
+    if reset_from:
+        # 用户批准的显式前向重置：只用 reset_from 及之后的快照，不伪造缺口桥接。
+        snaps = {d: h for d, h in snaps.items() if str(d) >= str(reset_from)}
     if len(snaps) < 1:
         logger.warning("无快照, 无法建NAV"); return pd.DataFrame()
     gaps = detect_gaps(snaps)
@@ -302,11 +307,31 @@ def build_nav() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def rebuild_and_save() -> pd.DataFrame:
-    df = build_nav()
+def rebuild_and_save(reset_from: str | None = None) -> pd.DataFrame:
+    meta = {}
+    if NAV_META.exists():
+        try:
+            meta = json.loads(NAV_META.read_text(encoding="utf-8"))
+        except Exception:
+            meta = {}
+    if reset_from is None and meta.get("reset_from"):
+        reset_from = str(meta["reset_from"])
+    df = build_nav(reset_from=reset_from)
     if not df.empty:
         NAV_FILE.parent.mkdir(parents=True, exist_ok=True)
         df.to_parquet(NAV_FILE, index=False)
+        if reset_from:
+            meta.update({
+                "reset_from": str(reset_from),
+                "as_of": str(reset_from),
+                "generated_at": datetime.now().isoformat(timespec="seconds"),
+                "notional_a": float(NOTIONAL),
+                "notional_cb": float(NOTIONAL_CB),
+                "snapshots_used": [str(x.date()) for x in df["date"]],
+                "note": "approved forward reset; legacy history archived separately",
+            })
+            NAV_META.write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n",
+                                encoding="utf-8")
     return df
 
 
@@ -333,7 +358,12 @@ def metrics(df: pd.DataFrame) -> dict:
 
 
 def main():
-    df = rebuild_and_save()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--reset-from", default=None,
+                    help="YYYY-MM-DD: one-time approved forward reset boundary")
+    a = ap.parse_args()
+    df = rebuild_and_save(reset_from=a.reset_from)
     if df.empty:
         print("无法建NAV(缺快照或本地价)"); return
     print("\n" + "=" * 72)

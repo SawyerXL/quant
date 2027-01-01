@@ -19,3 +19,4 @@
 | 2027-01-01 | A股交易台运行日历中国化：借华尔街分工/检查点（盘前会09:20、收盘执行14:30-14:55、盘后对账、晚间研究、周月节律），时间/制度/假期按中国A股调整；新增开盘前简报+日历核查 | 用户（继续授权） | docs/desk_operating_calendar_cn_20270104.md / config/desk_calendar.json | 治理/运行节奏 |
 | 2027-01-01 | 交易日 crontab v3 安装（含 09:20 开盘前简报）：`desk_calendar_check.py` 0 missing | 用户 | deploy/crontab_quant_20270104.txt（23:48:40 安装） | 自动运转 |
 | 2027-01-01 | 消息面机制修复：官方源(证监会/上交所/深交所/财政部/中国政府网)为一等源+源覆盖状态；预检照交易日历最小7天窗口；FEED_INCOMPLETE 阻断预测登记 | 用户（继续授权/纠错） | scripts/news_capture.py / news_precheck.py / prediction_preflight.py | 研究/消息面治理 |
+| 2027-01-02 | 批准 NAV/纸面账本方案A：归档旧账，2026-12-31 重置 NAV 起点=1.0（30/70 300k/700k）；satellite 统一核心1M；不伪造缺口桥接 | 用户 | docs/nav_paper_migration_decision_20270102.md | 观测/纸面账本 |

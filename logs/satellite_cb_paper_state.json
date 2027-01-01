@@ -1,8 +1,8 @@
 {
- "start_date": "2026-10-20",
- "nav_cb_start": 0.9900970703021889,
- "nav_combined_start": 1.0085104607725217,
- "core_notional": 1600000.0,
+ "start_date": "2026-12-31",
+ "nav_cb_start": 1.0,
+ "nav_combined_start": 1.0,
+ "core_notional": 1000000.0,
  "sizes": {
   "sat05": 0.05,
   "sat10": 0.1,
@@ -12,5 +12,5 @@
   "sat50": 0.5,
   "sat75": 0.75
  },
- "note": "卫星资金=额外资金; 1x CB; 只读纸面, 不下单"
+ "note": "2027-01-02 用户批准方案A重置: 30/70核心1M + 卫星5w/其他档; 旧账归档 logs/archive/satellite_cb_paper_legacy_through_20261027.*"
 }

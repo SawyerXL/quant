@@ -1,6 +1,7 @@
 # NAV / 纸面账本迁移方案（待用户拍板，2027-01-02）
 
-> 状态：**提案，不改任何历史文件**。涉及重置 NAV 起点与纸面账本基线，需用户批准后执行。
+> 状态：**已获用户批准并执行（2027-01-02）**。旧文件已归档；新 NAV 起点 2026-12-31（30/70，种子 1.0）；旧 10-20→10-27 账本保留在 `logs/archive/`。
+> 用户批准：2027-01-02「按你的建议继续」——方案 A + satellite 统一按 30/70 口径。
 > 背景：外部 xtquant 快照链冻结在 2026-10-27；新内置快照链只有 2026-12-31 一份（`logs/qmt_snapshot_archive/snapshot_20261231.json`）。`qmt_nav_track.detect_gaps` 对 >20 天缺口 fail-closed，因此 NAV/纸面账本停在 10-27，健康行 2 条告警。
 
 ## 1. 现状事实（机器读出）
@@ -49,3 +50,18 @@
 - `satellite_cb_paper` 是否还要保留旧 1.6M 核心规模档，还是统一按 30/70（1M 核心 + 5 万卫星/其它档）重算（纸面口径，需明确后才重启）。
 
 > 批准后我按清单执行并留痕；未批准前继续按 fail-closed 告警，不静默恢复。
+
+
+## 5. 执行记录（2027-01-02）
+
+- 归档清单：`logs/archive/nav_paper_migration_20270102.json`
+  - 旧 NAV：`logs/qmt_nav_history.parquet` 63行 2026-07-20→2026-10-27 → `logs/archive/nav_history_legacy_through_20261027.parquet`（sha256 `5ad3125...`）
+  - 旧 satellite：`logs/archive/satellite_cb_paper_legacy_through_20261027.csv` / `..._state_legacy...json`
+  - 旧 overlay：`logs/archive/cb_overlay_paper_legacy_through_20261027.csv`
+- `scripts/qmt_nav_track.py`：加 `build_nav(reset_from=...)` / `rebuild_and_save(reset_from=...)` / `--reset-from`；元数据 `logs/qmt_nav_history.meta.json` 记录 `reset_from=2026-12-31`；默认 fail-closed 行为不变（不带 reset 且无 meta 时仍会因 >20 天缺口报错）。
+- 新 NAV 种子（2026-12-31）：`nav_a=1.0, nav_cb=1.0, nav_combined=1.0`，`invested_a=1,158`（600000 100股），`invested_cb=565,120`（25只CB），`n_pos=1/25/26`；对账：`logs/qmt_nav_history.parquet` 1 行。
+- `scripts/satellite_cb_paper.py`：`CORE=1,000,000`（30/70口径统一）；state 重置 `start_date=2026-12-31, nav_cb_start=1.0, nav_combined_start=1.0`，新 seed 行 `2026-12-31 sat_ret=0 combined_nav=1.0`。
+- `scripts/cb_overlay_paper.py`：live 首日无收益时写 seed 行 `2026-12-31 cb_ret=0 paper_ret=0 paper_nav=1.0`；后续第二快照日起按 combined_nav 锚定 backtest 末值+新 live 收益前向推进；不伪造缺口收益。
+- `scripts/qmt_snapshot_from_log.py`：15:05 解析快照后自动调用 `rebuild_and_save()`（失败只记录 error 不阻断快照解析；NAV 重建日志可见）。
+- 健康行验证：alerts **7→5**（卫星/CB overlay 停滞两条消失）；剩余 5 条为 002028、45.14、人工三层预测、tick缺失/覆盖（均 Windows/人工侧）。
+- 测试：`tests/test_nav_track.py` 增 reset 过滤用例；CI 全量待跑。
