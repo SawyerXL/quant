@@ -57,5 +57,11 @@
   持仓市值汇总、浮盈亏、前快照日度变动、股票目标 vs 实际差异，输出
   `reports/recon/daily_recon_*.md/json` 与 `logs/daily_recon_state.json`。
 - `docs/role_task_templates_20270101.md`：TCA / 独立模型验证等按需角色任务模板。
+- `scripts/compliance_surveillance.py`：合规/交易监控每日只读扫描
+  （黑名单/ST 持仓与目标、非 tick 价、单笔>10万、重复签名、废单率、
+  负持仓、人工锁），输出 `reports/compliance/compliance_*.md/json`。
+- `scripts/ci_gate.py`：本地 CI 门（pytest + 必需文档 + 研究登记校验），
+  输出 `reports/ci/ci_*.md/json`；`scripts/backup_state.py`：无密钥状态备份
+  到 `backups/state_*.tar.gz` + sha256 清单。
 - `scripts/sync_p3_baskets.py`、`deploy_builtin_models.py`、
   `builtin_snapshot.py`、`scripts/research_pipeline.py` 等既有链路。
