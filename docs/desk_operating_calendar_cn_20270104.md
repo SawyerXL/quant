@@ -93,6 +93,7 @@
 - **每月 1 日 08:00**：regime 面板刷新 + 前向纸面；首个交易日 CB 调仓（snapdelay）。
 - **季度/政策窗口**：两会、政治局会议、中央经济工作会议、LPR/MLF、财报季只作
   A 层背景；B 层事件必须结构化、可回测、T+1 开盘、过闸门十九/MDE/OOS。
+- **周末复盘（周六）**：`scripts/desk_weekly_review.py` 生成 `reports/desk/weekly_review_YYYYMMDD.md/json`（本周市场/组合对账/健康告警/研究队列/数据质量/新闻覆盖/日历/下周准备）；
 - **每周研究审阅**：用 `scripts/review_pack.py` 看研究假设待 decide、工程候选、结论复核；人类决定，不自动通过。
 
 ## 4. 角色与升级路径（华尔街分工映射）

@@ -1,0 +1,162 @@
+{
+  "generated_at": "2027-01-02T00:04:27",
+  "report_date": "2027-01-02",
+  "read_only": true,
+  "market_week": {
+    "status": "ok",
+    "week_start": "2026-12-28",
+    "week_end": "2026-12-31",
+    "n_trading_days": 4,
+    "dates": [
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31"
+    ],
+    "sh_close": 3610.97,
+    "sh_week_pct": 1.5,
+    "sh_ma200_dist": -7.04,
+    "sh_vol20": 8.9,
+    "csi800_close": 4403.66,
+    "csi800_week_pct": 2.09,
+    "csi800_ma200_dist": -12.47,
+    "star50_close": 1238.45,
+    "star50_week_pct": 0.31,
+    "star50_ma200_dist": -19.99,
+    "last_day_pct": 0.76,
+    "last_breadth_up": 85.2,
+    "last_breadth_median": 1.61,
+    "last_breadth_lt_neg1": 6.4,
+    "last_up_limit": 89.0,
+    "last_down_limit": 38.0,
+    "last_up_limit_nonst": 77.0,
+    "last_down_limit_nonst": 16.0
+  },
+  "portfolio": {
+    "snapshot_ts": "2026-12-31 15:04:53",
+    "positions_n": 26,
+    "account_total": 9971365.94,
+    "cash": 9405133.31,
+    "market_value": 566277.77,
+    "recon": {
+      "ts": "2027-01-01T23:28:09",
+      "date": "2026-12-31",
+      "ok": false,
+      "breaks": [
+        "cash+market 9971411.08 != total 9971365.94 (diff 45.14)"
+      ]
+    },
+    "compliance": {
+      "ts": "2027-01-01T23:28:09",
+      "date": "2026-12-31",
+      "ok": true,
+      "high_n": 0
+    },
+    "risk_precheck": {
+      "ts": "2027-01-01T23:28:09",
+      "date": "2026-12-31",
+      "ok": true,
+      "high_n": 0
+    },
+    "tca": {
+      "as_of": "2027-01-01T23:28:09",
+      "snapshot_ts": "2026-12-31 15:04:53",
+      "snapshot_date": "2026-12-31",
+      "status": "no_orders",
+      "order_counts": {
+        "total": 0,
+        "fill": 0,
+        "cancel": 0,
+        "reject": 0,
+        "other": 0
+      },
+      "fills_count": 0,
+      "weighted_slippage_bp": {
+        "prev_close": null,
+        "open": null,
+        "close": null,
+        "vwap": null
+      },
+      "fills": [],
+      "limitations": [
+        "snapshot has no order arrival timestamp; arrival mid not computable",
+        "benchmarks use local daily bars; price basis raw vs qfq may differ"
+      ]
+    }
+  },
+  "health": {
+    "ts": "2027-01-01 23:39:44",
+    "n_alerts": 7,
+    "alerts": [
+      "旧快照历史负持仓记录 ['002028'] 未在新内置快照出现（执行层仍按0隔离，缺清零证据）",
+      "每日对账未通过: /root/quant/reports/recon/daily_recon_20261231.json breaks=['cash+market 9971411.08 != total 9971365.94 (diff 45.14)']",
+      "卫星100w5w账本停滞: 最新2026-10-27 < 上一交易日2026-12-31 (18:25 cron?)",
+      "CB趋势过滤纸面账本停滞: 最新2026-10-27 < 上一交易日2026-12-31",
+      "方向台账只有 auto-base，无人工三层预测: 2027-01-04 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明",
+      "tick采集缺失: 最新20261030 < 上一交易日20261231 (Windows 15:10任务; 自动重试=False)",
+      "tick采集覆盖不足: 83/200 skipped=[] errors=117"
+    ]
+  },
+  "research": {
+    "pending": [
+      {
+        "id": "H20261227_box_breakout",
+        "title": "达瓦斯箱体突破日线版（CSI800 PIT，2019-2026）",
+        "stage": "testing"
+      },
+      {
+        "id": "H20261227_shortline_video_proxy",
+        "title": "头条短线打法日线代理（小盘活跃+昨日强势，T+1开盘，TP11%/SL6.6%/次日低开割）",
+        "stage": "testing"
+      },
+      {
+        "id": "H20261227_cb_conversion_arb",
+        "title": "可转债折价转股套利（T收盘折价信号，T+1开盘买CB，T+2收盘估值卖）",
+        "stage": "testing"
+      }
+    ],
+    "review_pack": {
+      "pending_hypotheses": 3,
+      "evolution_candidates": 14,
+      "conclusions_needs_review": 10
+    }
+  },
+  "data_quality": {
+    "file": "weekly_data_quality_20270101.json",
+    "as_of": "2027-01-01",
+    "fails": [],
+    "n_fails": 0
+  },
+  "lineage": {
+    "status": "missing",
+    "note": "forward tagging starts next trading-day update"
+  },
+  "news_coverage": {
+    "ts": "2027-01-01T23:56:03",
+    "sources_ok": [
+      "sina_global",
+      "csrc",
+      "sse",
+      "szse",
+      "mof",
+      "gov_cn"
+    ],
+    "sources_fail": [],
+    "precheck_file": "news_precheck_20270101.json",
+    "n_material": 265,
+    "n_policy_hit": 340,
+    "feed_incomplete": false
+  },
+  "calendar": {
+    "ok": true,
+    "n_missing": 0,
+    "missing": []
+  },
+  "next_trade_days": [
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06",
+    "2027-01-07",
+    "2027-01-08"
+  ]
+}
