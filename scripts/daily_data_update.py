@@ -18,6 +18,7 @@ from datetime import date, timedelta
 from loguru import logger
 from data.source import get_source
 from data.storage import save_daily, save_meta, load_meta, load_daily
+from data.source.base import DAILY_UNIT_CONTRACT
 from data.cleaner import validate_data_completeness
 from monitoring.alerts import send_alert
 
@@ -231,7 +232,8 @@ def _append_etf_t0(code: str) -> bool:
             "pct_chg": (cur / prev - 1) * 100 if prev > 0 else 0.0,
             "code": code,
         }])
-        rej = save_daily(code, row)
+        rej = save_daily(code, row, source="sina_realtime_snapshot",
+                         unit=DAILY_UNIT_CONTRACT)
         logger.info(f"  ETF{code}: 实时快照合成 {snap_date} bar (close={cur}, 拒{rej}行)")
         return True
     except Exception as e:
@@ -265,7 +267,8 @@ def _update_etf_daily(today: str):
                 if col in raw.columns:
                     raw[col] = pd.to_numeric(raw[col], errors="coerce") / 1e4
             before = len(load_daily(code, "2005-01-01", today))
-            save_daily(code, raw)
+            save_daily(code, raw, source="akshare_fund_etf_hist_sina",
+                       unit=DAILY_UNIT_CONTRACT)
             after = len(load_daily(code, "2005-01-01", today))
             logger.info(f"  ETF{code}: 新增{after-before}天 → 共{after}根, 最新{raw['date'].max().date()}")
             ok += 1

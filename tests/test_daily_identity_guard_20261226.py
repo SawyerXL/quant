@@ -87,6 +87,8 @@ def test_mcp_get_daily_rejects_wrong_stock():
     src._first_table = lambda results: good
     out = src.get_daily("001257", "2026-01-05", "2026-01-05")
     assert len(out) == 1 and out["close"].iloc[0] == 10.2
+    assert out.attrs["source"] == "mcp_finquery"
+    assert out.attrs["unit"]["volume"] == "万股"
 
 
 def test_mcp_get_daily_rejects_non_cny():

@@ -1,7 +1,7 @@
 import akshare as ak
 import pandas as pd
 from loguru import logger
-from .base import DataSource
+from .base import DataSource, DAILY_UNIT_CONTRACT
 
 
 class AkshareSource(DataSource):
@@ -11,6 +11,12 @@ class AkshareSource(DataSource):
     # 日线行情
     # ------------------------------------------------------------------
     _COLS = ["date", "code", "open", "high", "low", "close", "volume", "amount", "pct_chg"]
+
+    @staticmethod
+    def _tag(df: pd.DataFrame, source: str) -> pd.DataFrame:
+        df.attrs["source"] = source
+        df.attrs["unit"] = dict(DAILY_UNIT_CONTRACT)
+        return df
 
     def get_daily(self, code: str, start: str, end: str) -> pd.DataFrame:
         """
@@ -47,7 +53,7 @@ class AkshareSource(DataSource):
             # 东财成交量=手 → ×100=股 → ÷1e4=万股; 成交额=元 → ÷1e4=万元
             df["volume"] = pd.to_numeric(df["volume"], errors="coerce") * 100 / 1e4
             df["amount"] = pd.to_numeric(df["amount"], errors="coerce") / 1e4
-            return df[self._COLS].sort_values("date")
+            return self._tag(df[self._COLS].sort_values("date"), "akshare_eastmoney")
         except Exception as e:
             logger.warning(f"get_daily(东财) {code} failed: {e} -> 转新浪")
             return pd.DataFrame()
@@ -77,7 +83,7 @@ class AkshareSource(DataSource):
             # 是 2026-06 起全库单位分层(元/万元各半)的根源
             df["volume"] = pd.to_numeric(df["volume"], errors="coerce") / 1e4
             df["amount"] = pd.to_numeric(df["amount"], errors="coerce") / 1e4
-            return df[self._COLS].sort_values("date")
+            return self._tag(df[self._COLS].sort_values("date"), "akshare_sina")
         except Exception as e:
             logger.warning(f"get_daily(新浪) {code} failed: {e}")
             return pd.DataFrame()
@@ -119,7 +125,8 @@ class AkshareSource(DataSource):
             df["code"] = code
             df["volume"] = df["volume"] / 1e4     # 股 → 万股
             df["amount"] = df["amount"] / 1e4     # 元 → 万元
-            return df[self._COLS].sort_values("date").reset_index(drop=True)
+            return self._tag(df[self._COLS].sort_values("date").reset_index(drop=True),
+                             "baostock_qfq")
         except Exception as e:
             logger.warning(f"get_daily(baostock兜底) {code} failed: {e}")
             return pd.DataFrame()
@@ -141,8 +148,9 @@ class AkshareSource(DataSource):
             # 万股(÷100), 成交额=元→万元(÷1e4)
             df["volume"] = pd.to_numeric(df["volume"], errors="coerce") / 100
             df["amount"] = pd.to_numeric(df["amount"], errors="coerce") / 1e4
-            return df[["date", "code", "name", "open", "high", "low",
-                        "close", "volume", "amount", "pct_chg"]]
+            return self._tag(df[["date", "code", "name", "open", "high", "low",
+                                  "close", "volume", "amount", "pct_chg"]],
+                             "akshare_spot_em")
         except Exception as e:
             logger.warning(f"get_daily_all {date} failed: {e}")
             return pd.DataFrame()

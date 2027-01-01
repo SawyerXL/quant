@@ -3,6 +3,8 @@
 背景(2026-09-14): 510500 自 09-06 守卫上线起每日被拒 2772~2777 行、一根
 新 bar 都没进库——2015-04 真实一拆3.5 毒化游标后连拒全部后续行。
 """
+import json
+
 import pandas as pd
 import pytest
 
@@ -75,3 +77,29 @@ def test_jump_where_store_disagrees_still_rejected(tmp_store):
     out = pd.read_parquet(storage._daily_path("600001", 2016))
     assert list(out["date"]) == ["2016-01-04", "2016-01-05"]
     assert list(out["close"]) == [10.0, 10.1]  # 库内原值未被污染覆盖
+
+
+def test_save_daily_records_lineage_source_unit(tmp_store):
+    df = pd.DataFrame({"date": ["2026-01-05", "2026-01-06"],
+                       "close": [10.0, 10.1]})
+    df.attrs["source"] = "test_source"
+    df.attrs["unit"] = {"close": "元", "volume": "万股", "amount": "万元"}
+    assert storage.save_daily("600000", df) == 0
+    files = list((tmp_store / "meta" / "lineage").glob("daily_*.jsonl"))
+    assert len(files) == 1
+    recs = [json.loads(x) for x in files[0].read_text().splitlines()]
+    r = recs[-1]
+    assert r["code"] == "600000"
+    assert r["source"] == "test_source"
+    assert r["unit"]["amount"] == "万元"
+    assert r["rows_in"] == 2 and r["rows_out"] == 2 and r["rejected"] == 0
+    assert r["date_min"] == "2026-01-05" and r["date_max"] == "2026-01-06"
+
+
+def test_save_daily_lineage_missing_tags_is_explicit(tmp_store):
+    df = pd.DataFrame({"date": ["2026-01-05"], "close": [10.0]})
+    storage.save_daily("600001", df)
+    p = next((tmp_store / "meta" / "lineage").glob("daily_*.jsonl"))
+    r = json.loads(p.read_text().splitlines()[-1])
+    assert r["source"] == "unknown"
+    assert r["unit"] is None

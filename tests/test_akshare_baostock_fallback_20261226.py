@@ -64,6 +64,8 @@ def test_baostock_fallback_converts_units_and_filters_suspended(monkeypatch):
     assert r["volume"] == 1217.343   # 股 → 万股
     assert r["amount"] == 42730.28293  # 元 → 万元
     assert r["pct_chg"] == 2.2511
+    assert df.attrs["source"] == "baostock_qfq"
+    assert df.attrs["unit"]["amount"] == "万元"
 
 
 def test_get_daily_uses_baostock_when_sina_and_em_empty(monkeypatch):

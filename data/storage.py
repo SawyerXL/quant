@@ -99,12 +99,60 @@ def _intraday_path(code: str, freq: str, year: int) -> Path:
 
 
 # ---------- 写入 ----------
-def save_daily(code: str, df: pd.DataFrame) -> int:
+DAILY_UNIT_CONTRACT = {"close": "元", "volume": "万股", "amount": "万元"}
+
+
+def _append_lineage(code: str, df: pd.DataFrame, source: str | None,
+                    unit: dict | None, rows_in: int, rejected: int) -> None:
+    """Write a batch-level provenance record; never block the data write.
+
+    We log batches (not per-row columns) because parquet files are appended
+    across days/sources; the append-only log preserves which ingestion call
+    contributed which dates. Missing source/unit stays explicit (unknown/null)
+    rather than being guessed from values.
+    """
+    try:
+        from datetime import date as _date, datetime as _dt
+        d = pd.to_datetime(df["date"], errors="coerce").dropna() if "date" in df.columns else pd.Series(dtype="datetime64[ns]")
+        rec = {
+            "ingest_ts": _dt.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "code": str(code).zfill(6),
+            "source": source or "unknown",
+            "unit": unit,
+            "rows_in": int(rows_in),
+            "rows_out": int(len(df)),
+            "rejected": int(rejected),
+            "date_min": str(d.min().date()) if len(d) else None,
+            "date_max": str(d.max().date()) if len(d) else None,
+        }
+        p = Path(DATA_STORE) / "meta" / "lineage" / f"daily_{_date.today():%Y%m%d}.jsonl"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"{code}: lineage 记录失败(不阻断写入): {e}")
+
+
+def save_daily(code: str, df: pd.DataFrame, source: str | None = None,
+               unit: dict | None = None) -> int:
     """按年分片写入日线数据。返回被拒绝的行数(价格身份断言+相对跳变检查)。
 
     2026-09-08: 改为返回拒绝行数, 让 update_today 不再单独读全历史做脏检查
     (此前每票 3 次整文件读, 5500 票 = 一天 6 万+ 次文件操作)。
+    source/unit 优先用调用方显式参数，否则读 DataFrame.attrs（数据源适配器
+    打标）；缺失时落 explicitly unknown/null，不猜。
     """
+    if df is None or df.empty:
+        return 0
+    src = source or df.attrs.get("source")
+    unit_meta = unit or df.attrs.get("unit")
+    rows_in = int(len(df))
+    rejected = _save_daily_impl(code, df)
+    _append_lineage(code, df, src, unit_meta, rows_in, rejected)
+    return rejected
+
+
+def _save_daily_impl(code: str, df: pd.DataFrame) -> int:
     if df.empty:
         return 0
     # 清洗：'-' / '暂无数据' 等非数值字段转 NaN，无效日期行丢弃

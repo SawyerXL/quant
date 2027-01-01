@@ -8,7 +8,7 @@ import httpx
 import pandas as pd
 from io import StringIO
 from loguru import logger
-from .base import DataSource
+from .base import DataSource, DAILY_UNIT_CONTRACT
 
 
 class MCPSource(DataSource):
@@ -193,6 +193,8 @@ class MCPSource(DataSource):
         for col in ["open", "high", "low", "close", "volume", "amount", "pct_chg"]:
             if col in df.columns:
                 df[col] = pd.to_numeric(df[col], errors="coerce")
+        df.attrs["source"] = "mcp_finquery"
+        df.attrs["unit"] = dict(DAILY_UNIT_CONTRACT)
         return df
 
     def get_daily_all(self, date: str) -> pd.DataFrame:

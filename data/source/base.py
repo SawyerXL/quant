@@ -2,6 +2,11 @@ from abc import ABC, abstractmethod
 import pandas as pd
 
 
+# 库契约（docs/data_source_onboarding.md §2）：单位由 ingestion 显式打标签,
+# 不从数值反推。新增源/新字段必须同时在返回 DataFrame.attrs 里声明。
+DAILY_UNIT_CONTRACT = {"close": "元", "volume": "万股", "amount": "万元"}
+
+
 class DataSource(ABC):
     """
     所有数据源的抽象基类。

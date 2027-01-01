@@ -201,7 +201,7 @@ def _update_daily_data():
                 new_row = pd.DataFrame([{'date': d, 'open': row['open'], 'high': row['high'],
                     'low': row['low'], 'close': row['close'], 'volume': row['volume'],
                     'amount': row.get('amount', 0), 'pct_chg': row.get('pct_chg', 0)}])
-                save_daily('SH000001', new_row)
+                save_daily('SH000001', new_row, source="akshare_index_sina")
                 saved += 1
 
         if saved:
