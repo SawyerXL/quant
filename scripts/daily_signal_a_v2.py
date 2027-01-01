@@ -155,26 +155,50 @@ def _calc_shares(holdings, prices, total_capital):
     return shares
 
 # ══════════════════════════════════════════════════════════════════
-def _load_actual_qmt_holdings(calendar):
-    """读实盘QMT快照(logs/qmt_positions_latest.json)的真实持仓代码, 把信号校正到实盘。
-    Windows的stop_monitor会独立止损卖出, 信号并不知情 → 不校正就会漂移。
-    快照缺失/早于上一交易日/为空 → 返回None(退回信号记忆, 不强行校正)。"""
+def _load_actual_qmt_holdings(calendar, today=None):
+    """读实际持仓快照, 把信号校正到实盘。
+
+    优先内置快照 logs/qmt_snapshot_latest.json(最新链); 内置缺失/陈旧时回退旧
+    logs/qmt_positions_latest.json 并记录降级警告(闸门十二)。快照缺失/早于
+    上一交易日/无股票持仓 → 返回None(退回信号记忆, 不强行校正)。
+    """
+    today_str = today or date.today().strftime("%Y-%m-%d")
+    past = [x for x in calendar if x < today_str]
+    prev_td = past[-1] if past else today_str
+    cb_prefix = ("110", "111", "113", "118", "123", "127", "128")
+
+    # 1) 内置快照（主路径）
+    try:
+        from scripts.builtin_snapshot import load_builtin_snapshot
+        bs = load_builtin_snapshot(Path("logs/qmt_snapshot_latest.json"),
+                                   expected_date=prev_td)
+        if bs.get("fresh") and bs.get("status") == "ok":
+            pos = bs.get("positions") or {}
+            codes = sorted({str(c).split(".")[0] for c, v in pos.items()
+                            if int(v.get("volume", 0)) > 0
+                            and str(c).split(".")[0][:3] not in cb_prefix})
+            if codes:
+                return codes
+            logger.warning(f"[持仓校正] 内置快照无股票持仓(ts={bs.get('ts')}), 不校正")
+            return None
+        logger.warning(f"[持仓校正] 内置快照不可用({bs.get('status')}:"
+                       f"{bs.get('error') or bs.get('ts')}), 回退旧快照")
+    except Exception as e:
+        logger.warning(f"[持仓校正] 读内置快照失败: {e}, 回退旧快照")
+
+    # 2) 旧外部链快照（历史回退）
     snap = Path("logs/qmt_positions_latest.json")
     if not snap.exists():
         return None
     try:
         d = json.loads(snap.read_text(encoding="utf-8"))
         exported = (d.get("exported_at") or "")[:10]
-        today_str = date.today().strftime("%Y-%m-%d")
-        past = [x for x in calendar if x < today_str]
-        prev_td = past[-1] if past else today_str
         if exported and exported < prev_td:
             logger.warning(f"[持仓校正] QMT快照({exported})早于上一交易日({prev_td}), 不校正")
             return None
         pos = d.get("positions", {})
         # 2026-09-02 修复: 快照含CB持仓(转债11/12/127/128前缀), 混入股票
         # 信号会触发执行端preflight域违规→整批拒绝(9/2事故: 14:30被拦)。
-        cb_prefix = ("110", "111", "113", "118", "123", "127", "128")
         codes = sorted({str(c).split(".")[0] for c, v in pos.items()
                         if isinstance(v, dict) and v.get("volume", 0) > 0
                         and str(c).split(".")[0][:3] not in cb_prefix})

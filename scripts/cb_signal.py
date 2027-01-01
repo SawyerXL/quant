@@ -92,9 +92,38 @@ def _load_prev():
         return {}
 
 
-def _load_actual_cb():
-    """读QMT快照的转债持仓(11/12/127前缀), 判断CB建仓是否已实盘成交。"""
+def _load_actual_cb(cal=None, today=None):
+    """读实际转债持仓, 判断CB建仓是否已实盘成交。
+
+    优先内置快照 logs/qmt_snapshot_latest.json(新鲜度按上一交易日校验);
+    不可用时回退旧 logs/qmt_positions_latest.json 并记录降级警告。
+    """
     import json as _j
+    from datetime import date as _date
+    cb_prefix = ("110", "111", "113", "118", "123", "127", "128")
+    today_str = today or str(_date.today())
+    prev_td = today_str
+    if cal:
+        past = sorted(x for x in cal if x < today_str)
+        if past:
+            prev_td = past[-1]
+    try:
+        from scripts.builtin_snapshot import load_builtin_snapshot
+        bs = load_builtin_snapshot(Path("logs/qmt_snapshot_latest.json"),
+                                   expected_date=prev_td)
+        if bs.get("fresh") and bs.get("status") == "ok":
+            pos = bs.get("positions") or {}
+            cb = {str(c).split(".")[0] for c, v in pos.items()
+                  if int(v.get("volume", 0)) > 0
+                  and str(c).split(".")[0][:3] in cb_prefix}
+            if cb:
+                return cb
+            logger.warning(f"[CB] 内置快照无转债持仓(ts={bs.get('ts')})")
+            return None
+        logger.warning(f"[CB] 内置快照不可用({bs.get('status')}:"
+                       f"{bs.get('error') or bs.get('ts')}), 回退旧快照")
+    except Exception as e:
+        logger.warning(f"[CB] 读内置快照失败: {e}, 回退旧快照")
     snap = Path("logs/qmt_positions_latest.json")
     if not snap.exists():
         return None
@@ -102,7 +131,8 @@ def _load_actual_cb():
         d = _j.loads(snap.read_text(encoding="utf-8"))
         pos = d.get("positions", {})
         cb = {str(c).split(".")[0] for c, v in pos.items()
-              if isinstance(v, dict) and v.get("volume", 0) > 0 and str(c)[:3] in ("110", "111", "113", "118", "123", "127", "128")}
+              if isinstance(v, dict) and v.get("volume", 0) > 0
+              and str(c).split(".")[0][:3] in cb_prefix}
         return cb if cb else None
     except Exception:
         return None
@@ -303,7 +333,7 @@ def run():
         prices[c] = round(p, 2)
 
     new_hold = set(shares.keys())
-    actual_cb = _load_actual_cb()
+    actual_cb = _load_actual_cb(cal=_cal, today=today)
     # 2026-10-21 用户批准: 月度=快照日之后首个交易日（snapdelay 无前视口径）。
     # 触发=最新快照未被上一信号使用（快照每月 1 日；wrapper 在快照日后首个
     # 交易日 08:10 补齐）。非调仓日保持持仓(仅输出状态)。
