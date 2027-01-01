@@ -1,0 +1,157 @@
+{
+  "market_date": "2027-01-04",
+  "generated_at": "2027-01-01T23:49:56",
+  "stage": "preview_before_preopen",
+  "read_only": true,
+  "data_asof": {
+    "a_share": "2026-12-31 close",
+    "us": "2026-12-31 close",
+    "china_etf": "2026-12-31 close",
+    "a50": "2027-01-01 05:14 quote (holiday/stale)",
+    "commodities_fx": "2027-01-01 latest quote"
+  },
+  "signal_legs": {
+    "close_p_up": 0.5,
+    "gap_p_up": 0.401,
+    "intra_p_up": 0.559,
+    "edge_status": "NO_EDGE",
+    "p_raw": 0.533
+  },
+  "state_model": {
+    "p_abs_ret_ge_1pct": 0.1684,
+    "base_rate_1pct": 0.2548,
+    "p_abs_ret_ge_1.5pct": 0.0678,
+    "base_rate_1.5pct": 0.1169,
+    "n_cond": 487
+  },
+  "us_close": {
+    "spx": {
+      "name": "标普500",
+      "date": "2026-12-31",
+      "last": 7265.6099,
+      "prev_close": 7331.4399,
+      "chg_pct": -0.9
+    },
+    "nasdaq": {
+      "name": "纳斯达克",
+      "date": "2026-12-31",
+      "last": 24493.168,
+      "prev_close": 24729.8184,
+      "chg_pct": -0.96
+    },
+    "dow": {
+      "name": "道琼斯",
+      "date": "2026-12-31",
+      "last": 49520.7812,
+      "prev_close": 49962.5117,
+      "chg_pct": -0.88
+    },
+    "sox": {
+      "name": "费城半导体",
+      "date": "2026-12-31",
+      "last": 9339.9209,
+      "prev_close": 9491.3506,
+      "chg_pct": -1.6
+    }
+  },
+  "offshore_china_etf": {
+    "FXI": {
+      "chg": 1.05,
+      "beta": 0.496,
+      "resid": 1.47
+    },
+    "KWEB": {
+      "chg": 0.74,
+      "beta": 0.728,
+      "resid": 1.36
+    },
+    "ASHR": {
+      "chg": 0.55,
+      "beta": 0.667,
+      "resid": 1.12
+    },
+    "summary": {
+      "avg_raw": 0.78,
+      "avg_resid": 1.32,
+      "expectation": "高开预期",
+      "note": "离岸中国资产隔夜定价→次日开盘方向提示(剔全球情绪后)。提示类: 盘中无预测力(t≈0), 不做盘中方向操作"
+    }
+  },
+  "external_other": {
+    "a50": {
+      "symbol": "hf_CHA50CFD",
+      "name": "富时中国A50期货",
+      "last": 12824.2,
+      "prev_close": 12873.0,
+      "chg_pct": -0.38,
+      "quote_time": "05:14:58",
+      "quote_date": "2027-01-01"
+    },
+    "wti": {
+      "symbol": "hf_CL",
+      "name": "纽约原油",
+      "last": 80.74,
+      "prev_close": 77.43,
+      "chg_pct": 4.27,
+      "quote_time": "05:59:58",
+      "quote_date": "2027-01-01"
+    },
+    "gold": {
+      "symbol": "hf_GC",
+      "name": "纽约黄金",
+      "last": 3590.268,
+      "prev_close": 3537.4,
+      "chg_pct": 1.49,
+      "quote_time": "05:59:58",
+      "quote_date": "2027-01-01"
+    },
+    "usdcnh": {
+      "symbol": "fx_susdcnh",
+      "name": "离岸人民币（香港）",
+      "last": 6.6675,
+      "prev_close": 6.6675,
+      "quote_time": "20:17:42",
+      "quote_date": ""
+    }
+  },
+  "market_structure": {
+    "sh000001_close": 3610.97,
+    "sh000001_pct": 0.76,
+    "sh000001_ma200_dist_pct": -7.04,
+    "sh000001_vol20_ann": 8.9,
+    "sh000001_ret5": 0.76,
+    "sh000001_ret20": -1.45,
+    "csi800_close": 4403.66,
+    "csi800_pct": 1.2,
+    "csi800_ma200_dist_pct": -12.47,
+    "star50_close": 1238.45,
+    "star50_pct": 1.69,
+    "star50_ma200_dist_pct": -19.99,
+    "breadth_up_pct": 85.2,
+    "breadth_median_pct": 1.61,
+    "breadth_lt_neg1_pct": 6.4,
+    "up_limit": 89.0,
+    "down_limit": 38.0,
+    "up_limit_nonst": 77.0,
+    "down_limit_nonst": 16.0
+  },
+  "news_precheck": {
+    "file": "news_precheck_20270101.json",
+    "n_material": 71,
+    "n_policy_hit": 22
+  },
+  "assessment": {
+    "direction": "close 基准 0.5/0.5、flat；gap 两可略偏弱（基准 p_gap_up=0.401）；intra 基准偏修复（p_intra_up=0.559）；全部为 BASE_RATE/NO_EDGE，不是方向 edge",
+    "volatility": "状态模型 p(|ret|>=1%)=0.168（基准 0.255）、p(|ret|>=1.5%)=0.068（基准 0.117），低波动概率高于基准，但外盘商品/关税风险可能打破",
+    "base_scenario": "低开或平开后盘中修复、收盘小幅波动（基准情景）",
+    "risk_scenario": "SOX/美股续跌或关税/油价冲击→低开低走；观察周一09:03 A50/美股收盘与09:05 gap_nowcast",
+    "conflict_rule": "ADR偏多 vs 美股/SOX偏空→按charter §6.6 标 gap 两可/高波动，不压成单边高开"
+  },
+  "sources": [
+    "logs/market_daily_study.csv",
+    "logs/state_forecast_ledger.csv",
+    "logs/prediction_ledger.csv",
+    "logs/news_precheck_20270101.json",
+    "preopen helpers _us_close/_sina_quote/_get_china_etf_offshore"
+  ]
+}
