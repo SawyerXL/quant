@@ -111,7 +111,10 @@ def main() -> int:
     state = {"ts": datetime.now().isoformat(timespec="seconds"),
              "date": date.today().isoformat(), "ok": False,
              "mode": "apply" if args.apply else "dry_run",
-             "files": {}, "error": None}
+             "files": {}, "error": None,
+             "warning": ("QMT 现有模型文件在磁盘上是 base64url 加密存储；"
+                         "plaintext .py 投放后是否出现在模型列表未经证实，"
+                         "若 QMT 未识别需用 GUI 导入/用户确认")}
     try:
         remote = _remote_states()
         local = {n: p for n, p in MODELS.items()}

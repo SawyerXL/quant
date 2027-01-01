@@ -14,3 +14,4 @@
 | 2026-12-31 | QMT "新建策略交易" Qt owned 模态窗 CUA 不可枚举，红队导入失败 | P2 | closed | owned modal 不在 getWindows；CUA WINDOW_CHANGED | 改文件投放 `deploy_builtin_models.py`，hash 校验成功 |
 | 2027-01-01 | 每日对账发现 cash+market 9,971,411.08 vs total 9,971,365.94，差 45.14 元 | P1 | open | 快照账户字段 m_dBalance/m_dAvailable 口径差未知（可能冻结/调整） | 需只读取证原始字段（改 snapshot 模型记录更多字段后重启），根因关闭前保持告警 |
 | 2027-01-01 | 旧快照/纸面账本停滞（卫星 100w5w、CB overlay 最新 2026-10-27） | P2 | open | 快照冻结历史遗留；NAV 链未接 builtin snapshot | 迁移 NAV/paper 账本到 builtin snapshot 后恢复 |
+| 2027-01-01 | 模型文件投放存疑：QMT python 目录现有模型为 base64url 加密存储，plaintext 文件投放可能不在模型列表 | P1 | open | 下载 P2_SNAPSHOT.py 4966B base64url→3722B 密文（与 repo 源等长），非明文；已投放两个 plaintext execute 文件未在 QMT 界面核验 | 需 QMT 重启/界面确认；若不在列表，回退 GUI 导入（用户操作）或找官方支持的导入路径 |
