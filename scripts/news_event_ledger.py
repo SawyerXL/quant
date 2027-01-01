@@ -111,6 +111,10 @@ POLICY_EXEMPT = ("设立", "推出", "决定", "印发", "出台", "实施",
                  "规则", "安排", "意见", "办法", "规定", "明确", "修改",
                  "废止", "支持", "鼓励")
 COMPANY_TERMS = ("公司", "股份", "业绩", "研报", "评级", "中标", "签约")
+# 券商/卖方点评标题即使含“改革”也不能被政策豁免规则洗成 material。
+HARD_EXCLUDE = ("研报", "评级", "目标价", "中信证券", "中金公司", "华泰证券",
+                "国泰海通", "招商证券", "银河证券", "申万宏源", "广发证券",
+                "中信建投")
 # 日常 OMO 是背景；单日净投放/回笼超过 5000 亿元才算重大流动性事件。
 LARGE_LIQUIDITY_YI = 5000.0
 EXCLUDE = ("研报", "评级", "目标价", "盘前", "股价", "成交", "ETF成交",
@@ -183,7 +187,8 @@ def _material(title: str, cat: str) -> bool:
         policy_exempt = (
             any(x in title for x in POLICY_EXEMPT)
             and any(x in title for x in STRICT_BODIES)
-            and not any(x in title for x in COMPANY_TERMS))
+            and not any(x in title for x in COMPANY_TERMS)
+            and not any(x in title for x in HARD_EXCLUDE))
         if any(x in title for x in EXCLUDE) and not policy_exempt:
             return False
     if (cat != "外部" and "央行" in title
