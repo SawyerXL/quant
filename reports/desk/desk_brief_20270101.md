@@ -1,4 +1,4 @@
-# 交易主管简报（只读） 2027-01-01T22:43:56
+# 交易主管简报（只读） 2027-01-01T23:23:51
 
 - 市场日期: 2026-12-31
 - 特征: {"vol20": 8.91, "ret1": 0.76, "ma200_dist": -7.04}
@@ -43,6 +43,12 @@
 - tick采集覆盖不足: 83/200 skipped=[] errors=117
 - 执行链检查问题: ['a: signal_date=20261231 ≠ 今天 20270101（信号链未刷新，执行器会 skip）', 'cb: signal_date=20261231 ≠ 今天 20270101（信号链未刷新，执行器会 skip）']
 
+## 风控/合规/对账状态
+- 风控预检: {"ts": "2027-01-01T23:18:19", "date": "2026-12-31", "ok": true, "high_n": 0, "report": "/root/quant/reports/risk/risk_precheck_20261231.json"}
+- 合规监控: {"ts": "2027-01-01T23:08:53", "date": "2026-12-31", "ok": true, "findings_n": 1, "high_n": 0, "report": "/root/quant/reports/compliance/compliance_20261231.json"}
+- 每日对账: {"ts": "2027-01-01T22:53:44", "date": "2026-12-31", "ok": false, "breaks": ["cash+market 9971411.08 != total 9971365.94 (diff 45.14)"], "report": "/root/quant/reports/recon/daily_recon_20261231.json"}
+- 本地告警最近: 8 条
+
 ## 研究流水线待决
 - H20261227_box_breakout: 达瓦斯箱体突破日线版（CSI800 PIT，2019-2026） (testing)
 - H20261227_cb_conversion_arb: 可转债折价转股套利（T收盘折价信号，T+1开盘买CB，T+2收盘估值卖） (testing)
@@ -52,5 +58,6 @@
 - 健康行有 8 条告警待查看/处置
 - 下一交易日三层预测需人工登记
 - 研究流水线 3 个假设待人审 decide
+- 每日对账 异常: /root/quant/reports/recon/daily_recon_20261231.json
 
 > 本简报只汇总事实，不构成下单指令；任何交易需用户批准。

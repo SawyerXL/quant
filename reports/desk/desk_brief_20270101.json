@@ -1,5 +1,5 @@
 {
- "as_of": "2027-01-01T22:43:56",
+ "as_of": "2027-01-01T23:23:51",
  "role": "Head-of-Desk read-only brief (no orders)",
  "market": {
   "market_date": "2026-12-31",
@@ -104,10 +104,77 @@
   }
  ],
  "manual_exec_lock": {},
+ "risk_precheck": {
+  "ts": "2027-01-01T23:18:19",
+  "date": "2026-12-31",
+  "ok": true,
+  "high_n": 0,
+  "report": "/root/quant/reports/risk/risk_precheck_20261231.json"
+ },
+ "compliance": {
+  "ts": "2027-01-01T23:08:53",
+  "date": "2026-12-31",
+  "ok": true,
+  "findings_n": 1,
+  "high_n": 0,
+  "report": "/root/quant/reports/compliance/compliance_20261231.json"
+ },
+ "daily_recon": {
+  "ts": "2027-01-01T22:53:44",
+  "date": "2026-12-31",
+  "ok": false,
+  "breaks": [
+   "cash+market 9971411.08 != total 9971365.94 (diff 45.14)"
+  ],
+  "report": "/root/quant/reports/recon/daily_recon_20261231.json"
+ },
+ "local_alerts_recent": [
+  {
+   "ts": "2027-01-01 23:18:57",
+   "level": "error",
+   "content": "[track_cb] 删笔清单券触发强制退出: 128142 sell (清单原因: 合成删卖)"
+  },
+  {
+   "ts": "2027-01-01 23:18:58",
+   "level": "error",
+   "content": "[track_a] 持仓无目标手数, 跳过卖出 1只 (fail-safe): ['600030'] —— 信号生成器shares未补齐, 请检查 daily_signal 数据完整性"
+  },
+  {
+   "ts": "2027-01-01 23:18:58",
+   "level": "info",
+   "content": "[track_a] 调仓完成 (2026-09-02)\n卖出 0 笔 / 买入 1 笔 / 风控拦截 0 笔"
+  },
+  {
+   "ts": "2027-01-01 23:18:58",
+   "level": "warning",
+   "content": "[track_a] 对账未收敛 1只: 300433:实盘500≠目标0"
+  },
+  {
+   "ts": "2027-01-01 23:18:58",
+   "level": "info",
+   "content": "[track_a] 调仓完成 (2026-09-02)\n卖出 1 笔 / 买入 0 笔 / 风控拦截 0 笔"
+  },
+  {
+   "ts": "2027-01-01 23:18:58",
+   "level": "info",
+   "content": "[track_cb] 调仓完成 (2026-09-23)\n卖出 0 笔 / 买入 0 笔 / 风控拦截 0 笔"
+  },
+  {
+   "ts": "2027-01-01 23:18:58",
+   "level": "warning",
+   "content": "[track_cb] 对账未收敛 1只: 123107:实盘163≠目标0"
+  },
+  {
+   "ts": "2027-01-01 23:18:58",
+   "level": "info",
+   "content": "[track_cb] 调仓完成 (2026-09-23)\n卖出 1 笔 / 买入 0 笔 / 风控拦截 0 笔"
+  }
+ ],
  "decision_queue": [
   "健康行有 8 条告警待查看/处置",
   "下一交易日三层预测需人工登记",
-  "研究流水线 3 个假设待人审 decide"
+  "研究流水线 3 个假设待人审 decide",
+  "每日对账 异常: /root/quant/reports/recon/daily_recon_20261231.json"
  ],
  "note": "本简报只汇总事实，不构成下单指令；任何交易需用户批准。"
 }

@@ -82,6 +82,17 @@ def build(as_of: str | None = None) -> dict:
     health = _read_json(ROOT / "logs" / "daily_health_line.json") or {}
     sync = _read_json(ROOT / "logs" / "p3_basket_sync_state.json") or {}
     lock = _read_json(ROOT / "logs" / "manual_exec_lock.json") or {}
+    risk = _read_json(ROOT / "logs" / "risk_precheck_state.json") or {}
+    compliance = _read_json(ROOT / "logs" / "compliance_state.json") or {}
+    recon = _read_json(ROOT / "logs" / "daily_recon_state.json") or {}
+    local_alerts = []
+    ap = ROOT / "logs" / "alerts_local.jsonl"
+    if ap.exists():
+        for line in ap.read_text(encoding="utf-8", errors="ignore").splitlines()[-10:]:
+            try:
+                local_alerts.append(json.loads(line))
+            except Exception:
+                pass
     expected_date = None
     for cand in (health.get("last_trading_day"), health.get("latest_bar"),
                  market.get("market_date")):
@@ -110,6 +121,10 @@ def build(as_of: str | None = None) -> dict:
         questions.append(f"研究流水线 {len(pending)} 个假设待人审 decide")
     if lock:
         questions.append(f"人工执行锁存在: {lock}")
+    for label, st in (("风控预检", risk), ("合规监控", compliance),
+                      ("每日对账", recon)):
+        if st and st.get("ok") is False:
+            questions.append(f"{label} 异常: {st.get('report')}")
 
     brief = {
         "as_of": now,
@@ -135,6 +150,10 @@ def build(as_of: str | None = None) -> dict:
                    "alerts": health_alerts},
         "pipeline_pending": pending,
         "manual_exec_lock": lock,
+        "risk_precheck": risk,
+        "compliance": compliance,
+        "daily_recon": recon,
+        "local_alerts_recent": local_alerts,
         "decision_queue": questions,
         "note": "本简报只汇总事实，不构成下单指令；任何交易需用户批准。",
     }
@@ -157,6 +176,11 @@ def render_md(b: dict) -> str:
               f"- 内置快照: {json.dumps(b['builtin_snapshot'], ensure_ascii=False)[:600]}",
               "", "## 健康告警"]
     lines += [f"- {a}" for a in b["health"]["alerts"]] or ["- 无"]
+    lines += ["", "## 风控/合规/对账状态",
+              f"- 风控预检: {json.dumps(b.get('risk_precheck') or {}, ensure_ascii=False)}",
+              f"- 合规监控: {json.dumps(b.get('compliance') or {}, ensure_ascii=False)}",
+              f"- 每日对账: {json.dumps(b.get('daily_recon') or {}, ensure_ascii=False)}",
+              f"- 本地告警最近: {len(b.get('local_alerts_recent') or [])} 条"]
     lines += ["", "## 研究流水线待决"]
     lines += [f"- {x['id']}: {x['title']} ({x['stage']})"
               for x in b["pipeline_pending"]] or ["- 无"]
