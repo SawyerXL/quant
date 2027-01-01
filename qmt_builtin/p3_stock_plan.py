@@ -228,9 +228,6 @@ def plan_orders(
     cash = max(0.0, _num(capital) - total_mv)
     plan = {"buys": [], "sells": [], "blocked": [], "warnings": warnings,
             "cash_start": round(cash, 2), "stock_mv": round(total_mv, 2)}
-    if halt:
-        plan["blocked"].append({"code": "*", "reason": "drawdown_halt"})
-        return plan
 
     # sells first, so cash/industry assumptions are conservative
     for code in sorted(set(pos) | set(target)):
@@ -266,6 +263,13 @@ def plan_orders(
         plan["sells"].append({"code": code, "shares": q, "chunks": chunks,
                               "price": px, "full_exit": full})
         cash += q * px
+
+    if halt:
+        # B 案: drawdown halt stops new buys; existing positions can still exit.
+        plan["blocked"].append({"code": "*", "side": "BUY",
+                                "reason": "drawdown_halt"})
+        plan["cash_end"] = round(cash, 2)
+        return plan
 
     # buys
     industry_mv: Dict[str, float] = {}

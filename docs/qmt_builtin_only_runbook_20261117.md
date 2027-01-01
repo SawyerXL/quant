@@ -151,3 +151,10 @@
   CB 卖出轮换 opType=24）；全量 564 passed。
 - **仍未开启任何下单**：两模型默认禁用；启用 `EXEC_ENABLED=True` 需要用户单独批准
   并先在仿真做 smoke/5 日验证；实盘/100 万仍冻结。
+- 2027-01-01 风控修补：熔断基准改为策略名义权益
+  `TOTAL_CAPITAL(1M)+(账户total−模型首tick total)`，跟踪峰值并取 dd；
+  15% 触发后**只禁新买、允许卖出**（B 案），`waiting_blocked` 不置 done；
+  CB 模型原 `max(total,CAPITAL)` 在仿真 997 万种子户下 dd≈0 的漏洞已修。
+  局限：模型重启后峰值重置；`open()` 在 QMT 模型交易被禁（Forbidden fileIO），
+  `manual_exec_lock` 只能由 `sync_p3_baskets.py` 在上传前检查本地+Windows
+  权威锁并 fail-closed（锁在场不投放新篮子，旧篮子日期元数据过期→ABORT）。

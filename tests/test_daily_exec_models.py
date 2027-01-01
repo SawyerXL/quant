@@ -186,3 +186,86 @@ def test_cb_sell_rotation_plans_and_uses_sell_opt_type(monkeypatch):
     assert args[3] == "110085.SH" and args[6] == 220
     assert args[5] == 94.08  # 96*0.98 tick-normalized
     assert cb._STATE["sent"]["110085"] == "SELL"
+
+
+def test_p3_risk_halt_uses_notional_equity_and_survives_day_roll():
+    p3._STATE = {"date": None}
+    p3._SENT.clear()
+    halt, _ = p3._risk_halt({"total": 10_000_000.0})
+    assert halt is False
+    halt, _ = p3._risk_halt({"total": 10_000_000.0})
+    assert halt is False
+    halt, reason = p3._risk_halt({"total": 9_840_000.0})
+    assert halt is True and "drawdown_halt" in reason
+    assert p3._risk_halt({"total": 0})[0] is True
+    base = p3._STATE.get("risk_base_total")
+    p3._roll_day("2026-12-31")
+    p3._roll_day("2027-01-04")
+    assert p3._STATE.get("risk_base_total") == base
+
+
+def test_cb_risk_halt_uses_notional_equity_and_survives_day_roll():
+    cb._STATE = {"date": None, "sent": {}, "failed": {}, "done": False}
+    halt, _ = cb._risk_halt({"total": 10_000_000.0})
+    assert halt is False
+    halt, reason = cb._risk_halt({"total": 9_840_000.0})
+    assert halt is True and "drawdown_halt" in reason
+    base = cb._STATE.get("risk_base_total")
+    cb._roll_day("2026-12-31")
+    cb._roll_day("2027-01-04")
+    assert cb._STATE.get("risk_base_total") == base
+
+
+def test_p3_plan_halt_blocks_new_buys_but_keeps_sells():
+    pos = {"600000": {"volume": 200, "can_use": 200, "mv": 2000.0,
+                      "last": 10.0}}
+    args = ({"600000": 300}, pos, {}, {"600000": 10.0},
+            {"600000": 10.0}, {"600000": "1"}, set())
+    halted = plan.plan_orders(*args, capital=300000, halt=True)
+    assert halted["buys"] == []
+    assert any(b.get("reason") == "drawdown_halt"
+               for b in halted["blocked"])
+    ok = plan.plan_orders(*args, capital=300000, halt=False)
+    assert ok["buys"]
+    # full exit still allowed under halt
+    exit_plan = plan.plan_orders({}, pos, {}, {"600000": 10.0},
+                                 {"600000": 10.0}, {"600000": "1"}, set(),
+                                 capital=300000, halt=True)
+    assert exit_plan["sells"] and exit_plan["buys"] == []
+
+
+def test_cb_halt_blocks_buys_but_sells_rotation_allowed(monkeypatch):
+    today = int(cb._today_compact())
+    cb._STATE = {"date": None, "sent": {}, "failed": {}, "done": False,
+                 "risk_base_total": 10_000_000.0,
+                 "risk_peak_equity": 1_000_000.0}
+    cb._BASKET_CACHE.clear()
+    monkeypatch.setattr(cb, "EXEC_ENABLED", True)
+    monkeypatch.setattr(cb, "_date_ok", lambda: True)
+    monkeypatch.setattr(cb, "_time_window_ok", lambda: True)
+    monkeypatch.setattr(cb, "_account", lambda: {"total": 9_840_000.0})
+    monkeypatch.setattr(cb, "_positions", lambda: {
+        "110085": {"volume": 220, "can_use": 220, "mv": 21152.0,
+                   "last": 96.1}})
+    monkeypatch.setattr(cb, "_inflight", lambda: {})
+    monkeypatch.setattr(cb, "_dump_orders", lambda codes: None)
+    monkeypatch.setattr(cb, "_price_one", lambda ctx, code: 96.0)
+    monkeypatch.setattr(cb, "_limit_prices",
+                        lambda ctx, code: (115.0, 77.0, "detail"))
+    calls = []
+    monkeypatch.setattr(cb, "passorder",
+                        lambda *args: calls.append(args), raising=False)
+    class Ctx:
+        barpos = 1
+
+    # target wants more 110085 -> halted buys must not send
+    monkeypatch.setattr(cb, "_basket_once", lambda ctx, name: {
+        "511990.SH": 2, "511991.SH": today, "110085.SH": 330})
+    cb.exec_timer(Ctx())
+    assert calls == []
+    # target empty -> sell rotation allowed even when halted
+    cb._BASKET_CACHE.clear()
+    monkeypatch.setattr(cb, "_basket_once", lambda ctx, name: {
+        "511990.SH": 1, "511991.SH": today})
+    cb.exec_timer(Ctx())
+    assert len(calls) == 1 and calls[0][0] == 24

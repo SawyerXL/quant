@@ -11,6 +11,8 @@ ACCOUNT_ID = "80008641"
 BASKET_DIR = "C:/quant_sim/p3_stock_baskets"
 BASKETS = ("target_a_g0.csv", "target_a_g1.csv")
 CAPITAL = 300000.0
+TOTAL_CAPITAL = 1000000.0
+MAX_DRAWDOWN = 0.15
 EXEC_ENABLED = False
 RUN_DATE = "AUTO"          # AUTO: dynamic weekday; basket date meta is the hard gate
 TRADE_START = "143000"     # 14:30 execution window (sync at 14:29)
@@ -317,6 +319,23 @@ def _date_ok():
     return time.strftime("%Y-%m-%d") == RUN_DATE
 
 
+def _risk_halt(acc):
+    """Strategy-equity drawdown vs a fixed 1M notional base (not sim seed cash)."""
+    total = _float((acc or {}).get("total", 0.0))
+    if total <= 0:
+        return True, "account_unreadable"
+    if _STATE.get("risk_base_total") is None:
+        _STATE["risk_base_total"] = total
+    base = _float(_STATE.get("risk_base_total"))
+    equity = TOTAL_CAPITAL + (total - base)
+    peak = max(_float(_STATE.get("risk_peak_equity", TOTAL_CAPITAL)), equity)
+    _STATE["risk_peak_equity"] = peak
+    _STATE["risk_equity"] = equity
+    dd = 1.0 - equity / peak if peak > 0 else 0.0
+    _STATE["risk_dd"] = dd
+    return dd >= MAX_DRAWDOWN, ("drawdown_halt:dd=%.2f%%" % (dd * 100.0))
+
+
 def _send(side, code, qty, price, uid, idx):
     key = (code, side, idx)
     if key in _SENT:
@@ -365,14 +384,20 @@ def exec_timer(ContextInfo):
 
     pos = _positions()
     inflight = _inflight()
+    acc = _account()
+    halt, halt_reason = _risk_halt(acc)
     codes = sorted(set(target) | set(pos))
     prices = _prices(ContextInfo, codes)
     refs = _refs(prices, pos)
     st = _st_codes(ContextInfo, codes)
     inds = _industry_map(ContextInfo)
     plan = plan_orders(target, pos, inflight, prices, refs, inds, st,
-                       capital=CAPITAL, halt=False)
-    print("[P3EXEC] account=%s" % _account())
+                       capital=CAPITAL, halt=halt)
+    print("[P3EXEC] account=%s" % acc)
+    print("[P3EXEC] risk equity=%s peak=%s dd=%.4f halt=%s %s" % (
+        _STATE.get("risk_equity"), _STATE.get("risk_peak_equity"),
+        _float(_STATE.get("risk_dd", 0.0)), halt,
+        halt_reason if halt else ""))
     print("[P3EXEC] target=%s" % target)
     print("[P3EXEC] plan=%s" % plan)
 

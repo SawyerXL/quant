@@ -114,3 +114,10 @@ def test_is_trading_day_reads_calendar(tmp_path):
     pd.DataFrame({"trade_date": ["2026-12-31", "2027-01-04"]}).to_parquet(cal)
     assert sync.is_trading_day(date(2026, 12, 31), cal) is True
     assert sync.is_trading_day(date(2027, 1, 1), cal) is False
+
+
+def test_manual_lock_gate_fails_closed():
+    assert sync.manual_lock_blocked(False, "NO_LOCK") is None
+    assert "local" in sync.manual_lock_blocked(True, "NO_LOCK")
+    assert "windows" in sync.manual_lock_blocked(False, "LOCK")
+    assert "unreadable" in sync.manual_lock_blocked(False, "UNKNOWN")

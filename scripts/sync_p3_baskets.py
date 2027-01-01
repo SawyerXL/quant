@@ -127,6 +127,32 @@ def _ssh_cmd(host: str, port: int, user: str, key: str) -> List[str]:
     ]
 
 
+def manual_lock_blocked(local_lock: bool, remote_state: str) -> str | None:
+    if local_lock:
+        return "manual_exec_lock present (local)"
+    if remote_state == "LOCK":
+        return "manual_exec_lock present (windows)"
+    if remote_state != "NO_LOCK":
+        return "manual lock state unreadable: %s" % remote_state
+    return None
+
+
+def remote_lock_state(host: str, port: int, user: str, key: str) -> str:
+    ps = ("if (Test-Path -LiteralPath 'H:/quant/logs/manual_exec_lock.json') "
+          "{ Write-Output 'LOCK' } else { Write-Output 'NO_LOCK' }")
+    cmd = _ssh_cmd(host, port, user, key) + [
+        'powershell -NoProfile -Command "%s"' % ps]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        raise SyncError("manual lock check timeout")
+    if proc.returncode != 0:
+        raise SyncError("manual lock check failed rc=%s %s" % (
+            proc.returncode, proc.stderr.decode("utf-8", "replace")[:200]))
+    lines = proc.stdout.decode("utf-8", "replace").strip().splitlines()
+    return lines[-1].strip() if lines else "UNKNOWN"
+
+
 def ensure_remote_dirs(host: str, port: int, user: str, key: str) -> None:
     ps = ("New-Item -ItemType Directory -Force -Path "
           "'C:/quant_sim/p3_stock_baskets','C:/quant_sim/p1_baskets' "
@@ -211,6 +237,12 @@ def main() -> int:
             write_state(state, state_path)
             logger.info("non-trading day {}, skip basket sync", as_of)
             return 0
+        local_lock = (ROOT / "logs" / "manual_exec_lock.json").exists()
+        remote_state = remote_lock_state(args.host, args.port, args.user,
+                                         args.key)
+        lock_reason = manual_lock_blocked(local_lock, remote_state)
+        if lock_reason:
+            raise SyncError(lock_reason)
         if args.build:
             try:
                 build(Path(args.signal_dir), staging, as_of,

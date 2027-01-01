@@ -389,6 +389,23 @@ def _time_window_ok():
     return TRADE_START <= t <= TRADE_END
 
 
+def _risk_halt(acc):
+    """Strategy-equity drawdown vs fixed 1M notional (ignore sim seed cash)."""
+    total = _float((acc or {}).get("total", 0.0))
+    if total <= 0:
+        return True, "account_unreadable"
+    if _STATE.get("risk_base_total") is None:
+        _STATE["risk_base_total"] = total
+    base = _float(_STATE.get("risk_base_total"))
+    equity = TOTAL_CAPITAL + (total - base)
+    peak = max(_float(_STATE.get("risk_peak_equity", TOTAL_CAPITAL)), equity)
+    _STATE["risk_peak_equity"] = peak
+    _STATE["risk_equity"] = equity
+    dd = 1.0 - equity / peak if peak > 0 else 0.0
+    _STATE["risk_dd"] = dd
+    return dd >= MAX_DRAWDOWN, ("drawdown_halt:dd=%.2f%%" % (dd * 100.0))
+
+
 def _risk(code, qty, price, pos_mv, cash_nominal, halt):
     value = qty * price
     if value > MAX_ORDER:
@@ -441,12 +458,12 @@ def exec_timer(ContextInfo):
     _POS_CACHE.update(pos)
     total_mv = sum(v.get("mv", 0.0) for v in pos.values())
     cash_nominal = max(0.0, CAPITAL - total_mv)
-    total = acc.get("total", 0.0)
-    nav_high = max(total, CAPITAL) if total > 0 else CAPITAL
-    dd = 1.0 - total / nav_high if nav_high > 0 else 1.0
-    halt = dd >= MAX_DRAWDOWN
-    print("[EXEC] capital=%.0f total_mv=%.0f cash_nominal=%.0f dd=%.4f halt=%s" %
-          (CAPITAL, total_mv, cash_nominal, dd, halt))
+    halt, halt_reason = _risk_halt(acc)
+    print("[EXEC] capital=%.0f total_mv=%.0f cash_nominal=%.0f "
+          "risk_equity=%s peak=%s dd=%.4f halt=%s %s" %
+          (CAPITAL, total_mv, cash_nominal, _STATE.get("risk_equity"),
+           _STATE.get("risk_peak_equity"), _float(_STATE.get("risk_dd", 0.0)),
+           halt, halt_reason if halt else ""))
 
     # Target-level CB cap vs total 30/70 notional (70% CB sleeve).
     target_value = 0.0
@@ -513,6 +530,9 @@ def exec_timer(ContextInfo):
         key = code
         if key in _STATE["sent"] or key in _STATE["failed"]:
             continue
+        if halt:
+            blocked.append((code, "BUY", "drawdown_halt"))
+            continue
         cur = pos.get(code, {}).get("volume", 0) + inflight.get(code, 0)
         tgt = target[code]
         if tgt <= cur:
@@ -554,7 +574,11 @@ def exec_timer(ContextInfo):
         print("[EXEC] disabled; no passorder")
         return
     if not orders:
-        if not inflight:
+        if blocked:
+            # drawdown_halt / pending inflight blocks are not "done": retry
+            # after the blocking condition clears (next tick or next day).
+            print("[EXEC] waiting_blocked %s" % blocked)
+        elif not inflight:
             _STATE["done"] = True
             print("[EXEC] all_sent_or_filled; done")
         else:
