@@ -116,7 +116,17 @@ def test_is_trading_day_reads_calendar(tmp_path):
     assert sync.is_trading_day(date(2027, 1, 1), cal) is False
 
 
-def test_manual_lock_gate_fails_closed():
+def test_blacklist_and_st_targets_rejected(tmp_path):
+    sig = tmp_path / "sig"
+    out = tmp_path / "out"
+    sig.mkdir()
+    _signals(sig)
+    _write(sig / "signal_a_g1.json", {
+        "signal_date": "2026-12-31", "group": "g1", "regime": "bull",
+        "holdings": ["000670"], "shares": {"000670": 100},
+        "effective_capital": 200000})
+    with pytest.raises(bb.BasketError, match="price_blacklist"):
+        bb.build(sig, out, date(2026, 12, 31), 3)
     assert sync.manual_lock_blocked(False, "NO_LOCK") is None
     assert "local" in sync.manual_lock_blocked(True, "NO_LOCK")
     assert "windows" in sync.manual_lock_blocked(False, "LOCK")

@@ -1,0 +1,15 @@
+# 决策登记册（Decision Registry）
+
+> 记录会影响资金/风险/架构/执行权限的决定：日期、决定、批准人、依据、影响范围。
+> 只追加；变更需新行引用旧行。与 CLAUDE.md/PRINCIPLES.md 一起作为审计依据。
+
+| 日期 | 决定 | 批准人 | 依据/引用 | 影响 |
+|---|---|---|---|---|
+| 2026-11-17 | QMT 内置 Python 唯一执行通道；外部 xtquant/MiniQMT 冻结 | 用户 | docs/qmt_builtin_only_runbook_20261117.md | 执行架构 |
+| 2026-12-14 | 30/70 配置应用（股票 300k / CB 700k），实际持仓未再平衡 | 用户 | memory alloc-30-70-config-applied-20261214 | 资金配置 |
+| 2026-12-31 | 采用多智能体 desk 分工：Linux 主控/红队/Windows Ops/用户审批 | 用户 | docs/agent_desk_roles_20270101.md | 协作 |
+| 2026-12-31 | 内置快照为主源，健康行/reconcile 切 builtin snapshot；旧外部链保留为历史 | 用户 | commit b1a0442 | 观测/对账 |
+| 2026-12-31 | 执行模型每日化+默认 EXEC_ENABLED=False；日期元数据 511991 闸 | 用户 | commit ba66638 | 执行安全 |
+| 2027-01-01 | 熔断基准改策略名义权益 1M（15% 禁买允卖）；manual_exec_lock 同步闸 | 用户（继续授权） | commit a8890ed | 风控 |
+| 2027-01-01 | 允许桌面红队 GUI 模型导入（不点击运行）；后改为文件投放方式 | 用户 | commit 6d767de / 部署记录 | 执行部署 |
+| 2027-01-01 | 保持外部链冻结；不因旧 .env 恢复外部自动任务（待清理遗留任务） | 待用户确认清理方式 | docs/agent_collaboration_protocol_20261231.md §6 | 遗留链 |

@@ -46,6 +46,7 @@ STOCK_FILES = (("target_a_g0.csv", "signal_a_g0.json", "g0"),
 CB_FILE = ("target_cb.csv", "signal_cb_latest.json")
 INDUSTRY_FILE = "industry_code.csv"
 STOCK_INFO_PATH = ROOT / "data_store" / "meta" / "stock_info_full.parquet"
+BLACKLIST_PATH = ROOT / "data_store" / "meta" / "price_blacklist.json"
 
 
 class BasketError(ValueError):
@@ -191,6 +192,34 @@ def _write_csv(path: Path, entries: List[Tuple[str, int]]) -> str:
     return hashlib.sha256(text.encode("ascii")).hexdigest()
 
 
+def _compliance_check(codes: List[str], label: str) -> None:
+    """Pre-trade compliance: blacklist and ST names are fail-closed."""
+    if not BLACKLIST_PATH.exists():
+        raise BasketError("price_blacklist missing: %s" % BLACKLIST_PATH)
+    try:
+        bl_data = json.loads(BLACKLIST_PATH.read_text(encoding="utf-8"))
+        bl = {str(c).zfill(6) for c in (bl_data.get("codes") or [])}
+    except Exception as exc:
+        raise BasketError("price_blacklist unreadable: %s" % exc)
+    hit = sorted(set(codes) & bl)
+    if hit:
+        raise BasketError("%s contains price_blacklist codes: %s" % (label, hit))
+    if not STOCK_INFO_PATH.exists():
+        raise BasketError("stock_info_full missing: %s" % STOCK_INFO_PATH)
+    try:
+        df = pd.read_parquet(STOCK_INFO_PATH, columns=["code", "is_st"])
+    except Exception as exc:
+        raise BasketError("stock_info_full unreadable: %s" % exc)
+    st = set()
+    for row in df.itertuples(index=False):
+        v = getattr(row, "is_st", None)
+        if str(v).strip().lower() in ("1", "true", "yes", "y", "1.0"):
+            st.add(str(getattr(row, "code", "")).strip().zfill(6))
+    st_hit = sorted(set(codes) & st)
+    if st_hit:
+        raise BasketError("%s contains ST codes: %s" % (label, st_hit))
+
+
 def _industry_codes() -> Dict[str, int]:
     """Stable integer L1 industry code per stock (QMT basket parser takes ints)."""
     if not STOCK_INFO_PATH.exists():
@@ -246,6 +275,7 @@ def build(signal_dir: Path, out_dir: Path, as_of: date, max_age_days: int,
     for filename, name, label in STOCK_FILES:
         signal = signals[label]
         entries, meta = _stock_entries(signal, label)
+        _compliance_check([norm_code(c) for c, _ in entries], label)
         full = _with_sentinel(entries, as_of)
         digest = _write_csv(out_dir / filename, full)
         manifest["baskets"][filename] = {

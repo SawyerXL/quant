@@ -1,0 +1,16 @@
+# 事故/异常登记册（Incidents Registry）
+
+> 任何 P0/P1 告警、数据/对账差异、执行链异常、人工 override 都登记；
+> 状态 open/closed；关闭需证据。只追加整改记录。
+
+| 发现日期 | 事件 | 严重度 | 状态 | 证据/根因 | 整改/下一步 |
+|---|---|---|---|---|---|
+| 2026-10-28 | 外部 xtquant 链 connect=-1 连续失败（T0 2735 次/止损 1091 次），心跳停 | P1 | open（待用户决定遗留链处置） | Windows `.env` 仍指旧 Matrix/申万路径+旧账号；非当前国金 | 保持内置唯一通道；禁用遗留自动任务待用户批准，不恢复旧链 |
+| 2026-10-30 | tick 采集缺口：最新文件 20261030，覆盖 83/200，117 worker 崩溃 | P1 | open | Windows Quant_Tick_Collect 任务崩溃；18:20/22:40 检查告警 | 修 worker/更换下载方式或降级补采；补历史缺口 |
+| 2026-12-31 | 14:29 篮子同步超时：industry_code.csv raw base64 90KB 被 PowerShell 读超时 | P1 | closed | 大文件 stdin ReadToEnd 90s 超时 | 改 gzip 上传（22.5KB base64），15:14 重跑 PASS 10 文件（commit c1b7c8c） |
+| 2026-12-31 | QMT 对账多仓 600000（P3 smoke 遗留 100 股，bear 目标空） | P2 | open（用户裁定） | reconcile 15:10 告警 + 邮件 | 需用户决定是否清仓；执行层目前无可卖/不自动 |
+| 2026-12-31 | 002028 历史负持仓记录未在新内置快照出现，清零证据缺 | P1 | open | 旧 positions_latest.json negative -399；新快照无该字段 | 执行层按0隔离；需券商/柜台清零证据后关闭 |
+| 2026-12-31 | CB 模型熔断基准用 max(total,CAPITAL)，仿真 997 万种子户 dd≈0 永不触发 | P0 | closed | 旧代码 nav_high 计算错误 | 改策略名义权益 1M + 首tick基准/峰值；15%禁买允卖，测试覆盖（commit a8890ed） |
+| 2026-12-31 | QMT "新建策略交易" Qt owned 模态窗 CUA 不可枚举，红队导入失败 | P2 | closed | owned modal 不在 getWindows；CUA WINDOW_CHANGED | 改文件投放 `deploy_builtin_models.py`，hash 校验成功 |
+| 2027-01-01 | 每日对账发现 cash+market 9,971,411.08 vs total 9,971,365.94，差 45.14 元 | P1 | open | 快照账户字段 m_dBalance/m_dAvailable 口径差未知（可能冻结/调整） | 需只读取证原始字段（改 snapshot 模型记录更多字段后重启），根因关闭前保持告警 |
+| 2027-01-01 | 旧快照/纸面账本停滞（卫星 100w5w、CB overlay 最新 2026-10-27） | P2 | open | 快照冻结历史遗留；NAV 链未接 builtin snapshot | 迁移 NAV/paper 账本到 builtin snapshot 后恢复 |
