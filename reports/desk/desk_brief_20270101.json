@@ -1,5 +1,5 @@
 {
- "as_of": "2027-01-01T22:13:54",
+ "as_of": "2027-01-01T22:43:56",
  "role": "Head-of-Desk read-only brief (no orders)",
  "market": {
   "market_date": "2026-12-31",
@@ -46,18 +46,22 @@
   }
  },
  "basket_sync": {
-  "ts": "2027-01-01T14:29:02",
-  "date": "2027-01-01",
+  "ts": "2027-01-01T22:19:16",
+  "date": "2026-12-31",
   "ok": true,
-  "skipped": "non_trading_day",
+  "skipped": null,
   "error": null,
-  "signal_dates": null
+  "signal_dates": {
+   "g0": "2026-12-31",
+   "g1": "2026-12-31",
+   "cb": "2026-12-31"
+  }
  },
  "builtin_snapshot": {
   "status": "ok",
   "ts": "2026-12-31 15:04:53",
   "fresh": true,
-  "expected_date": null,
+  "expected_date": "2026-12-31",
   "positions_count": 26,
   "orders_count": 0,
   "account": {

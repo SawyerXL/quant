@@ -42,23 +42,37 @@ def _signals() -> dict:
     return out
 
 
+def _date_only(v) -> str | None:
+    if isinstance(v, str):
+        s = v.strip()[:10]
+    elif hasattr(v, "strftime"):
+        s = v.strftime("%Y-%m-%d")
+    else:
+        return None
+    try:
+        datetime.strptime(s, "%Y-%m-%d")
+        return s
+    except ValueError:
+        return None
+
+
 def _pipeline_pending() -> list[dict]:
     p = ROOT / "logs" / "research_pipeline.jsonl"
     if not p.exists():
         return []
     try:
-        from scripts.research_pipeline import load_state
+        from scripts.research_pipeline import load_state, _stage
         st = load_state(p)
     except Exception:
         return []
     out = []
     for hid, h in st.items():
-        if h.get("decision"):
+        stage = _stage(h)
+        if stage.startswith("decided") or stage in (
+                "deploy_requested", "deployed", "retired"):
             continue
-        runs = h.get("runs") or []
         out.append({"id": hid, "title": h.get("title", ""),
-                    "stage": "testing" if runs else (
-                        "registered" if h.get("registration") else "proposed")})
+                    "stage": stage})
     return sorted(out, key=lambda x: x["id"])
 
 
@@ -68,12 +82,15 @@ def build(as_of: str | None = None) -> dict:
     health = _read_json(ROOT / "logs" / "daily_health_line.json") or {}
     sync = _read_json(ROOT / "logs" / "p3_basket_sync_state.json") or {}
     lock = _read_json(ROOT / "logs" / "manual_exec_lock.json") or {}
-    expected_date = (health.get("last_trading_day")
-                     or health.get("latest_bar")
-                     or market.get("market_date"))
+    expected_date = None
+    for cand in (health.get("last_trading_day"), health.get("latest_bar"),
+                 market.get("market_date")):
+        expected_date = _date_only(cand)
+        if expected_date:
+            break
     snap = load_builtin_snapshot(
         ROOT / "logs" / "qmt_snapshot_latest.json",
-        expected_date=str(expected_date)[:10] if expected_date else None)
+        expected_date=expected_date)
     snap_alert = freshness_alert(snap)
 
     forecasts = []

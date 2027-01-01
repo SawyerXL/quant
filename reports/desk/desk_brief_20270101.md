@@ -1,4 +1,4 @@
-# 交易主管简报（只读） 2027-01-01T22:13:54
+# 交易主管简报（只读） 2027-01-01T22:43:56
 
 - 市场日期: 2026-12-31
 - 特征: {"vol20": 8.91, "ret1": 0.76, "ma200_dist": -7.04}
@@ -30,8 +30,8 @@
 ```
 
 ## 篮子同步/快照
-- 篮子同步: {"ts": "2027-01-01T14:29:02", "date": "2027-01-01", "ok": true, "skipped": "non_trading_day", "error": null, "signal_dates": null}
-- 内置快照: {"status": "ok", "ts": "2026-12-31 15:04:53", "fresh": true, "expected_date": null, "positions_count": 26, "orders_count": 0, "account": {"total_assets": 9971365.94, "cash": 9405133.31, "market_value": 566277.77}, "negative_positions": {}, "alert": null}
+- 篮子同步: {"ts": "2027-01-01T22:19:16", "date": "2026-12-31", "ok": true, "skipped": null, "error": null, "signal_dates": {"g0": "2026-12-31", "g1": "2026-12-31", "cb": "2026-12-31"}}
+- 内置快照: {"status": "ok", "ts": "2026-12-31 15:04:53", "fresh": true, "expected_date": "2026-12-31", "positions_count": 26, "orders_count": 0, "account": {"total_assets": 9971365.94, "cash": 9405133.31, "market_value": 566277.77}, "negative_positions": {}, "alert": null}
 
 ## 健康告警
 - 旧快照历史负持仓记录 ['002028'] 未在新内置快照出现（执行层仍按0隔离，缺清零证据）
