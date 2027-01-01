@@ -42,19 +42,25 @@ from loguru import logger
 from data.storage import load_daily
 from run_backtest_a import COMMISSION, CASH_YIELD
 
-NOTIONAL   = 1_000_000
-NOTIONAL_CB = 600_000
+NOTIONAL   = 300_000
+NOTIONAL_CB = 700_000
 CB_PREFIX  = ("110", "111", "113", "118", "123", "127", "128")
 SNAP_DIR   = Path("logs")
+BUILTIN_ARCHIVE_DIR = SNAP_DIR / "qmt_snapshot_archive"
 NAV_FILE   = Path("logs/qmt_nav_history.parquet")
 SNAP_RE    = re.compile(r"qmt_positions_(\d{8})(?:_\d{4})?\.json$")
+MAX_GAP_DAYS = 20  # fail-closed: do not compute P&L across large snapshot gaps
 STALE_DAYS = 5  # 兜底收盘价超过5天未更新视为过期 → 告警
+
+
+def _time_key(s) -> str:
+    return str(s or "").replace("T", " ")[:19]
 
 
 CUTOFF = "15:00"   # 快照自带价只有在15:00后导出才算收盘价口径
 def load_snapshots() -> dict[str, dict[str, dict]]:
-    """读所有 logs/qmt_positions_YYYYMMDD[_HHMM].json → {date: {code: {vol, mv}}}。
-    同一天多份取导出时间最晚的一份。"""
+    """读旧 qmt_positions_*.json 与内置归档 snapshot_*.json → 按日期合并。
+    同日多份取时间最晚；内置归档 positions 兼容 list/dict 两种行。"""
     by_date: dict[str, tuple[str, dict]] = {}
     for f in SNAP_DIR.glob("qmt_positions_*.json"):
         m = SNAP_RE.search(f.name)
@@ -65,22 +71,57 @@ def load_snapshots() -> dict[str, dict[str, dict]]:
             data = json.loads(f.read_text(encoding="utf-8"))
         except Exception:
             continue
-        exported = data.get("exported_at", "")
+        exported = _time_key(data.get("exported_at", ""))
         if d8 not in by_date or exported > by_date[d8][0]:
-            by_date[d8] = (exported, data)
+            pos = data.get("positions", {})
+            hold = {
+                c: {"vol": int(v.get("volume", 0)),
+                    "mv": float(v.get("market_value", 0))}
+                for c, v in pos.items() if v.get("volume", 0) > 0
+            }
+            by_date[d8] = (exported, hold)
+    if BUILTIN_ARCHIVE_DIR.exists():
+        for f in BUILTIN_ARCHIVE_DIR.glob("snapshot_*.json"):
+            try:
+                data = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            snap = data.get("snapshot") or {}
+            ts = str(snap.get("ts", ""))
+            d8 = ts[:10].replace("-", "")
+            if len(d8) != 8 or not d8.isdigit():
+                continue
+            pos = snap.get("positions") or {}
+            hold = {}
+            for c, v in pos.items():
+                if isinstance(v, (list, tuple)) and len(v) >= 4:
+                    vol, mv = int(v[0]), float(v[3])
+                elif isinstance(v, dict):
+                    vol = int(v.get("volume", 0))
+                    mv = float(v.get("market_value", 0))
+                else:
+                    continue
+                if vol > 0:
+                    hold[str(c).split(".")[0]] = {"vol": vol, "mv": mv}
+            key = _time_key(ts)
+            if d8 not in by_date or key > by_date[d8][0]:
+                by_date[d8] = (key, hold)
     out = {}
-    for d8, (_, data) in by_date.items():
+    for d8, (_, hold) in by_date.items():
         date_str = f"{d8[:4]}-{d8[4:6]}-{d8[6:]}"
-        pos = data.get("positions", {})
-        out[date_str] = {
-            c: {"vol": int(v.get("volume", 0)), "mv": float(v.get("market_value", 0))}
-            for c, v in pos.items() if v.get("volume", 0) > 0
-        }
+        out[date_str] = hold
     return dict(sorted(out.items()))
 
 
+def detect_gaps(snaps: dict) -> list[tuple[str, str, int]]:
+    dates = [pd.Timestamp(d) for d in sorted(snaps)]
+    return [(str(a.date()), str(b.date()), int((b - a).days))
+            for a, b in zip(dates, dates[1:])
+            if (b - a).days > MAX_GAP_DAYS]
+
+
 def load_snapshot_times() -> dict[str, str]:
-    """date → 导出时点(HH:MM)。用于判断快照价是否为收盘口径。"""
+    """date → 导出时点(HH:MM:SS)。用于判断快照价是否为收盘口径。"""
     times = {}
     for f in SNAP_DIR.glob("qmt_positions_*.json"):
         m = SNAP_RE.search(f.name)
@@ -91,13 +132,24 @@ def load_snapshot_times() -> dict[str, str]:
             data = json.loads(f.read_text(encoding="utf-8"))
         except Exception:
             continue
-        exported = data.get("exported_at", "")
-        if len(exported) < 16:
+        exported = str(data.get("exported_at", "")).replace("T", " ")
+        if len(exported) < 19:
             continue
         date_str = f"{d8[:4]}-{d8[4:6]}-{d8[6:]}"
-        hhmm = exported[11:16]
         if date_str not in times or exported[11:19] > times[date_str]:
             times[date_str] = exported[11:19]
+    if BUILTIN_ARCHIVE_DIR.exists():
+        for f in BUILTIN_ARCHIVE_DIR.glob("snapshot_*.json"):
+            try:
+                data = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            ts = str((data.get("snapshot") or {}).get("ts", ""))
+            if len(ts) < 19:
+                continue
+            date_str = ts[:10]
+            if date_str not in times or ts[11:19] > times[date_str]:
+                times[date_str] = ts[11:19]
     return times
 
 
@@ -117,6 +169,12 @@ def build_nav() -> pd.DataFrame:
     snaps = load_snapshots()
     if len(snaps) < 1:
         logger.warning("无快照, 无法建NAV"); return pd.DataFrame()
+    gaps = detect_gaps(snaps)
+    if gaps:
+        msg = ("NAV快照存在>20天缺口 %s；不跨缺口计算收益，"
+               "需先决定重置起点/补齐快照后再重建" % (gaps[:3],))
+        logger.error(msg)
+        raise RuntimeError(msg)
 
     dates = list(snaps.keys())
     all_codes = set().union(*[set(h) for h in snaps.values()])

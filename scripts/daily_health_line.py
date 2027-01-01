@@ -317,6 +317,38 @@ def main():
             basket_sync = {"error": f"read_fail: {str(e)[:60]}"}
     if basket_sync.get("error"):
         alerts.append(f"篮子同步状态异常: {basket_sync['error']}")
+    # 2027-01-01 新岗位状态接入健康行
+    def _state_alert(path, label):
+        try:
+            st = (json.loads(Path(path).read_text(encoding="utf-8"))
+                  if Path(path).exists() else {"error": "missing"})
+        except Exception as e:  # noqa: BLE001
+            st = {"error": f"read_fail: {str(e)[:60]}"}
+        if st.get("error"):
+            alerts.append(f"{label}状态异常: {st['error']}")
+        elif st.get("ok") is False:
+            alerts.append(f"{label}未通过: {st.get('report', '')} "
+                          f"breaks={st.get('breaks')}")
+        return st
+    risk_precheck = _state_alert("logs/risk_precheck_state.json",
+                                 "交易前风控预检")
+    compliance_state = _state_alert("logs/compliance_state.json",
+                                    "合规监控")
+    daily_recon = _state_alert("logs/daily_recon_state.json",
+                               "每日对账")
+    local_alerts_today = 0
+    laf = Path("logs/alerts_local.jsonl")
+    if laf.exists():
+        try:
+            for line in laf.read_text(encoding="utf-8",
+                                      errors="ignore").splitlines():
+                try:
+                    if json.loads(line).get("ts", "")[:10] == now[:10]:
+                        local_alerts_today += 1
+                except Exception:
+                    pass
+        except Exception:
+            pass
     if guard_rej > 0:
         alerts.append(f"价格守卫今日拒绝 {guard_rej} 行(冻结即事件, 见闸门十四)")
     # 官方成分归档新鲜度(2026-09-16): 低频关键链最容易静默腐烂——
@@ -844,6 +876,10 @@ def main():
             "guard_rejected_rows": guard_rej, "snapshot_state": snap_state,
             "builtin_snapshot": builtin_snapshot,
             "basket_sync": basket_sync,
+            "risk_precheck": risk_precheck,
+            "compliance_state": compliance_state,
+            "daily_recon": daily_recon,
+            "local_alerts_today": local_alerts_today,
             "legacy_snapshot": {"positions_snapshot": legacy_snap_time,
                                 "negative_positions": legacy_neg_positions},
             "cb_holdings_frozen": cb_frozen, "index_members_as_of": members_asof,
