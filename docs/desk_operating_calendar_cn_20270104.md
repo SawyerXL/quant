@@ -114,11 +114,10 @@
 
 ## 5. 当前落地与待办
 
-- 已安装 crontab（2027-01-01 v2）覆盖上表除 **09:20 开盘前简报**外的全部检查点；
-  `deploy/crontab_quant_20270104.txt` 已加入 09:20 `desk_open_brief.py`，需用户
-  在 Linux 执行 `crontab /root/quant/deploy/crontab_quant_20270104.txt` 安装。
+- 已安装 crontab v3（`deploy/crontab_quant_20270104.txt`，2027-01-01 23:48:40 安装），
+  覆盖上表全部检查点，含 09:20 `desk_open_brief.py`；核查 0 missing。
 - 核查：`.venv/bin/python scripts/desk_calendar_check.py`（对照已安装 crontab 与
-  `config/desk_calendar.json`，缺失项退出 1）。
+  `config/desk_calendar.json`，缺失项退出 1；产物 `reports/desk/calendar_check_*.md/json`）。
 - 已知未闭环（非排程问题）：QMT 内置模型文件加密/导入真机验收、45.14 对账差额、
   600000 多仓/002028 清零证据、tick 采集缺口、纸面账本 10-27→12-31 NAV 缺口重置决策、邮件临时关闭。
 - 自动化边界：预测人工三层登记、研究 decide、参数变更、实盘开启仍需用户；其余

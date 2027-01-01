@@ -1,0 +1,262 @@
+{
+  "ok": true,
+  "calendar_version": "cn-a-share-20270101",
+  "crontab": "/var/spool/cron/crontabs/root",
+  "n_checkpoints": 36,
+  "n_missing": 0,
+  "missing": [],
+  "checkpoints": [
+    {
+      "time": "06:30",
+      "script": "scripts/build_cb_data.py",
+      "role": "CB Data Ops",
+      "days": "monday",
+      "ok": true
+    },
+    {
+      "time": "07:03",
+      "script": "scripts/data_quality_check.py",
+      "role": "Data Ops",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "07:30",
+      "script": "scripts/calendar_coverage_scan.py",
+      "role": "Data Ops",
+      "days": "sunday",
+      "ok": true
+    },
+    {
+      "time": "07:30",
+      "script": "scripts/archive_index_members.py",
+      "role": "Data Ops",
+      "days": "monday",
+      "ok": true
+    },
+    {
+      "time": "08:10",
+      "script": "scripts/build_cb_snapshot_recent.py",
+      "role": "CB Data Ops",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "08:20",
+      "script": "scripts/qfq_drift_check.py",
+      "role": "Data Ops",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "09:03",
+      "script": "scripts/preopen_check.py",
+      "role": "Head of Desk",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "09:05",
+      "script": "scripts/gap_nowcast.py",
+      "role": "Research",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "09:05",
+      "script": "scripts/cb_expiry_alert.py",
+      "role": "CB Risk",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "09:10",
+      "script": "scripts/qmt_health_alert.py",
+      "role": "Windows Ops",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "09:20",
+      "script": "scripts/desk_open_brief.py",
+      "role": "Head of Desk",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "14:25",
+      "script": "scripts/daily_signal_a_grouped.py",
+      "role": "Strategy",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "14:28",
+      "script": "scripts/cb_signal.py",
+      "role": "Strategy",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "14:29",
+      "script": "scripts/risk_precheck.py",
+      "role": "Risk",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "14:29",
+      "script": "scripts/sync_p3_baskets.py",
+      "role": "Execution",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "14:50",
+      "script": "scripts/check_execution_chain.py",
+      "role": "Execution",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "15:05",
+      "script": "scripts/qmt_snapshot_from_log.py",
+      "role": "Middle Office",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "15:10",
+      "script": "scripts/reconcile.py",
+      "role": "Middle Office",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "15:15",
+      "script": "scripts/desk_daily_recon.py",
+      "role": "Middle Office",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "15:20",
+      "script": "scripts/compliance_surveillance.py",
+      "role": "Compliance",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "15:20",
+      "script": "scripts/desk_tca.py",
+      "role": "Execution TCA",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "15:42",
+      "script": "scripts/live_performance_track.py",
+      "role": "Research",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "17:00",
+      "script": "scripts/daily_data_update.py",
+      "role": "Data Ops",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "17:50",
+      "script": "scripts/check_config_alignment.py",
+      "role": "Model Risk",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "18:10",
+      "script": "scripts/unit_consistency_check.py",
+      "role": "Data Ops",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "18:15",
+      "script": "scripts/market_daily_study.py",
+      "role": "Research",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "18:20",
+      "script": "scripts/market_state_forecast.py",
+      "role": "Research",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "18:25",
+      "script": "scripts/prediction_ledger.py",
+      "role": "Research",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "18:40",
+      "script": "scripts/daily_health_line.py",
+      "role": "Risk/Ops",
+      "days": "daily",
+      "ok": true
+    },
+    {
+      "time": "18:45",
+      "script": "scripts/desk_brief.py",
+      "role": "Head of Desk",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "20:00",
+      "script": "scripts/ci_gate.py",
+      "role": "Model Risk / DevOps",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "20:00",
+      "script": "scripts/backup_state.py",
+      "role": "DevOps",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "22:35",
+      "script": "scripts/news_capture.py",
+      "role": "Research",
+      "days": "daily",
+      "ok": true
+    },
+    {
+      "time": "22:40",
+      "script": "scripts/check_tick_freshness.py",
+      "role": "Data Ops",
+      "days": "trading",
+      "ok": true
+    },
+    {
+      "time": "22:45",
+      "script": "scripts/news_event_ledger.py",
+      "role": "Research",
+      "days": "daily",
+      "ok": true
+    },
+    {
+      "time": "22:48",
+      "script": "scripts/news_precheck.py",
+      "role": "Research",
+      "days": "daily",
+      "ok": true
+    }
+  ]
+}
