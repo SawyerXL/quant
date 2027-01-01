@@ -13,6 +13,17 @@
 | 红队审计 B / 视觉观察 | 桌面 DeepSeek Harness（Session 1） | 用户转达；CUA 只读截图 QMT；不点击运行/交易；无元素树 | 对话回报 / review 审计 |
 | CIO / 最终审批 | 用户 | 资金/参数/实盘/开启 `EXEC_ENABLED=True`/QMT 登录点击 | 批准/否决 |
 
+## 运行日历（中国国情版）
+
+按华尔街交易台的分工/检查点节奏运行，但时间、交易制度、假期全部按 A股调整：
+盘前数据/外围快照 → **09:20 开盘前交易台简报**（集合竞价，不追单）→ 14:25/14:28
+信号 → 14:29 风控预检+篮子同步 → 14:30-14:55 QMT 内置模型执行 → 15:05-15:20
+中后台对账/合规/TCA → 17:00 后日更/研究/健康行/主管简报 → 20:00 CI+备份 →
+22:xx 新闻/次日预检。完整时间表与周月季节奏见
+`docs/desk_operating_calendar_cn_20270104.md`；机器可读日历
+`config/desk_calendar.json`，核查工具 `scripts/desk_calendar_check.py`。
+09:20 简报由 `scripts/desk_open_brief.py` 生成到 `reports/desk/open_brief_*.md/json`。
+
 ## 工作流
 
 1. **日常只读循环（无 LLM 依赖）**

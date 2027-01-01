@@ -1,0 +1,116 @@
+{
+  "version": "cn-a-share-20270101",
+  "timezone": "Asia/Shanghai",
+  "principle": "借用华尔街交易台的分工与检查点节奏（盘前会、开盘前风控、盘中监控、收盘执行、盘后中后台对账、晚间研究、周月复盘），但时间、交易制度、假期与政策日历全部按中国A股调整；外部信号只改跳空，不改收盘方向；交易只走QMT内置模型，任何LLM不下单。",
+  "sessions": [
+    {
+      "id": "pre_market",
+      "window": "07:00-09:15",
+      "wall_street_analog": "pre-market prep / morning risk meeting",
+      "china_note": "A股无盘前连续交易；先查交易日历（节假日/调休），跑数据质量、CB快照、复权漂移、09:03外围快照、09:05 gap nowcast、QMT登录健康",
+      "owner": "Data Ops + Head of Desk"
+    },
+    {
+      "id": "call_auction",
+      "window": "09:15-09:25",
+      "wall_street_analog": "opening auction",
+      "china_note": "A股集合竞价09:15-09:25；09:20后不可撤单；本策略不在竞价追单，09:20开盘前简报只读确认",
+      "owner": "Head of Desk"
+    },
+    {
+      "id": "morning_session",
+      "window": "09:30-11:30",
+      "wall_street_analog": "market open / morning session",
+      "china_note": "T+1股票；涨跌停限制（主板10%/科创创业20%/ST 5%）；高波动日不追方向（波动聚集纪律）",
+      "owner": "Execution（QMT模型） + Risk"
+    },
+    {
+      "id": "midday_break",
+      "window": "11:30-13:00",
+      "wall_street_analog": "lunch / midday risk check",
+      "china_note": "A股午间休市，不产生成交；午间只做告警/新闻/状态检查，不按隔夜外盘追单",
+      "owner": "Head of Desk"
+    },
+    {
+      "id": "afternoon_session",
+      "window": "13:00-15:00",
+      "wall_street_analog": "afternoon session / pre-close execution",
+      "china_note": "14:25股票信号→14:28 CB信号→14:29风控预检+篮子同步→14:30-14:55 QMT内置模型执行窗口→14:50执行链检查；14:50后不做新T仓（做T铁律）",
+      "owner": "Head of Desk + Execution + Risk"
+    },
+    {
+      "id": "close",
+      "window": "15:00-15:30",
+      "wall_street_analog": "market close / EOD handoff",
+      "china_note": "15:00收盘；15:05内置快照解析→15:10对账→15:15每日对账/基线→15:20合规+TCA；盘后不接受盘中价当收盘价",
+      "owner": "Middle/Back Office"
+    },
+    {
+      "id": "eod_data_research",
+      "window": "17:00-20:00",
+      "wall_street_analog": "EOD P&L / research prep",
+      "china_note": "17:00全市场日更；18:10单位审计；18:15研究快照；18:40健康行；18:45交易主管简报；20:00 CI+备份+恢复演练",
+      "owner": "Data Ops + Research + Head of Desk"
+    },
+    {
+      "id": "night_news",
+      "window": "22:30-23:00",
+      "wall_street_analog": "overnight news / next-day prep",
+      "china_note": "22:35新闻联播/全球快讯；22:48 news_precheck 供次日预测登记前置检查；22:40 tick新鲜度兜底；不预埋海外事件",
+      "owner": "Research + Data Ops"
+    }
+  ],
+  "checkpoints": [
+    {"time": "06:30", "days": "monday", "script": "scripts/build_cb_data.py", "role": "CB Data Ops", "phase": "pre_market", "note": "CB周更全量"},
+    {"time": "07:03", "days": "trading", "script": "scripts/data_quality_check.py", "role": "Data Ops", "phase": "pre_market", "note": "盘前数据质量"},
+    {"time": "07:30", "days": "sunday", "script": "scripts/calendar_coverage_scan.py", "role": "Data Ops", "phase": "weekly", "note": "周日数据洞扫描"},
+    {"time": "07:30", "days": "monday", "script": "scripts/archive_index_members.py", "role": "Data Ops", "phase": "weekly", "note": "指数成分归档"},
+    {"time": "08:10", "days": "trading", "script": "scripts/build_cb_snapshot_recent.py", "role": "CB Data Ops", "phase": "pre_market", "note": "当月CB快照补齐"},
+    {"time": "08:20", "days": "trading", "script": "scripts/qfq_drift_check.py", "role": "Data Ops", "phase": "pre_market", "note": "qfq漂移检查"},
+    {"time": "09:03", "days": "trading", "script": "scripts/preopen_check.py", "role": "Head of Desk", "phase": "pre_market", "note": "09:03外围快照/MA10触发提示"},
+    {"time": "09:05", "days": "trading", "script": "scripts/gap_nowcast.py", "role": "Research", "phase": "pre_market", "note": "gap多特征nowcast"},
+    {"time": "09:05", "days": "trading", "script": "scripts/cb_expiry_alert.py", "role": "CB Risk", "phase": "pre_market", "note": "CB到期/强赎硬提醒"},
+    {"time": "09:10", "days": "trading", "script": "scripts/qmt_health_alert.py", "role": "Windows Ops", "phase": "pre_market", "note": "QMT终端登录探针"},
+    {"time": "09:20", "days": "trading", "script": "scripts/desk_open_brief.py", "role": "Head of Desk", "phase": "call_auction", "note": "A股开盘前交易台简报（盘前会产物）"},
+    {"time": "14:25", "days": "trading", "script": "scripts/daily_signal_a_grouped.py", "role": "Strategy", "phase": "afternoon_session", "note": "Track A股票信号"},
+    {"time": "14:28", "days": "trading", "script": "scripts/cb_signal.py", "role": "Strategy", "phase": "afternoon_session", "note": "CB信号"},
+    {"time": "14:29", "days": "trading", "script": "scripts/risk_precheck.py", "role": "Risk", "phase": "afternoon_session", "note": "交易前跨模型风控预检"},
+    {"time": "14:29", "days": "trading", "script": "scripts/sync_p3_baskets.py", "role": "Execution", "phase": "afternoon_session", "note": "篮子构建+SHA256同步到QMT目录"},
+    {"time": "14:50", "days": "trading", "script": "scripts/check_execution_chain.py", "role": "Execution", "phase": "afternoon_session", "note": "14:50执行链缺失检查"},
+    {"time": "15:05", "days": "trading", "script": "scripts/qmt_snapshot_from_log.py", "role": "Middle Office", "phase": "close", "note": "内置快照解析"},
+    {"time": "15:10", "days": "trading", "script": "scripts/reconcile.py", "role": "Middle Office", "phase": "close", "note": "目标vs实际对账"},
+    {"time": "15:15", "days": "trading", "script": "scripts/desk_daily_recon.py", "role": "Middle Office", "phase": "close", "note": "每日账户/持仓对账"},
+    {"time": "15:20", "days": "trading", "script": "scripts/compliance_surveillance.py", "role": "Compliance", "phase": "close", "note": "合规/交易监控"},
+    {"time": "15:20", "days": "trading", "script": "scripts/desk_tca.py", "role": "Execution TCA", "phase": "close", "note": "TCA分析师"},
+    {"time": "15:42", "days": "trading", "script": "scripts/live_performance_track.py", "role": "Research", "phase": "close", "note": "实盘vs回测跟踪"},
+    {"time": "17:00", "days": "trading", "script": "scripts/daily_data_update.py", "role": "Data Ops", "phase": "eod_data_research", "note": "全市场日线更新"},
+    {"time": "17:50", "days": "trading", "script": "scripts/check_config_alignment.py", "role": "Model Risk", "phase": "eod_data_research", "note": "配置一致性闸门"},
+    {"time": "18:10", "days": "trading", "script": "scripts/unit_consistency_check.py", "role": "Data Ops", "phase": "eod_data_research", "note": "单位一致性审计"},
+    {"time": "18:15", "days": "trading", "script": "scripts/market_daily_study.py", "role": "Research", "phase": "eod_data_research", "note": "每日市场结构快照"},
+    {"time": "18:20", "days": "trading", "script": "scripts/market_state_forecast.py", "role": "Research", "phase": "eod_data_research", "note": "次日状态概率"},
+    {"time": "18:25", "days": "trading", "script": "scripts/prediction_ledger.py", "role": "Research", "phase": "eod_data_research", "note": "预测台账"},
+    {"time": "18:40", "days": "daily", "script": "scripts/daily_health_line.py", "role": "Risk/Ops", "phase": "eod_data_research", "note": "健康行"},
+    {"time": "18:45", "days": "trading", "script": "scripts/desk_brief.py", "role": "Head of Desk", "phase": "eod_data_research", "note": "收盘后交易主管简报"},
+    {"time": "20:00", "days": "trading", "script": "scripts/ci_gate.py", "role": "Model Risk / DevOps", "phase": "eod_data_research", "note": "CI门"},
+    {"time": "20:00", "days": "trading", "script": "scripts/backup_state.py", "role": "DevOps", "phase": "eod_data_research", "note": "状态备份"},
+    {"time": "22:35", "days": "daily", "script": "scripts/news_capture.py", "role": "Research", "phase": "night_news", "note": "新闻联播/全球快讯"},
+    {"time": "22:40", "days": "trading", "script": "scripts/check_tick_freshness.py", "role": "Data Ops", "phase": "night_news", "note": "tick新鲜度兜底"},
+    {"time": "22:45", "days": "daily", "script": "scripts/news_event_ledger.py", "role": "Research", "phase": "night_news", "note": "消息面候选事件"},
+    {"time": "22:48", "days": "daily", "script": "scripts/news_precheck.py", "role": "Research", "phase": "night_news", "note": "次日预测前置预检"}
+  ],
+  "monthly_quarterly": [
+    "每月首个交易日：CB快照补齐/月调仓（snapdelay），08:10 build_cb_snapshot_recent",
+    "每月1日08:00：regime面板刷新+前向纸面（regime_data_build/regime_forward_paper）",
+    "每季度：财报季/PIT财报校验、政策会议窗口（两会/政治局/中央经济工作会议）只作背景、不预埋事件",
+    "每周日：数据洞覆盖扫描；每周一：CB周更+指数成分归档+CI/备份每日运行"
+  ],
+  "china_adjustments": [
+    "交易日历优先：所有排程先查 trade_calendar；节假日/调休不得按星期几推算",
+    "交易制度：股票T+1、涨跌停、100股/手（科创板200股起）、价格tick 0.01/0.001；CB T+0但本策略仅月度低频，不做日内",
+    "交易时段：09:15-09:25集合竞价、09:30-11:30/13:00-15:00连续交易、11:30-13:00午休；不照搬美股盘前盘后",
+    "执行窗口：本策略信号14:25/14:28生成，QMT内置模型仅14:30-14:55执行；默认EXEC_ENABLED=False，用户批准才开启",
+    "外盘映射：美股/ADR/A50只改跳空提示，不改A股收盘方向；外盘快照09:03落盘，预测登记需09:00后确认",
+    "政策日历：央行/证监会/财政部/发改委会议与文件只作A层背景；B层事件必须结构化、可回测、过闸门十九",
+    "费用与结算：A股佣金/印花税（卖出千0.5）/过户费按A股口径；T+1可用资金与持仓；不引入美股T+0/做空假设"
+  ]
+}
