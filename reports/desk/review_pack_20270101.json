@@ -1,0 +1,1119 @@
+{
+  "generated_at": "2027-01-01T15:38:49+00:00",
+  "read_only": true,
+  "human_decision_required": true,
+  "pending_hypotheses": [
+    {
+      "id": "H20261227_box_breakout",
+      "title": "达瓦斯箱体突破日线版（CSI800 PIT，2019-2026）",
+      "stage": "testing",
+      "decision": null,
+      "source": "user",
+      "registered_at": "2026-12-27T06:04:18+00:00",
+      "multiple_testing_n": 121,
+      "data_as_of": "2026-12-25",
+      "verdict_suggested": "FAIL",
+      "criteria_eval": {
+        "mde_actual": 0.006095568849981636,
+        "mde_gate": 0.006095568849981636,
+        "oos_cost30_ew_mean_pos": false,
+        "oos_days_ge_200": true,
+        "oos_effective_events_ge_500": true,
+        "oos_matched_excess_pos": false,
+        "oos_matched_t_ge_1": false,
+        "oos_net_ew_above_mde": false,
+        "oos_net_ew_day_t_ge_2": false,
+        "oos_net_ew_event_mean_pos": false
+      },
+      "criteria_failed": [
+        "oos_cost30_ew_mean_pos",
+        "oos_matched_excess_pos",
+        "oos_matched_t_ge_1",
+        "oos_net_ew_above_mde",
+        "oos_net_ew_day_t_ge_2",
+        "oos_net_ew_event_mean_pos"
+      ],
+      "criteria_passed": [
+        "oos_days_ge_200",
+        "oos_effective_events_ge_500"
+      ],
+      "artifact": "reports/research/box_breakout_20261227_events.parquet",
+      "artifact_sha256": "32b7a09ec9ae212455736596725b11626589f52e0429edbbebb4946c1dbc4a72",
+      "is": {
+        "gross": {
+          "mde80": 0.007864953785173726,
+          "mean_day": 0.007025355795504356,
+          "mean_event": 0.014462553815792504,
+          "median_event": -0.004494162484467712,
+          "n": 25324,
+          "n_days": 940,
+          "se_day": 0.0028069071324674255,
+          "t_day": 2.5028814506337738,
+          "win_rate": 0.4812036013268046
+        },
+        "gross_ew": {
+          "mde80": 0.006000914635802506,
+          "mean_day": -0.001858905874587808,
+          "mean_event": -0.00346049285633566,
+          "median_event": -0.02237897682187099,
+          "n": 25324,
+          "n_days": 940,
+          "se_day": 0.0021416540456111726,
+          "t_day": -0.8679767296670572,
+          "win_rate": 0.40510977728636866
+        },
+        "gross_matched": {
+          "mde80": 0.005657784363374326,
+          "mean_day": -0.002621287472609357,
+          "mean_event": -0.005025076059285406,
+          "median_event": -0.020534266993594112,
+          "n": 25324,
+          "n_days": 940,
+          "se_day": 0.002019194990497618,
+          "t_day": -1.2981844175254005,
+          "win_rate": 0.40905860053703996
+        },
+        "net20_ew": {
+          "mde80": 0.006000914635802506,
+          "mean_day": -0.005858905874587811,
+          "mean_event": -0.007460492856335662,
+          "median_event": -0.026378976821870993,
+          "n": 25324,
+          "n_days": 940,
+          "se_day": 0.0021416540456111726,
+          "t_day": -2.7356920164553613,
+          "win_rate": 0.3893144842836835
+        },
+        "net20_matched": {
+          "mde80": 0.005657784363374326,
+          "mean_day": -0.006621287472609359,
+          "mean_event": -0.009025076059285408,
+          "median_event": -0.024534266993594116,
+          "n": 25324,
+          "n_days": 940,
+          "se_day": 0.002019194990497618,
+          "t_day": -3.279171899578447,
+          "win_rate": 0.3942505133470226
+        },
+        "net30_ew": {
+          "mde80": 0.006000914635802506,
+          "mean_day": -0.00785890587458781,
+          "mean_event": -0.009460492856335663,
+          "median_event": -0.028378976821870995,
+          "n": 25324,
+          "n_days": 940,
+          "se_day": 0.0021416540456111726,
+          "t_day": -3.669549659849512,
+          "win_rate": 0.38165376717738114
+        },
+        "net30_matched": {
+          "mde80": 0.005657784363374325,
+          "mean_day": -0.00862128747260936,
+          "mean_event": -0.011025076059285412,
+          "median_event": -0.026534266993594118,
+          "n": 25324,
+          "n_days": 940,
+          "se_day": 0.0020191949904976177,
+          "t_day": -4.269665640604972,
+          "win_rate": 0.38623440214815985
+        }
+      },
+      "oos": {
+        "gross": {
+          "mde80": 0.008317909220170028,
+          "mean_day": 0.004054417236459426,
+          "mean_event": 0.008742734102158907,
+          "median_event": -0.009333333333333416,
+          "n": 22801,
+          "n_days": 920,
+          "se_day": 0.002968561463301223,
+          "t_day": 1.365785174597889,
+          "win_rate": 0.45603263014780054
+        },
+        "gross_ew": {
+          "mde80": 0.006095568849981636,
+          "mean_day": -0.0005554547438094628,
+          "mean_event": 0.0010871940609363843,
+          "median_event": -0.016496698052355,
+          "n": 22801,
+          "n_days": 920,
+          "se_day": 0.0021754349928556874,
+          "t_day": -0.255330426160112,
+          "win_rate": 0.42484978729003114
+        },
+        "gross_matched": {
+          "mde80": 0.005287706664612293,
+          "mean_day": -0.0030103472142427408,
+          "mean_event": -0.0013549066848548585,
+          "median_event": -0.01509241005501064,
+          "n": 22801,
+          "n_days": 920,
+          "se_day": 0.0018871187239872566,
+          "t_day": -1.5952081742277648,
+          "win_rate": 0.4335336169466251
+        },
+        "net20_ew": {
+          "mde80": 0.006095568849981636,
+          "mean_day": -0.004555454743809465,
+          "mean_event": -0.002912805939063618,
+          "median_event": -0.020496698052355003,
+          "n": 22801,
+          "n_days": 920,
+          "se_day": 0.0021754349928556874,
+          "t_day": -2.094043149425271,
+          "win_rate": 0.40800842068330334
+        },
+        "net20_matched": {
+          "mde80": 0.005287706664612293,
+          "mean_day": -0.0070103472142427434,
+          "mean_event": -0.005354906684854862,
+          "median_event": -0.01909241005501064,
+          "n": 22801,
+          "n_days": 920,
+          "se_day": 0.0018871187239872566,
+          "t_day": -3.714841639338259,
+          "win_rate": 0.41568352265251524
+        },
+        "net30_ew": {
+          "mde80": 0.006095568849981636,
+          "mean_day": -0.006555454743809466,
+          "mean_event": -0.004912805939063619,
+          "median_event": -0.022496698052355005,
+          "n": 22801,
+          "n_days": 920,
+          "se_day": 0.0021754349928556874,
+          "t_day": -3.01339951105785,
+          "win_rate": 0.39963159510547785
+        },
+        "net30_matched": {
+          "mde80": 0.005287706664612293,
+          "mean_day": -0.009010347214242742,
+          "mean_event": -0.007354906684854861,
+          "median_event": -0.02109241005501064,
+          "n": 22801,
+          "n_days": 920,
+          "se_day": 0.0018871187239872566,
+          "t_day": -4.774658371893504,
+          "win_rate": 0.4076137011534582
+        }
+      },
+      "all": {
+        "gross": {
+          "mde80": 0.0057199085498667104,
+          "mean_day": 0.005555859303933745,
+          "mean_event": 0.01175257751884581,
+          "median_event": -0.007062146892655385,
+          "n": 48125,
+          "n_days": 1860,
+          "se_day": 0.0020413663632643506,
+          "t_day": 2.721637528625369,
+          "win_rate": 0.46927792207792207
+        },
+        "gross_ew": {
+          "mde80": 0.004275470537369057,
+          "mean_day": -0.0012141881109770138,
+          "mean_event": -0.0013058578558012214,
+          "median_event": -0.019698180640978606,
+          "n": 48125,
+          "n_days": 1860,
+          "se_day": 0.0015258638605885285,
+          "t_day": -0.7957381666465966,
+          "win_rate": 0.41446233766233764
+        },
+        "gross_matched": {
+          "mde80": 0.003874041635249021,
+          "mean_day": -0.002813725624385009,
+          "mean_event": -0.003286197474217543,
+          "median_event": -0.01801371504061212,
+          "n": 48125,
+          "n_days": 1860,
+          "se_day": 0.0013825987277833764,
+          "t_day": -2.0350992430725423,
+          "win_rate": 0.42065454545454545
+        },
+        "net20_ew": {
+          "mde80": 0.004275470537369056,
+          "mean_day": -0.0052141881109770164,
+          "mean_event": -0.005305857855801224,
+          "median_event": -0.023698180640978606,
+          "n": 48125,
+          "n_days": 1860,
+          "se_day": 0.0015258638605885283,
+          "t_day": -3.4172040151510603,
+          "win_rate": 0.39817142857142857
+        },
+        "net20_matched": {
+          "mde80": 0.003874041635249021,
+          "mean_day": -0.006813725624385012,
+          "mean_event": -0.007286197474217547,
+          "median_event": -0.02201371504061212,
+          "n": 48125,
+          "n_days": 1860,
+          "se_day": 0.0013825987277833764,
+          "t_day": -4.928201861800481,
+          "win_rate": 0.4044051948051948
+        },
+        "net30_ew": {
+          "mde80": 0.004275470537369057,
+          "mean_day": -0.007214188110977017,
+          "mean_event": -0.007305857855801224,
+          "median_event": -0.025698180640978605,
+          "n": 48125,
+          "n_days": 1860,
+          "se_day": 0.0015258638605885285,
+          "t_day": -4.727936939403291,
+          "win_rate": 0.39017142857142856
+        },
+        "net30_matched": {
+          "mde80": 0.003874041635249021,
+          "mean_day": -0.00881372562438501,
+          "mean_event": -0.009286197474217547,
+          "median_event": -0.02401371504061212,
+          "n": 48125,
+          "n_days": 1860,
+          "se_day": 0.0013825987277833764,
+          "t_day": -6.374753171164448,
+          "win_rate": 0.39636363636363636
+        }
+      },
+      "counts": {
+        "effective_events": 48125,
+        "match_level": {
+          "all": 148,
+          "exact": 35307,
+          "size": 1242,
+          "size_amt": 11428
+        },
+        "signal_events": 48854,
+        "skipped_by_reason_pct": {
+          "entry_limit_up": 1.3,
+          "missing_entry": 0.055,
+          "missing_exit": 0.137
+        },
+        "skipped_total": {
+          "entry_limit_up": 635,
+          "missing_entry": 27,
+          "missing_exit": 67
+        },
+        "universe_codes": 1337
+      },
+      "cost_sensitivity_oos": null,
+      "yearly_net_mean": null,
+      "registration_criteria": [
+        "OOS（2023-01-02~2026-10-30）箱体突破事件 T+1开盘→T+20收盘 相对同日CSI800等权/匹配基准的净超额均值>0 且日聚类t>=2.0",
+        "成本后：扣20bp/边仍>0；成本+50%仍>0",
+        "对照：超额必须超过同规模/同20日动量/同成交额分位的匹配基准1×SE，否则视为动量/规模beta",
+        "可执行：涨停封板/停牌导致的不可成交比例与样本量披露；有效事件>=500且>=200交易日，否则UNDERPOWERED"
+      ],
+      "registration_kill": [
+        "OOS净超额均值<=0 或日聚类t<1.5 或低于MDE",
+        "成本+50%后<=0",
+        "与匹配动量/规模/成交额基准比较后超额消失（beta解释）",
+        "涨停不可买/停牌造成有效事件<500或<200交易日/不可执行",
+        "发现前视/数据身份/复权/停牌口径问题未修复"
+      ],
+      "registered_mde": "事件层0.50%/20日；组合层1.00pp/年（配对日聚类SE；若正式census实际MDE更高则以实际为准，不降门槛）"
+    },
+    {
+      "id": "H20261227_shortline_video_proxy",
+      "title": "头条短线打法日线代理（小盘活跃+昨日强势，T+1开盘，TP11%/SL6.6%/次日低开割）",
+      "stage": "testing",
+      "decision": null,
+      "source": "user_video_20261227",
+      "registered_at": "2026-12-27T06:10:17+00:00",
+      "multiple_testing_n": 122,
+      "data_as_of": {
+        "daily": "2026-12-25",
+        "float_shares": "2026-10-23"
+      },
+      "verdict_suggested": null,
+      "criteria_eval": {},
+      "criteria_failed": [],
+      "criteria_passed": [],
+      "artifact": "reports/research/shortline_video_proxy_20261227_events.parquet",
+      "artifact_sha256": "a833b54cc57e69cbfa67ee94a01e60cd544aabec5e2eb9c327b6a24b5608c898",
+      "is": {
+        "avg_hold_bars": 1.7873179611650485,
+        "avg_loss_net": -0.04609276511100367,
+        "avg_win_net": 0.10126799921770285,
+        "exit_reasons": {
+          "low_open_cut": 1841,
+          "max_hold": 350,
+          "stop": 244,
+          "stop_gap": 33,
+          "take_profit": 608,
+          "tp_gap": 220
+        },
+        "mean_bench_gross": 0.003947244431771956,
+        "mean_excess_net": -0.004481569357413989,
+        "mean_gross": 0.0027656750743579647,
+        "mean_net": -0.0005343249256420322,
+        "median_net": -0.02238948424001855,
+        "n": 3296,
+        "n_days": 826,
+        "payoff_win_loss": 2.1970476054934545,
+        "profit_factor": 0.9832198111540755,
+        "t_day_excess_net": -1.698626601126252,
+        "t_day_net": -0.43091940381836324,
+        "trimmed_top5pct_mean_net": -0.008752523704561753,
+        "win_rate_gross": 0.3131067961165049,
+        "win_rate_net": 0.3091626213592233
+      },
+      "oos": {
+        "avg_hold_bars": 1.7449286250939144,
+        "avg_loss_net": -0.047784519632239925,
+        "avg_win_net": 0.11500895784430662,
+        "exit_reasons": {
+          "low_open_cut": 1468,
+          "max_hold": 280,
+          "stop": 176,
+          "stop_gap": 27,
+          "take_profit": 446,
+          "tp_gap": 265
+        },
+        "mean_bench_gross": 0.0024663050447115737,
+        "mean_excess_net": 0.0028313460404197945,
+        "mean_gross": 0.008597651085131367,
+        "mean_net": 0.005297651085131369,
+        "median_net": -0.023403153674461084,
+        "n": 2662,
+        "n_days": 744,
+        "payoff_win_loss": 2.406824610343279,
+        "profit_factor": 1.1645059987614081,
+        "t_day_excess_net": -0.5379841238519613,
+        "t_day_net": 0.2964488980882795,
+        "trimmed_top5pct_mean_net": -0.0066613561516429675,
+        "win_rate_gross": 0.32832456799398946,
+        "win_rate_net": 0.32607062359128475
+      },
+      "all": {
+        "avg_hold_bars": 1.7683786505538772,
+        "avg_loss_net": -0.04683828405256541,
+        "avg_win_net": 0.10758869454779932,
+        "exit_reasons": {
+          "low_open_cut": 3309,
+          "max_hold": 630,
+          "stop": 420,
+          "stop_gap": 60,
+          "take_profit": 1054,
+          "tp_gap": 485
+        },
+        "mean_bench_gross": 0.0032855692642065415,
+        "mean_excess_net": -0.0012142009806040647,
+        "mean_gross": 0.005371368283602477,
+        "mean_net": 0.002071368283602479,
+        "median_net": -0.02273199889623931,
+        "n": 5958,
+        "n_days": 1570,
+        "payoff_win_loss": 2.2970246823529075,
+        "profit_factor": 1.0647225683124384,
+        "t_day_excess_net": -1.59737083287703,
+        "t_day_net": -0.11164582910519569,
+        "trimmed_top5pct_mean_net": -0.007879104977756405,
+        "win_rate_gross": 0.319906008727761,
+        "win_rate_net": 0.31671701913393757
+      },
+      "counts": null,
+      "cost_sensitivity_oos": {
+        "0.0023": 0.006297651085131371,
+        "0.0033": 0.005297651085131369,
+        "0.00495_cost_plus50pct": 0.0036476510851313655,
+        "0.0053": 0.0032976510851313707
+      },
+      "yearly_net_mean": {
+        "2019": -0.004087227545001269,
+        "2020": 0.002632564552348016,
+        "2021": 0.001505407724543835,
+        "2022": -0.0058852333714331795,
+        "2023": 0.002058341813112922,
+        "2024": 0.015598760877980723,
+        "2025": 0.0007631204161049415,
+        "2026": -0.0010308355541858519
+      },
+      "registration_criteria": [
+        "OOS（2023-01-01~2026-12-25）事件净均值>0 且按入场日期聚类 t>=2.0",
+        "扣除双边0.33%成本仍>0；成本+50%仍>0",
+        "同时报胜率/平均盈利/平均亏损/盈亏比/期望值，不以高胜率代替期望",
+        "有效事件>=200；若<200标UNDERPOWERED",
+        "与同期等权全样本（或CSI800）同持有期基准比较，净超额必须>0"
+      ],
+      "registration_kill": [
+        "OOS净均值<=0或日聚类t<1.5",
+        "成本+50%后<=0",
+        "有效事件<200（UNDERPOWERED）",
+        "收益由少数极端事件/单日贡献（剔除top5%后<=0）",
+        "发现前视/数据身份/复权/停牌/涨停口径问题未修复"
+      ],
+      "registered_mde": "事件层0.50%/笔；预计事件>=200；实际样本不足或SE过大则标UNDERPOWERED，不降门槛"
+    },
+    {
+      "id": "H20261227_cb_conversion_arb",
+      "title": "可转债折价转股套利（T收盘折价信号，T+1开盘买CB，T+2收盘估值卖）",
+      "stage": "testing",
+      "decision": null,
+      "source": "user_question_20261227",
+      "registered_at": "2026-12-27T09:36:32+00:00",
+      "multiple_testing_n": 123,
+      "data_as_of": {
+        "cb_daily": "2026-12-25",
+        "fetched": "2026-12-27",
+        "value_analysis": "2026-12-25"
+      },
+      "verdict_suggested": "FAIL",
+      "criteria_eval": {
+        "mde_actual": 0.014524262671735537,
+        "mde_gate": 0.014524262671735537,
+        "oos_above_mde": false,
+        "oos_cost30_pos": false,
+        "oos_days_ge_50": true,
+        "oos_events_ge_100": true,
+        "oos_net_mean_pos": false,
+        "oos_t_day_ge_2": false,
+        "oos_trimmed_top5_pos": false
+      },
+      "criteria_failed": [
+        "oos_above_mde",
+        "oos_cost30_pos",
+        "oos_net_mean_pos",
+        "oos_t_day_ge_2",
+        "oos_trimmed_top5_pos"
+      ],
+      "criteria_passed": [
+        "oos_days_ge_50",
+        "oos_events_ge_100"
+      ],
+      "artifact": "reports/research/cb_conversion_arb_20261227_events.parquet",
+      "artifact_sha256": "3030e4a18e3f84b8cddf7812878eaacd4160b75e3eb8912438209352e09bc895",
+      "is": {
+        "avg_entry_discount": 0.004366763257731226,
+        "avg_hold_days": 1.0,
+        "avg_loss_net": -0.034413682524911844,
+        "avg_signal_premium": -2.5110600374999996,
+        "avg_win_net": 0.01880805444130551,
+        "exit_reasons": {},
+        "mde80": 0.02929059519760342,
+        "mean_gross": -0.016447161435046636,
+        "mean_net_day": -0.018447161435046638,
+        "mean_net_event": -0.018447161435046638,
+        "median_net": -0.008213592076506791,
+        "n": 20,
+        "n_days": 20,
+        "payoff_win_loss": 0.5465283881691674,
+        "profit_factor": 0.23422645207250029,
+        "se_day": 0.010453460099073312,
+        "t_day_net": -1.7646942983674812,
+        "trimmed_top5pct_mean_net": -0.021225592930090426,
+        "win_rate_net": 0.3
+      },
+      "oos": {
+        "avg_entry_discount": -0.006998826191623113,
+        "avg_hold_days": 1.0,
+        "avg_loss_net": -0.05487737415932046,
+        "avg_signal_premium": -2.006668494444445,
+        "avg_win_net": 0.042866216878409524,
+        "exit_reasons": {},
+        "mde80": 0.014524262671735537,
+        "mean_gross": -0.014629882014121768,
+        "mean_net_day": -0.011560376984344511,
+        "mean_net_event": -0.016629882014121775,
+        "median_net": -0.019384731700680224,
+        "n": 207,
+        "n_days": 145,
+        "payoff_win_loss": 0.7811273322582811,
+        "profit_factor": 0.5021532850231807,
+        "se_day": 0.005183534144088343,
+        "t_day_net": -2.2302114084709475,
+        "trimmed_top5pct_mean_net": -0.024786522044327537,
+        "win_rate_net": 0.391304347826087
+      },
+      "all": {
+        "avg_entry_discount": -0.005997452671856211,
+        "avg_hold_days": 1.0,
+        "avg_loss_net": -0.052831004995879595,
+        "avg_signal_premium": -2.0511082779735683,
+        "avg_win_net": 0.04120703326205753,
+        "exit_reasons": {},
+        "mde80": 0.013231249873049043,
+        "mean_gross": -0.014789994738432333,
+        "mean_net_day": -0.012395138735944772,
+        "mean_net_event": -0.016789994738432335,
+        "median_net": -0.01696315229959444,
+        "n": 227,
+        "n_days": 165,
+        "payoff_win_loss": 0.7799782204648834,
+        "profit_factor": 0.4847007512888918,
+        "se_day": 0.004722073473607796,
+        "t_day_net": -2.624935593489303,
+        "trimmed_top5pct_mean_net": -0.024666537296168155,
+        "win_rate_net": 0.3832599118942731
+      },
+      "counts": {
+        "effective_events": 227,
+        "signals_total": 227,
+        "skipped": {
+          "missing_t1_open": 0,
+          "missing_t2_value": 0,
+          "not_trading_day": 0
+        }
+      },
+      "cost_sensitivity_oos": {
+        "0.0013": -0.015929882014121773,
+        "0.0020": -0.016629882014121775,
+        "0.0030_stress": -0.017629882014121776
+      },
+      "yearly_net_mean": {
+        "2022": -0.024943967002935497,
+        "2023": -0.016822960043074424,
+        "2024": -0.025441192218125457,
+        "2025": -0.0061764684813494595,
+        "2026": -0.011902373219176792
+      },
+      "registration_criteria": [
+        "OOS（2024-01-01~2026-12-25）事件净收益均值>0 且按信号日聚类 t>=2.0",
+        "扣往返20bp后仍>0；成本+50%（30bp）仍>0",
+        "有效事件>=100且>=50信号日；否则UNDERPOWERED",
+        "剔除最高5%事件后净均值>0（收益不能由少数尾部事件贡献）",
+        "净均值>=max(0.50%, 实际MDE80)",
+        "同时报胜率/均盈/均亏/盈亏比/平均折价/尾部集中度；若只是市场beta/尾部风险则FAIL"
+      ],
+      "registration_kill": [
+        "OOS净均值<=0或日聚类t<1.5",
+        "成本+50%后<=0",
+        "有效事件<100或信号日<50（UNDERPOWERED）",
+        "剔除最高5%后<=0（尾部驱动）",
+        "低于MDE（0.50%或实际MDE80取大者）",
+        "发现转换价格调整/前视/单位/身份口径错误未修复"
+      ],
+      "registered_mde": "事件层0.50%/笔；事件>=100且>=50交易日；若实际SE更大则以实际MDE80为准，不降门槛"
+    }
+  ],
+  "evolution_candidates": [
+    {
+      "id": "EV-35bad676",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P1",
+      "layer": "data",
+      "title": "周检未通过: 行情/量价比值",
+      "evidence": [
+        "weekly_data_quality_20261226.json: 59只 amount/volume 偏离均价±20%"
+      ],
+      "proposed_action": "按周检报告定位；修复前备份+独立源确认+重跑周检",
+      "source": "auto_scan",
+      "previous_event": null
+    },
+    {
+      "id": "EV-9633151b",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P1",
+      "layer": "data",
+      "title": "周检未通过: 停复牌/停复牌专表",
+      "evidence": [
+        "weekly_data_quality_20261226.json: 无独立停复牌表；停牌只能从日线缺失/close<=0推断。此检查为推断口径，非独立源。"
+      ],
+      "proposed_action": "按周检报告定位；修复前备份+独立源确认+重跑周检",
+      "source": "auto_scan",
+      "previous_event": null
+    },
+    {
+      "id": "EV-9663728c",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P1",
+      "layer": "data",
+      "title": "周检未通过: 行情/近20交易日缺失",
+      "evidence": [
+        "weekly_data_quality_20261226.json: 1只缺失近20交易日数据"
+      ],
+      "proposed_action": "按周检报告定位；修复前备份+独立源确认+重跑周检",
+      "source": "auto_scan",
+      "previous_event": null
+    },
+    {
+      "id": "EV-c65cdba2",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P1",
+      "layer": "data",
+      "title": "周检未通过: 分红除权/负/未来/非交易日",
+      "evidence": [
+        "weekly_data_quality_20261226.json: 负派息0, 未来除权日1, 除权日缺失48, 除权日非交易日(2019+)0"
+      ],
+      "proposed_action": "按周检报告定位；修复前备份+独立源确认+重跑周检",
+      "source": "auto_scan",
+      "previous_event": null
+    },
+    {
+      "id": "EV-e40f7869",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P1",
+      "layer": "data",
+      "title": "周检未通过: 分红除权/分红覆盖与新鲜度",
+      "evidence": [
+        "weekly_data_quality_20261226.json: 覆盖1338只, 宇宙内无分红记录21只, as_of=2026-12-26 12:47:57"
+      ],
+      "proposed_action": "按周检报告定位；修复前备份+独立源确认+重跑周检",
+      "source": "auto_scan",
+      "previous_event": null
+    },
+    {
+      "id": "EV-2dff337b",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P1",
+      "layer": "execution",
+      "title": "健康行告警: 负持仓伪影 1 只: ['002028'] (执行层已按0隔离, 修复窗口 2026-10-29 前)",
+      "evidence": [
+        "logs/daily_health_line.json: 负持仓伪影 1 只: ['002028'] (执行层已按0隔离, 修复窗口 2026-10-29 前)"
+      ],
+      "proposed_action": "定位根因（先证据后写入）；可修则补测试/脚本，不可修则登记阻塞",
+      "source": "auto_scan",
+      "previous_event": null
+    },
+    {
+      "id": "EV-e7cbe821",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P2",
+      "layer": "general",
+      "title": "健康行告警: CB趋势过滤纸面账本停滞: 最新2026-10-27 < 上一交易日2026-12-25",
+      "evidence": [
+        "logs/daily_health_line.json: CB趋势过滤纸面账本停滞: 最新2026-10-27 < 上一交易日2026-12-25"
+      ],
+      "proposed_action": "定位根因（先证据后写入）；可修则补测试/脚本，不可修则登记阻塞",
+      "source": "auto_scan",
+      "previous_event": null
+    },
+    {
+      "id": "EV-f87ede46",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P2",
+      "layer": "general",
+      "title": "健康行告警: 卫星100w5w账本停滞: 最新2026-10-27 < 上一交易日2026-12-25 (18:25 cron?)",
+      "evidence": [
+        "logs/daily_health_line.json: 卫星100w5w账本停滞: 最新2026-10-27 < 上一交易日2026-12-25 (18:25 cron?)"
+      ],
+      "proposed_action": "定位根因（先证据后写入）；可修则补测试/脚本，不可修则登记阻塞",
+      "source": "auto_scan",
+      "previous_event": null
+    },
+    {
+      "id": "EV-0bb8c4fe",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P2",
+      "layer": "ops",
+      "title": "健康行告警: 链隔离锁状态不可读(SSH失败)——未知≠无锁, 请人工核对",
+      "evidence": [
+        "logs/daily_health_line.json: 链隔离锁状态不可读(SSH失败)——未知≠无锁, 请人工核对"
+      ],
+      "proposed_action": "定位根因（先证据后写入）；可修则补测试/脚本，不可修则登记阻塞",
+      "source": "auto_scan",
+      "previous_event": null
+    },
+    {
+      "id": "EV-621f9152",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P2",
+      "layer": "ops",
+      "title": "健康行告警: 链隔离锁: 不可读(SSH失败) (源=win_ssh_fail)",
+      "evidence": [
+        "logs/daily_health_line.json: 链隔离锁: 不可读(SSH失败) (源=win_ssh_fail)"
+      ],
+      "proposed_action": "定位根因（先证据后写入）；可修则补测试/脚本，不可修则登记阻塞",
+      "source": "auto_scan",
+      "previous_event": null
+    },
+    {
+      "id": "EV-a24083f4",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P2",
+      "layer": "ops",
+      "title": "健康行告警: tick新鲜度状态异常: ssh: connect to host 127.0.0.1 port 2222: Connection refused ",
+      "evidence": [
+        "logs/daily_health_line.json: tick新鲜度状态异常: ssh: connect to host 127.0.0.1 port 2222: Connection refused\n"
+      ],
+      "proposed_action": "定位根因（先证据后写入）；可修则补测试/脚本，不可修则登记阻塞",
+      "source": "auto_scan",
+      "previous_event": null
+    },
+    {
+      "id": "EV-c4b12842",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P2",
+      "layer": "prediction",
+      "title": "健康行告警: 方向台账只有 auto-base，无人工三层预测: 2026-12-28 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明",
+      "evidence": [
+        "logs/daily_health_line.json: 方向台账只有 auto-base，无人工三层预测: 2026-12-28 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明"
+      ],
+      "proposed_action": "定位根因（先证据后写入）；可修则补测试/脚本，不可修则登记阻塞",
+      "source": "auto_scan",
+      "previous_event": null
+    },
+    {
+      "id": "EV-3548e59b",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P2",
+      "layer": "research",
+      "title": "策略守护: 有策略处于 watch/retired/unknown",
+      "evidence": [
+        "logs/strategy_guard_state.json: combo_30_70:unknown,combo_40_60:unknown,cb_leg_n60:unknown,stock_leg_2x20:unknown"
+      ],
+      "proposed_action": "补齐守护指标或确认状态；unknown 需明确度量或退役判定",
+      "source": "auto_scan",
+      "previous_event": null
+    },
+    {
+      "id": "EV-ea674f84",
+      "event": "candidate",
+      "actor": "scan",
+      "ts": "2026-12-27T05:39:48+00:00",
+      "status": null,
+      "priority": "P2",
+      "layer": "research",
+      "title": "结论复核: 10 条结论被数据写入标需复核",
+      "evidence": [
+        "logs/conclusion_review_state.json: pool30_vs_800_draw,pool_contribution_neg,s68_four_arms,timing_effect,component_effect,pool30_negative_alpha,lookahead_constant,a0_800_negative,cb_backtest_results,residual_upper_bound"
+      ],
+      "proposed_action": "按 conclusion_deps 清单排序核对；确认无影响或重跑受影响结论",
+      "source": "auto_scan",
+      "previous_event": null
+    }
+  ],
+  "conclusions_needs_review": [
+    {
+      "id": "residual_upper_bound",
+      "title": "成交额侧残留率95%上界 0.85%(352单元0命中)",
+      "status": "安全(对当前库状态有效; 库被写后需复验)",
+      "needs_review": true,
+      "n_reasons": 2,
+      "last_reason": {
+        "scope_ts": "2026-12-26 12:52:58",
+        "source": "repair_daily_identity_20261226",
+        "kind": "rewrite",
+        "scope_range": [
+          "1990-01-01",
+          "2026-12-25"
+        ],
+        "dep": "残留率描述的是库本身"
+      },
+      "last_scope_ts": "2026-12-26 12:52:58",
+      "last_source": "repair_daily_identity_20261226",
+      "last_kind": "rewrite",
+      "last_scope_range": [
+        "1990-01-01",
+        "2026-12-25"
+      ],
+      "last_dep": "残留率描述的是库本身"
+    },
+    {
+      "id": "pool30_negative_alpha",
+      "title": "成交额TOP30池负alpha(−4.3pp主窗/−8.1pp OOS)",
+      "status": "数值待确认",
+      "needs_review": true,
+      "n_reasons": 2,
+      "last_reason": {
+        "scope_ts": "2026-12-26 12:52:58",
+        "source": "repair_daily_identity_20261226",
+        "kind": "rewrite",
+        "scope_range": [
+          "1990-01-01",
+          "2026-12-25"
+        ],
+        "dep": "全市场成交额排名(含OOS窗口)"
+      },
+      "last_scope_ts": "2026-12-26 12:52:58",
+      "last_source": "repair_daily_identity_20261226",
+      "last_kind": "rewrite",
+      "last_scope_range": [
+        "1990-01-01",
+        "2026-12-25"
+      ],
+      "last_dep": "全市场成交额排名(含OOS窗口)"
+    },
+    {
+      "id": "timing_effect",
+      "title": "择时效应 +2.41/+2.87/+4.38pp(三元组绑定, 数值待确认)",
+      "status": "数值待确认",
+      "needs_review": true,
+      "n_reasons": 69,
+      "last_reason": {
+        "scope_ts": "2026-12-25 17:42:02",
+        "source": "web_scheduler",
+        "kind": "rewrite",
+        "scope_range": [
+          "2026-08-01",
+          "2026-12-25"
+        ],
+        "dep": "五档择时输入"
+      },
+      "last_scope_ts": "2026-12-25 17:42:02",
+      "last_source": "web_scheduler",
+      "last_kind": "rewrite",
+      "last_scope_range": [
+        "2026-08-01",
+        "2026-12-25"
+      ],
+      "last_dep": "五档择时输入"
+    },
+    {
+      "id": "component_effect",
+      "title": "组件效应 +3.75/+1.31pp(数值待确认)",
+      "status": "数值待确认",
+      "needs_review": true,
+      "n_reasons": 69,
+      "last_reason": {
+        "scope_ts": "2026-12-25 17:42:02",
+        "source": "web_scheduler",
+        "kind": "rewrite",
+        "scope_range": [
+          "2026-08-01",
+          "2026-12-25"
+        ],
+        "dep": "五档择时输入"
+      },
+      "last_scope_ts": "2026-12-25 17:42:02",
+      "last_source": "web_scheduler",
+      "last_kind": "rewrite",
+      "last_scope_range": [
+        "2026-08-01",
+        "2026-12-25"
+      ],
+      "last_dep": "五档择时输入"
+    },
+    {
+      "id": "s68_four_arms",
+      "title": "§6.8 四臂表(反转过一次, 二次复核)",
+      "status": "数值待确认",
+      "needs_review": true,
+      "n_reasons": 82,
+      "last_reason": {
+        "scope_ts": "2026-12-21 17:58:50",
+        "source": "daily_data_update",
+        "kind": "rewrite",
+        "scope_range": [
+          "2026-12-21",
+          "2026-12-21"
+        ],
+        "dep": "A0基准成员 [2026-09-15: 成分表是14张历史快照的载体, 重写影响全窗, end改开放]"
+      },
+      "last_scope_ts": "2026-12-21 17:58:50",
+      "last_source": "daily_data_update",
+      "last_kind": "rewrite",
+      "last_scope_range": [
+        "2026-12-21",
+        "2026-12-21"
+      ],
+      "last_dep": "A0基准成员 [2026-09-15: 成分表是14张历史快照的载体, 重写影响全窗, end改开放]"
+    },
+    {
+      "id": "pool_contribution_neg",
+      "title": "池贡献 −6.22/−7.31pp(数值待确认)",
+      "status": "数值待确认",
+      "needs_review": true,
+      "n_reasons": 15,
+      "last_reason": {
+        "scope_ts": "2026-12-21 17:58:50",
+        "source": "daily_data_update",
+        "kind": "rewrite",
+        "scope_range": [
+          "2026-12-21",
+          "2026-12-21"
+        ],
+        "dep": "A0基准成员 [2026-09-15: 成分表是14张历史快照的载体, 重写影响全窗, end改开放]"
+      },
+      "last_scope_ts": "2026-12-21 17:58:50",
+      "last_source": "daily_data_update",
+      "last_kind": "rewrite",
+      "last_scope_range": [
+        "2026-12-21",
+        "2026-12-21"
+      ],
+      "last_dep": "A0基准成员 [2026-09-15: 成分表是14张历史快照的载体, 重写影响全窗, end改开放]"
+    },
+    {
+      "id": "pool30_vs_800_draw",
+      "title": "0.30%档 现网vs800等权+现金 统计平局(−0.63pp三切点, 判读矩阵第二档, |差|<0.15σ)",
+      "status": "待干净库复核",
+      "needs_review": true,
+      "n_reasons": 82,
+      "last_reason": {
+        "scope_ts": "2026-12-21 17:58:50",
+        "source": "daily_data_update",
+        "kind": "rewrite",
+        "scope_range": [
+          "2026-12-21",
+          "2026-12-21"
+        ],
+        "dep": "800等权基准成员 [2026-09-15: 成分表是14张历史快照的载体, 重写影响全窗, end改开放]"
+      },
+      "last_scope_ts": "2026-12-21 17:58:50",
+      "last_source": "daily_data_update",
+      "last_kind": "rewrite",
+      "last_scope_range": [
+        "2026-12-21",
+        "2026-12-21"
+      ],
+      "last_dep": "800等权基准成员 [2026-09-15: 成分表是14张历史快照的载体, 重写影响全窗, end改开放]"
+    },
+    {
+      "id": "lookahead_constant",
+      "title": "前视偏差常数 +8.69pp/年(可复用常数)",
+      "status": "安全(不依赖成交额)",
+      "needs_review": true,
+      "n_reasons": 13,
+      "last_reason": {
+        "scope_ts": "2026-12-21 17:58:50",
+        "source": "daily_data_update",
+        "kind": "rewrite",
+        "scope_range": [
+          "2026-12-21",
+          "2026-12-21"
+        ],
+        "dep": "PIT成员快照 vs 当前快照 [2026-09-15: 成分表是14张历史快照的载体, 重写影响全窗, end改开放]"
+      },
+      "last_scope_ts": "2026-12-21 17:58:50",
+      "last_source": "daily_data_update",
+      "last_kind": "rewrite",
+      "last_scope_range": [
+        "2026-12-21",
+        "2026-12-21"
+      ],
+      "last_dep": "PIT成员快照 vs 当前快照 [2026-09-15: 成分表是14张历史快照的载体, 重写影响全窗, end改开放]"
+    },
+    {
+      "id": "a0_800_negative",
+      "title": "§0 800池负数(不选股一侧, 唯一可信数字之一)",
+      "status": "安全(不依赖成交额)",
+      "needs_review": true,
+      "n_reasons": 13,
+      "last_reason": {
+        "scope_ts": "2026-12-21 17:58:50",
+        "source": "daily_data_update",
+        "kind": "rewrite",
+        "scope_range": [
+          "2026-12-21",
+          "2026-12-21"
+        ],
+        "dep": "800等权基准 [2026-09-15: 成分表是14张历史快照的载体, 重写影响全窗, end改开放]"
+      },
+      "last_scope_ts": "2026-12-21 17:58:50",
+      "last_source": "daily_data_update",
+      "last_kind": "rewrite",
+      "last_scope_range": [
+        "2026-12-21",
+        "2026-12-21"
+      ],
+      "last_dep": "800等权基准 [2026-09-15: 成分表是14张历史快照的载体, 重写影响全窗, end改开放]"
+    },
+    {
+      "id": "cb_backtest_results",
+      "title": "可转债全市场等权回测(+7.4%/年 夏普0.90; 双低=低价, 溢价率冗余)",
+      "status": "安全(对CB数据; 2026-09-14 快照表曾被周更覆盖成过期版本, 数据修复待用户定)",
+      "needs_review": true,
+      "n_reasons": 18,
+      "last_reason": {
+        "scope_ts": "2026-12-21 06:35:01",
+        "source": "build_cb_data",
+        "kind": "rewrite",
+        "scope_range": [
+          "2019-02-01",
+          "2026-12-01"
+        ],
+        "dep": "cb_snapshots+日线 [2026-09-15: 载体型数据(快照表)一律开放端]"
+      },
+      "last_scope_ts": "2026-12-21 06:35:01",
+      "last_source": "build_cb_data",
+      "last_kind": "rewrite",
+      "last_scope_range": [
+        "2019-02-01",
+        "2026-12-01"
+      ],
+      "last_dep": "cb_snapshots+日线 [2026-09-15: 载体型数据(快照表)一律开放端]"
+    }
+  ],
+  "current_signals": {
+    "health_ts": "2027-01-01 23:33:06",
+    "health_alerts": [
+      "旧快照历史负持仓记录 ['002028'] 未在新内置快照出现（执行层仍按0隔离，缺清零证据）",
+      "每日对账未通过: /root/quant/reports/recon/daily_recon_20261231.json breaks=['cash+market 9971411.08 != total 9971365.94 (diff 45.14)']",
+      "卫星100w5w账本停滞: 最新2026-10-27 < 上一交易日2026-12-31 (18:25 cron?)",
+      "CB趋势过滤纸面账本停滞: 最新2026-10-27 < 上一交易日2026-12-31",
+      "方向台账只有 auto-base，无人工三层预测: 2027-01-04 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明",
+      "tick采集缺失: 最新20261030 < 上一交易日20261231 (Windows 15:10任务; 自动重试=False)",
+      "tick采集覆盖不足: 83/200 skipped=[] errors=117",
+      "执行链检查问题: ['a: signal_date=20261231 ≠ 今天 20270101（信号链未刷新，执行器会 skip）', 'cb: signal_date=20261231 ≠ 今天 20270101（信号链未刷新，执行器会 skip）']"
+    ],
+    "tunnel": "up",
+    "builtin_snapshot": {
+      "status": "ok",
+      "fresh": true,
+      "ts": "2026-12-31 15:04:53",
+      "positions_count": 26
+    },
+    "daily_recon_ok": false,
+    "basket_sync_ok": true,
+    "weekly_quality_file": "logs/weekly_data_quality_20270101.json",
+    "weekly_quality_as_of": "2027-01-01",
+    "weekly_quality_fails": []
+  },
+  "sources": [
+    {
+      "path": "logs/research_pipeline.jsonl",
+      "sha256": "61ff256802520e51bbea61d0bac046d556b9ca94b4c92b8dda2d3701c151d2b8"
+    },
+    {
+      "path": "logs/evolution_ledger.jsonl",
+      "sha256": "b7bd28278e0a4f2457792bfcd9b040ff1224f13e34668253f430590d2ad0fd9d"
+    },
+    {
+      "path": "logs/conclusion_dependencies.json",
+      "sha256": "ff36c68135c4b4a26987a630b1c531c975b0aa8178cb07f66fdba26ea94ee77c"
+    },
+    {
+      "path": "logs/conclusion_review_state.json",
+      "sha256": "f5c3698869b9ed86ec6717ad7accc475d8b8451965e3d947dfee8bf882c9e6db"
+    },
+    {
+      "path": "logs/daily_health_line.json",
+      "sha256": "1b8203953536102ce839f0650d3fb20398be2160a32345ade41b30fb2c3859cf"
+    },
+    {
+      "path": "logs/weekly_data_quality_20270101.json",
+      "sha256": "3f8978d74e78fb5127352c040b8da2651a1098fd265c1c95b474b16d9253254c"
+    }
+  ]
+}
