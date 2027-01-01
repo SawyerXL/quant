@@ -15,3 +15,4 @@
 | 2027-01-01 | 每日对账发现 cash+market 9,971,411.08 vs total 9,971,365.94，差 45.14 元 | P1 | open | 快照账户字段 m_dBalance/m_dAvailable 口径差未知（可能冻结/调整） | 需只读取证原始字段（改 snapshot 模型记录更多字段后重启），根因关闭前保持告警 |
 | 2027-01-01 | 旧快照/纸面账本停滞（卫星 100w5w、CB overlay 最新 2026-10-27） | P2 | open | 快照冻结历史遗留；NAV 链未接 builtin snapshot | 迁移 NAV/paper 账本到 builtin snapshot 后恢复 |
 | 2027-01-01 | 模型文件投放存疑：QMT python 目录现有模型为 base64url 加密存储，plaintext 文件投放可能不在模型列表 | P1 | open | 下载 P2_SNAPSHOT.py 4966B base64url→3722B 密文（与 repo 源等长），非明文；已投放两个 plaintext execute 文件未在 QMT 界面核验 | 需 QMT 重启/界面确认；若不在列表，回退 GUI 导入（用户操作）或找官方支持的导入路径 |
+| 2027-01-01 | qfq 漂移候选 002086（basis=unknown_unaudited） | P2 | closed | 审计：本地 2810 日 vs baostock qfq(adj2) max_abs_diff=0.00876，raw!=qfq(18.45) 由 62 行分红/送转解释；registry 改 basis=qfq source=baostock_qfq_audit_20270101 | qfq_drift_check 复跑 flags=0；脚本 scripts/audit_002086_basis_20270101.py |
