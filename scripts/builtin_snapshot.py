@@ -102,6 +102,10 @@ def load_builtin_snapshot(path: Any, expected_date: Optional[str] = None,
         "cash": _float(acct_raw.get("cash", 0)),
         "market_value": _float(acct_raw.get("market", acct_raw.get("market_value", 0))),
     }
+    for k in ("asset_balance", "balance", "frozen_cash",
+              "frozen_commission", "position_profit"):
+        if k in acct_raw:
+            account[k] = (None if acct_raw[k] is None else _float(acct_raw[k]))
     negatives = {c: row["volume"] for c, row in positions.items()
                  if row["volume"] < 0}
     age_h = (now - ts_dt).total_seconds() / 3600.0

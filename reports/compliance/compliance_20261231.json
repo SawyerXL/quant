@@ -1,0 +1,20 @@
+{
+ "as_of": "2027-01-01T23:08:53",
+ "snapshot_ts": "2026-12-31 15:04:53",
+ "snapshot_date": "2026-12-31",
+ "ok": true,
+ "findings": [
+  {
+   "severity": "low",
+   "code": "stock_extra_vs_target",
+   "detail": "['600000']"
+  }
+ ],
+ "order_count": 0,
+ "manual_lock": false,
+ "targets_stock": [],
+ "limitations": [
+  "no order timestamps; wash-trade/time-window patterns not detectable",
+  "snapshot has no counterparty/self-trade fields"
+ ]
+}

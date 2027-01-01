@@ -87,6 +87,10 @@ def build() -> dict:
     b = load_builtin_snapshot(ROOT / "logs" / "qmt_snapshot_latest.json")
     acct = b.get("account") or {}
     pos = b.get("positions") or {}
+    raw_acct = snap.get("account") or {}
+    recon_fields = {k: raw_acct.get(k) for k in (
+        "asset_balance", "balance", "frozen_cash",
+        "frozen_commission", "position_profit") if k in raw_acct}
     breaks = []
 
     mv_sum = round(sum(v.get("market_value", 0.0) for v in pos.values()), 2)
@@ -135,6 +139,7 @@ def build() -> dict:
         "snapshot_ts": snap.get("ts"),
         "snapshot_date": day,
         "account": acct,
+        "account_recon_fields": recon_fields,
         "positions_count": len(pos),
         "position_mv_sum": mv_sum,
         "unrealized_pnl_sum": round(unrealized, 2),
@@ -163,6 +168,7 @@ def main() -> int:
     lines = ["# 每日 Middle/Back Office 对账 %s" % rep.get("snapshot_ts"),
              "", "- ok: `%s`" % rep.get("ok"),
              "- account: `%s`" % rep.get("account"),
+             "- raw_account_fields: `%s`" % rep.get("account_recon_fields"),
              "- positions: %s, mv_sum=%s, unrealized=%s" % (
                  rep.get("positions_count"), rep.get("position_mv_sum"),
                  rep.get("unrealized_pnl_sum")),

@@ -50,6 +50,7 @@ def test_daily_recon_detects_arithmetic_break(tmp_path, monkeypatch):
     assert any("cash+market" in x for x in rep["breaks"])
     assert rep["unrealized_pnl_sum"] == 100.0
     assert rep["stock_extra"] == ["600000"]
+    assert rep["account_recon_fields"] == {}
 
 
 def test_daily_recon_ok_when_consistent(tmp_path, monkeypatch):
