@@ -1,0 +1,9 @@
+{
+ "ts": "2027-01-01T22:20:01",
+ "task_sha256": "282f3edbb18333018d8b28d861aa4f0c6bd3a99e6fb5f25f8d2491b1425a605d",
+ "sandbox": "read-only",
+ "returncode": 0,
+ "out": "reports/redteam/codex_exec_models_small_20270101.md",
+ "stdout_tail": "LED = False`; `:15` — `RUN_DATE = \"AUTO\"` (weekday gate `:313-317`). `passorder` (`:329-330`) is reachable via `_send` (`:320`, called `:387`, `:392`) only after the `EXEC_ENABLED` guard (`:379-381`), so not reachable while false.\n- `qmt_builtin/model_p2_cb_execute_ready.py:18` — `EXEC_ENABLED = False`; `:19` — `EXEC_DATE = \"AUTO\"` (weekday gate `:379-383`). `passorder` (`:574-575`) is after the `EXEC_ENABLED` guard (`:553-555`), so not reachable while false.\n\nNo P0 findings. No files modified.\n",
+ "stderr_tail": " — `RUN_DATE = \"AUTO\"` (weekday gate `:313-317`). `passorder` (`:329-330`) is reachable via `_send` (`:320`, called `:387`, `:392`) only after the `EXEC_ENABLED` guard (`:379-381`), so not reachable while false.\n- `qmt_builtin/model_p2_cb_execute_ready.py:18` — `EXEC_ENABLED = False`; `:19` — `EXEC_DATE = \"AUTO\"` (weekday gate `:379-383`). `passorder` (`:574-575`) is after the `EXEC_ENABLED` guard (`:553-555`), so not reachable while false.\n\nNo P0 findings. No files modified.\ntokens used\n10,135\n"
+}

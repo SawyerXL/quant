@@ -1,0 +1,50 @@
+# 多智能体交易台角色分工（2027-01-01）
+
+借用机构 desk 的 maker-checker 分工，但不购买外部 Bot、不让 LLM 下单：
+
+| Desk 角色 | 实际承担者 | 权限/工具 | 产出 |
+|---|---|---|---|
+| 交易主管 / Head of Desk | Linux Claude（主控） | 唯一代码/配置/信号/cron 写入；汇总；不绕过用户 | `reports/desk/desk_brief_*.md/json`、决策队列 |
+| 执行交易员 | QMT 内置 Python 模型 | 唯一 `passorder`；默认 `EXEC_ENABLED=False`；日期元数据闸；需用户点击运行 | QMT 公式日志、快照 |
+| 风控官（确定性） | `execution/risk.py`、`p2_risk.py`、`p3_stock_plan.py`、`daily_health_line.py` | 代码硬规则，无 LLM；可 veto | plan/ABORT/告警 |
+| Windows Ops / 取证员 | DeepSeek Harness headless（Session 0） | 由 Linux 经 SSH 派发一次性任务；读写 `win_harness/{inbox,outbox}`；无 CUA；不下单 | `outbox/report_*.json` |
+| 红队审计 A（独立验证） | Codex CLI（Linux，read-only sandbox，`AGENTS.md`） | 只读仓库、无网络、无写、无交易；`scripts/codex_redteam.py` | `reports/redteam/codex_*.md` |
+| 红队审计 B / 视觉观察 | 桌面 DeepSeek Harness（Session 1） | 用户转达；CUA 只读截图 QMT；不点击运行/交易；无元素树 | 对话回报 / review 审计 |
+| CIO / 最终审批 | 用户 | 资金/参数/实盘/开启 `EXEC_ENABLED=True`/QMT 登录点击 | 批准/否决 |
+
+## 工作流
+
+1. **日常只读循环（无 LLM 依赖）**
+   - 14:25/14:28 信号 → 14:29 篮子构建+SHA256 同步 → QMT 模型 14:30–14:55
+   - 15:05 快照解析 → 15:10 对账 → 18:40 健康行
+   - 主控运行 `scripts/desk_brief.py` 生成只读主管简报，汇总市场/信号/
+     快照/健康告警/研究流水线待决/人工待办；只给事实与决策队列，不下单。
+2. **异常升级**
+   - 健康告警/差异 → 主控派 W-H 任务做 Windows 侧取证（日志/文件/哈希）
+     → 需要独立判断时调用 `scripts/codex_redteam.py`（只读 sandbox）
+     → 仍不能解释则列为用户决策项；不自行修复上游激活下游。
+3. **变更审计**
+   - 主控实现并提交 → 生成不可变 `review/<sha>/` 副本 → Codex/桌面红队
+     只读审计 → 通过后才部署/运行；执行模型投放由
+     `scripts/deploy_builtin_models.py`（默认 dry-run；`--apply` 由用户执行）。
+4. **研究流水线**
+   - 主控用 `PRINCIPLES.md`/`GOALS.md`/`docs/EMPIRICAL_RESEARCH.md` 三件套
+     判断新想法；`research_pipeline.py` 登记/N 单调/OOS 一次；
+     红队独立复核；用户 decide；失败即关闭。
+
+## 边界（硬）
+
+- 只有 Linux 主控写生产代码/配置/结论；红队只读；W-H 仅按任务单写
+  `win_harness` 工作区（及经批准的同步/投放目标）。
+- 任何 LLM/agent 都不得调用下单接口；交易只由 QMT 内置模型在用户批准后执行。
+- 不通过对话/Git 传完整账号/密钥；`.env` 不读不打印。
+- 审计结论必须声明证据、失败模式、复现命令、盲区；无 P0/P1 明说，不制造发现。
+- 同一错误第二次出现 → 固化为测试/健康行/守卫，不新增长期 prose。
+
+## 已落地工具
+
+- `scripts/desk_brief.py`：只读交易主管简报（`reports/desk/`）。
+- `scripts/codex_redteam.py`：调用 Codex 只读红队审计并归档
+  `reports/redteam/codex_*.md`（带 meta）。
+- `scripts/sync_p3_baskets.py`、`deploy_builtin_models.py`、
+  `builtin_snapshot.py`、`scripts/research_pipeline.py` 等既有链路。
