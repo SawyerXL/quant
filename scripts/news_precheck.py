@@ -38,6 +38,13 @@ POLICY_PAT = (
     "公开征求意见", "规则", "指引", "指南", "资本市场")
 CAPTURE_STATE = ROOT / "logs" / "news_capture_state.json"
 REQUIRED_SOURCES = ("sina_global", "csrc", "sse", "szse", "mof", "gov_cn")
+OFFICIAL_SOURCES = ("csrc", "sse", "szse", "mof", "gov_cn")
+FOCUS_TERMS = ("先行赔付", "金融法", "证券法", "注册会计师", "社保基金",
+               "社会保障基金", "资本市场", "证监会", "交易所", "做市",
+               "REITs", "LOF", "注册制", "再融资", "并购重组", "市值管理",
+               "中长期资金", "长期资金", "稳市", "平准基金", "汇金",
+               "印花税", "退市", "减持", "分红", "公募基金", "基金投顾",
+               "国常会", "国务院", "创业板", "科创板", "北交所", "改革")
 
 
 def _norm_pub_time(v) -> str:
@@ -94,6 +101,17 @@ def scan(days: list[str], capture_state: Path | None = None) -> dict:
     try:
         state = json.loads(state_path.read_text(encoding="utf-8"))
         srcs = state.get("sources") or {}
+        now = datetime.now()
+        def _age_h(ts):
+            try:
+                return (now - datetime.fromisoformat(str(ts))).total_seconds() / 3600.0
+            except Exception:
+                return None
+        state_age = _age_h(state.get("ts"))
+        if state_age is None:
+            cov_errors.append("capture state ts missing/unparseable")
+        elif state_age > 12:
+            cov_errors.append(f"capture state stale: {state_age:.1f}h > 12h")
         for name in REQUIRED_SOURCES:
             ent = srcs.get(name) or {}
             ok = bool(ent.get("ok"))
@@ -101,8 +119,12 @@ def scan(days: list[str], capture_state: Path | None = None) -> dict:
                          "error": ent.get("error")}
             if not ok:
                 cov_errors.append(f"{name}: {ent.get('error') or 'not ok'}")
-        if not state.get("ts"):
-            cov_errors.append("capture state ts missing")
+            else:
+                last_age = _age_h(ent.get("last_success_at"))
+                if last_age is None:
+                    cov_errors.append(f"{name}: last_success_at missing")
+                elif last_age > 12:
+                    cov_errors.append(f"{name}: last success stale {last_age:.1f}h > 12h")
     except Exception as e:  # noqa: BLE001
         cov_errors.append(f"capture state unreadable: {type(e).__name__}: {str(e)[:80]}")
     return {
@@ -121,6 +143,13 @@ def scan(days: list[str], capture_state: Path | None = None) -> dict:
         "source_coverage": cov,
         "coverage_errors": cov_errors,
         "feed_incomplete": bool(cov_errors),
+        "official_highlights": [
+            {k: r.get(k) for k in ("pub_time", "source", "category", "title")}
+            for r in rows if r.get("source") in OFFICIAL_SOURCES],
+        "policy_focus": [
+            {k: r.get(k) for k in ("pub_time", "source", "category", "material", "title")}
+            for r in rows if r.get("policy_hit")
+            and any(k in r.get("title", "") for k in FOCUS_TERMS)],
     }
 
 
@@ -184,6 +213,15 @@ def main() -> int:
             lines.append(f"  - {x}")
     else:
         lines.append(f"- source coverage ok: {', '.join(REQUIRED_SOURCES)}")
+    if out.get("official_highlights"):
+        lines += ["", "**官方源命中（证监会/上交所/深交所/财政部/中国政府网，优先人工复核）**："]
+        for r in out["official_highlights"][:40]:
+            lines.append(f"- `{r['pub_time']}` [{r['source']}] {r['title'][:160]}")
+    if out.get("policy_focus"):
+        lines += ["", "**改革/资本市场重点关键词命中（前40条）**："]
+        for r in out["policy_focus"][:40]:
+            lines.append(f"- `{r['pub_time']}` [{r['source']}/{r['category']}] "
+                         f"material={r['material']} {r['title'][:160]}")
     if out["no_material_event"]:
         lines.append("- **no_material_event**：未发现重大国内政策事件。")
     else:

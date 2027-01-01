@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, datetime, timedelta
 
 import pandas as pd
 
@@ -40,9 +40,10 @@ def test_precheck_catches_reform_and_requires_source_coverage(tmp_path, monkeypa
     }).to_csv(feed, index=False)
     monkeypatch.setattr(npc, "FEED", feed)
     state = tmp_path / "state.json"
+    fresh = datetime.now().isoformat(timespec="seconds")
     state.write_text(json.dumps({
-        "ts": "2027-01-01T00:00:00",
-        "sources": {s: {"ok": True, "error": None, "last_success_at": "2027-01-01T00:00:00"}
+        "ts": fresh,
+        "sources": {s: {"ok": True, "error": None, "last_success_at": fresh}
                     for s in npc.REQUIRED_SOURCES}}), encoding="utf-8")
     monkeypatch.setattr(npc, "CAPTURE_STATE", state)
     out = npc.scan(["2026-12-31", "2027-01-01"])
@@ -51,10 +52,12 @@ def test_precheck_catches_reform_and_requires_source_coverage(tmp_path, monkeypa
     assert any("先行赔付" in t for t in titles)
     assert any("金融法" in t for t in titles)
     assert out["n_policy_hit"] >= 2
+    assert any("先行赔付" in r["title"] for r in out["official_highlights"])
+    assert any("金融法" in r["title"] for r in out["policy_focus"])
 
     state.write_text(json.dumps({
-        "ts": "2027-01-01T00:00:00",
-        "sources": {"sina_global": {"ok": True},
+        "ts": fresh,
+        "sources": {"sina_global": {"ok": True, "last_success_at": fresh},
                     "csrc": {"ok": False, "error": "timeout"}}}), encoding="utf-8")
     out2 = npc.scan(["2026-12-31", "2027-01-01"])
     assert out2["feed_incomplete"] is True
@@ -76,3 +79,22 @@ def test_preflight_fails_on_feed_incomplete(tmp_path):
     res = pp.check("2026-11-02", logs_dir=tmp_path)
     assert res["status"] == "fail"
     assert any("FEED_INCOMPLETE" in x for x in res["fails"])
+
+
+def test_precheck_fails_on_stale_capture_state(tmp_path, monkeypatch):
+    feed = tmp_path / "feed.csv"
+    pd.DataFrame({
+        "source": ["csrc"], "pub_time": ["2026-12-31 00:00:00"],
+        "title": ["中国证监会发布《证券市场先行赔付指导意见》"],
+    }).to_csv(feed, index=False)
+    monkeypatch.setattr(npc, "FEED", feed)
+    state = tmp_path / "state.json"
+    old = (datetime.now() - timedelta(hours=20)).isoformat(timespec="seconds")
+    state.write_text(json.dumps({
+        "ts": old,
+        "sources": {s: {"ok": True, "error": None, "last_success_at": old}
+                    for s in npc.REQUIRED_SOURCES}}), encoding="utf-8")
+    monkeypatch.setattr(npc, "CAPTURE_STATE", state)
+    out = npc.scan(["2026-12-31"])
+    assert out["feed_incomplete"] is True
+    assert any("stale" in e for e in out["coverage_errors"])
