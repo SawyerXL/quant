@@ -1,8 +1,8 @@
 # 待人工审阅包（只读）
 
-- 生成时间: 2027-01-01T15:38:49+00:00
+- 生成时间: 2027-01-01T15:41:51+00:00
 - 性质: **只读汇编；不替人类做 decide / accept / 清 flags**
-- 当前健康行: ts=2027-01-01 23:33:06，alerts=8，tunnel=up，daily_recon_ok=False，basket_sync_ok=True
+- 当前健康行: ts=2027-01-01 23:39:44，alerts=7，tunnel=up，daily_recon_ok=False，basket_sync_ok=True
 - 最新周检: logs/weekly_data_quality_20270101.json（as_of=2027-01-01，FAIL=0）
 
 ## 1. 研究流水线：待人类 decide 的假设
@@ -94,7 +94,7 @@
 | EV-3548e59b | P2 | research | candidate | 策略守护: 有策略处于 watch/retired/unknown | logs/strategy_guard_state.json: combo_30_70:unknown,combo_40_60:unknown,cb_leg_n60:unknown,stock_leg_2x20:unknown |
 | EV-ea674f84 | P2 | research | candidate | 结论复核: 10 条结论被数据写入标需复核 | logs/conclusion_review_state.json: pool30_vs_800_draw,pool_contribution_neg,s68_four_arms,timing_effect,component_effect,pool30_negative_alpha,lookahead_constant,a0_800_negative,cb_backtest_results,residual_upper_bound |
 
-说明：台账原始候选状态均为 event=candidate；当前周检 FAIL=0、健康行 alerts=8（见下），不代表候选已关闭，需人类逐项 accept/retire。
+说明：台账原始候选状态均为 event=candidate；当前周检 FAIL=0、健康行 alerts=7（见下），不代表候选已关闭，需人类逐项 accept/retire。
 
 ## 3. 写库后待复核结论
 
@@ -120,7 +120,6 @@
 - 方向台账只有 auto-base，无人工三层预测: 2027-01-04 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明
 - tick采集缺失: 最新20261030 < 上一交易日20261231 (Windows 15:10任务; 自动重试=False)
 - tick采集覆盖不足: 83/200 skipped=[] errors=117
-- 执行链检查问题: ['a: signal_date=20261231 ≠ 今天 20270101（信号链未刷新，执行器会 skip）', 'cb: signal_date=20261231 ≠ 今天 20270101（信号链未刷新，执行器会 skip）']
 
 ## 5. 数据来源指纹
 
@@ -128,5 +127,5 @@
 - `logs/evolution_ledger.jsonl` sha256=b7bd28278e0a4f2457792bfcd9b040ff1224f13e34668253f430590d2ad0fd9d
 - `logs/conclusion_dependencies.json` sha256=ff36c68135c4b4a26987a630b1c531c975b0aa8178cb07f66fdba26ea94ee77c
 - `logs/conclusion_review_state.json` sha256=f5c3698869b9ed86ec6717ad7accc475d8b8451965e3d947dfee8bf882c9e6db
-- `logs/daily_health_line.json` sha256=1b8203953536102ce839f0650d3fb20398be2160a32345ade41b30fb2c3859cf
+- `logs/daily_health_line.json` sha256=c61abad573f833e40b0999baf9fe6e1e12eac7873f0583d345429e03ad0ab6bc
 - `logs/weekly_data_quality_20270101.json` sha256=3f8978d74e78fb5127352c040b8da2651a1098fd265c1c95b474b16d9253254c

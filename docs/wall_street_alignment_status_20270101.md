@@ -24,7 +24,7 @@
 | 交易监控 / Surveillance | compliance_surveillance.py（非tick/单笔>10万/重复签名/废单率/负持仓/人工锁） | 🟡 | 需时间戳/对手方字段才能做对倒/撤单频率/时间窗模式；合规定期复核签字 |
 | Middle Office 对账 | desk_daily_recon.py：账户算术/持仓市值/浮盈亏/日变动/目标vs实际 | 🟡 | 45.14 差额根因待 QMT 原始字段；公司行动/分红/利息；T+1 可用资金；差异闭环 |
 | Treasury / 资金 | cash_sweep；打新任务存在但失败 | 🟡 | 现金预测、新股申购重试、闲置现金收益、旧外部链遗留任务清理 |
-| 数据治理 / Data Ops | 单位/身份/复权审计、覆盖检查、tick 新鲜度 | 🟡 | **tick 采集 10-30 起缺口（xtquant 服务不可用）**；qfq 002086 漂移；ingestion source+unit 标签全量落盘；数据备份 |
+| 数据治理 / Data Ops | 单位/身份/复权审计、覆盖检查、tick 新鲜度；日线 ingestion 前向 source+unit attrs + daily lineage log（2027-01-01 起） | 🟡 | **tick 采集 10-30 起缺口（xtquant 服务不可用）**；历史日线 lineage 未回填（显式 unknown/null）；数据备份验收 |
 | 模型风险 / 独立验证 | Codex Red Team A、Linux DSH Red Team C、模板 B | 🟢 | 定期审计排程、finding 整改验收、模型清单/部署审批记录 |
 
 ## 后台 Back Office
@@ -34,7 +34,7 @@
 | 交易确认/清算 | 快照 positions/orders + reconcile | 🟡 | 当前无成交，链未跑通；结算/资金交收/T+1 可用性尚缺 |
 | 基金会计 / NAV / P&L | qmt_nav_track / live_performance_track / desk_daily_recon | 🟡 | NAV/paper 账本停 10-27（需迁 builtin snapshot）；费用/税/逐日归因（腿/行业/个券） |
 | 对账差异管理 | reconcile + daily_recon + incidents_registry | 🟡 | 600000 多仓待裁定；002028 清零证据缺；45.14 open |
-| IT / 平台 SRE / DevOps | 575 tests、ci_gate、backup_state、cron、health line、SSH隧道 | 🟡 | CI 自动门/定时运行、备份恢复演练、QMT 断线 DR 演练、密钥轮换、告警邮件已临时关需替代通道 |
+| IT / 平台 SRE / DevOps | 585 tests、ci_gate、backup_state、cron、health line、SSH隧道；只读 review_pack 人工队列 | 🟡 | QMT 断线 DR 演练、密钥轮换、告警邮件已临时关需替代通道；人工队列需人逐项处置 |
 | 内部审计 / 红队 | Codex + Linux DSH + Windows headless + 桌面 DSH + 两本登记册 | 🟢 | 定期审计、整改闭环追踪 |
 
 ## 治理与灾备
@@ -50,7 +50,15 @@
 
 1. **执行链真机验收**（模型文件加密格式/导入/重启后模型列表 + dry-run/smoke/5日仿真）——Windows 侧待你回来确认。
 2. **对账差异闭环**：45.14 差额（需新版 snapshot 原始账户字段）、600000 多仓、002028。
-3. **tick 数据与数据治理**：xtquant 服务不可用/历史缺口、qfq 002086、来源标签。
+3. **tick 数据与数据治理**：xtquant 服务不可用/历史缺口；qfq 002086 已修（2027-01-01）；日线 ingestion 前向 source+unit+lineage 已实装（历史未回填）。
 4. **跨模型实时风控与订单生命周期**：独立 pre-trade gateway、日内亏损/下单频率/跨腿敞口、订单时间戳与 TCA 实成交。
 5. **运维韧性**：CI 定时化、备份恢复演练、DR 演练、邮件关闭后的告警替代通道（健康行文件/仪表板）。
 6. **治理制度化**：定期投委会/模型验证排程、finding 整改验收、决策登记与部署联动。
+
+
+## 2027-01-01 夜更新（本轮补齐）
+
+- 新增 `scripts/review_pack.py`：只读汇编 3 个待人类 decide 的假设、14 个 evolution candidates、10 条 needs_review 结论，输出 `reports/desk/review_pack_20270101.{md,json}`；不替代人类决定。
+- 修复 `check_execution_chain.py` 节假日误报：按 trade_calendar 跳过非交易日并写 clean skipped state；健康行告警 8→7。
+- 日线 ingestion 前向血缘：`AkshareSource`/`MCPSource` 在返回 DataFrame.attrs 打 `source`+`unit`，ETF/指数写入口显式 source；`save_daily` 追加 `data_store/meta/lineage/daily_YYYYMMDD.jsonl`（缺失标签显式 unknown/null，不从数值猜）。历史文件暂不可回溯。
+- 本地 CI 585 passed；三个提交 eba744d / ef81899 / 4570dec。

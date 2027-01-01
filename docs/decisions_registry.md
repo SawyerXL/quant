@@ -15,3 +15,4 @@
 | 2027-01-01 | 保持外部链冻结；不因旧 .env 恢复外部自动任务（待清理遗留任务） | 待用户确认清理方式 | docs/agent_collaboration_protocol_20261231.md §6 | 遗留链 |
 | 2027-01-01 | 暂时关闭邮件告警（默认 ALERT_EMAIL_ENABLED!=1 跳过；日志保留跳过事件） | 用户 | commit 365fc53 | 告警通道 |
 | 2027-01-01 | 交易日 crontab v2 安装：交易前风控预检→篮子同步、15:15 对账/15:20 合规+TCA、18:45 主管简报、20:00 CI+备份+恢复演练 | 用户 | deploy/crontab_quant_20270101.txt（23:27:44 安装） | 自动运转 |
+| 2027-01-01 | 只读人工审阅包（review_pack.py）；非交易日跳过执行链检查；日线 ingestion 前向 source+unit 标签+append-only lineage（历史不回填不猜） | 用户（继续授权） | commit eba744d / ef81899 / 4570dec | 治理/数据血缘 |
