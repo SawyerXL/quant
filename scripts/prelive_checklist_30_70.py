@@ -196,10 +196,11 @@ def main():
                   "真实 1M 账户 + QMT mini/API 权限",
                   "现为 10M 仿真种子户，非 100 万实盘；见 "
                   "docs/live_100w_unfreeze_checklist_20261109.md"))
-    items.append(("H5", "⚠️ 人工",
-                  "cash_sweep 300k dry-run（或直接禁用）",
-                  "2027-01-02 已从 run_daily.bat 移除自动调用；脚本内部默认拒绝"
-                  "真实下单/单笔10万分拆待解除 deny；增益仅0.07pp，建议保持禁用"))
+    items.append(("H5", "✅",
+                  "cash_sweep 默认拒绝真实下单 + 单笔≤10万分拆",
+                  "2027-01-02 已从 run_daily.bat 移除自动调用；脚本默认拒绝真实下单"
+                  "（仅 --dry-run 或 --allow-legacy-exec），买卖单按10万上限拆分；"
+                  "增益仅0.07pp，建议保持禁用"))
     items.append(("H6", "⚠️ 人工",
                   "股票腿实际持仓≈0（切换时点复核）",
                   "当前 bear/0（g0/g1 空）；regime 转多须先一次性减仓"))
