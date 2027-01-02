@@ -1,6 +1,26 @@
-# 主策略仿真执行启用评估（2027-01-02，待明确批准）
+# 主策略仿真执行启用评估（2027-01-02；已批准并启用）
 
-## 当前状态
+## 启用完成记录（2027-01-02 19:25 CST）
+- 用户已明确批准并授权在模拟账户 80008641 启用 `MODEL_P3_STOCK_EXECUTE_SIM` 与
+  `MODEL_P2_CB_EXECUTE_SIM`（`EXEC_ENABLED=True`，模拟模式），并允许股票执行模型在
+  周一交易窗口按 bear 空目标卖出遗留 `600000 × 100 股`。
+- Codex 桌面端完成（报告 `reports/desk/enable_exec_sim_20270102.json`，Windows 原件
+  `C:\quant_sim\win_harness\outbox\report_20270102_enable_exec.json`，`status=success`）：
+  - `MODEL_P3_STOCK_EXECUTE_SIM`：QMT 已保存版本与批准源一致（EXEC_ENABLED=True、
+    CAPITAL=300000、TOTAL_CAPITAL=1000000、RUN_DATE=AUTO、14:30-14:55），
+    2027-01-02 19:21:40 启动。
+  - `MODEL_P2_CB_EXECUTE_SIM`：从批准源导入保存（EXEC_ENABLED=True、CAPITAL=700000、
+    TOTAL_CAPITAL=1000000），2027-01-02 19:25:03 启动。
+  - 两个策略条目均为账户 80008641（第十套股票）、模拟、上证指数 000001.SH、1 分钟、
+    不复权、快速计算 500；`P2_SNAPSHOT_V5` 继续运行；执行中策略数=3。
+  - 2027-01-02 为周六：日志仅 `outside_run_date` / `outside_exec_date: no plan/order`；
+    委托表为空，orders_today=0；无手动下单。
+- 2027-01-04（周一）14:29 篮子同步后进入 14:30-14:55 交易窗口：P3 按 bear 空目标处理
+  `600000 × 100` 卖出；CB 腿按月度 snapdelay 调仓（1 月首交易日）。15:05 快照/
+  15:10/15:15 对账/15:20 合规 TCA 复核；异常立即停模型并回退。
+
+
+## 启用前状态（2027-01-02 18:xx 历史记录）
 - **运行中只有** `P2_SNAPSHOT_V5`（只读快照，2027-01-02 18:14:51 最新快照 26 持仓/0 委托）；
   参数已修正为 `000001.SH`（上证指数）/ `1分钟` / 不复权 / 快速计算 500，日志上下文
   `[SH000001][1分钟]`。
@@ -37,3 +57,4 @@
    出现废单/超限/未知持仓立即停并回退 `EXEC_ENABLED=False`。
 
 **在用户明确批准第 1 项前，不启动 execute 模型、不下单、保持只读观测。**
+（2027-01-02 19:25 已按用户批准完成启用；见本文顶部启用完成记录。）

@@ -1,8 +1,8 @@
 """
-CB 引擎信号生成（2026-09-01，股票×CB 配比 40/60 部署用）。
+CB 引擎信号生成（2026-09-01；当前 30/70 配置=股票30万/CB70万）。
 
 口径与回测 backtest_cb_doublelow.py 一致：双低(价格+溢价率×100)最低25只，
-等权月调仓，资金 60 万。信号输出 data_store/meta/signal_cb_latest.json，
+等权月调仓，资金由 CB_CAPITAL 决定（当前 30/70 配置=70 万）。信号输出 data_store/meta/signal_cb_latest.json，
 Windows 端 fetch_and_execute --track cb 拉取执行（执行器已参数化 track）。
 口径注(2026-09-28 实锤, 2026-09-29 用户定案): 快照溢价率恒 0 → 实际排名=
 价格单因子, "双低"为术语遗留; **price-only 是定案不是欠账**——修复否决理由三条:
@@ -379,7 +379,7 @@ def run():
             prices = {c: snap_price.get(c) or prev.get("prices", {}).get(c, 0)
                       for c in codes}
             # 2026-09-24: 过渡期部分部署(停牌/临期剔除后张数未重配)——capital
-            # 保持 60万(风控单券上限的分母=轨道全量资金, 不可缩小), 另置
+            # 保持 CB_CAPITAL 全量(风控单券上限的分母=轨道全量资金, 不可缩小), 另置
             # interim_deployment 标记供预检豁免低配拦截(预检按实际比对)。
             interim = True
 
@@ -402,7 +402,7 @@ def run():
         "latest_snapshot": str(latest.date())[:10],
         "schedule": "monthly_snapdelay",
         "rebalance": bool(monthly_rb),
-        "note": f"CB双低25只月调仓(快照日后首个交易日) | 资金60万 | "
+        "note": f"CB双低25只月调仓(快照日后首个交易日) | 资金{CB_CAPITAL/10000:.0f}万 | "
                 f"最新快照{latest.date()}",
     }
     SIGNAL_FILE.write_text(json.dumps(signal, ensure_ascii=False, indent=2), encoding="utf-8")

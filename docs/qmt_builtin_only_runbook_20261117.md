@@ -165,3 +165,18 @@
   局限：模型重启后峰值重置；`open()` 在 QMT 模型交易被禁（Forbidden fileIO），
   `manual_exec_lock` 只能由 `sync_p3_baskets.py` 在上传前检查本地+Windows
   权威锁并 fail-closed（锁在场不投放新篮子，旧篮子日期元数据过期→ABORT）。
+
+## 11. 主策略仿真执行启用（2027-01-02 19:25）
+
+- 用户批准后，QMT 模拟账户 80008641 上已导入/启动两个 enabled 副本：
+  `MODEL_P3_STOCK_EXECUTE_SIM`（股票 300k，19:21:40 启动）与
+  `MODEL_P2_CB_EXECUTE_SIM`（CB 700k，19:25:03 启动）；源码默认
+  `EXEC_ENABLED=False` 不变，enabled 副本只存在于 Windows
+  `C:/quant_sim/import_models/*_ENABLED.py` 与 QMT 模型目录。
+- 两条策略交易条目均为：模拟、主图上证指数 `000001.SH`、1 分钟、不复权、
+  快速计算 500；`P2_SNAPSHOT_V5` 继续运行；执行中策略数=3。
+- 2027-01-02（周六）启动后日志只出现 `outside_run_date`/`outside_exec_date:
+  no plan/order`，委托表为空（orders_today=0），无手动下单；完整证据见
+  `reports/desk/enable_exec_sim_20270102.json`。
+- 2027-01-04 周一 14:30-14:55 首次交易窗口：P3 按 bear 空目标卖 `600000×100`；
+  CB 按月度 snapdelay 调仓。异常处置仍按第 8 节停/回退。

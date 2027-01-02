@@ -1,0 +1,144 @@
+{
+ "task": "enable_exec_sim",
+ "status": "success",
+ "imported_models": {
+  "approved_sources": {
+   "MODEL_P3_STOCK_EXECUTE_SIM": {
+    "path": "C:\\quant_sim\\import_models\\MODEL_P3_STOCK_EXECUTE_SIM_ENABLED.py",
+    "sha256": "a6449dc57c003a46ad74dedf847578ed89edaad652d0cefab78d1a93936320e6",
+    "EXEC_ENABLED": true,
+    "CAPITAL": 300000,
+    "TOTAL_CAPITAL": 1000000,
+    "verified": true
+   },
+   "MODEL_P2_CB_EXECUTE_SIM": {
+    "path": "C:\\quant_sim\\import_models\\MODEL_P2_CB_EXECUTE_SIM_ENABLED.py",
+    "sha256": "328eca3c42e8492387e78921cf3c955c7402bd66624b90c9e3de9d872b7f6510",
+    "EXEC_ENABLED": true,
+    "CAPITAL": 700000,
+    "TOTAL_CAPITAL": 1000000,
+    "verified": true
+   }
+  },
+  "qmt_python_files": {
+   "MODEL_P3_STOCK_EXECUTE_SIM.py": {
+    "present": true,
+    "bytes": 17978,
+    "modified": "2027-01-02T19:16:06",
+    "sha256": "d85a37e386c9d15aeb061355ee42580b7e34ad5fc1a2cda5c864d48b9f99d599",
+    "note": "Existing saved model matched the approved enabled implementation in the QMT editor: EXEC_ENABLED=True, CAPITAL=300000, TOTAL_CAPITAL=1000000, RUN_DATE=AUTO, trade window 14:30-14:55. QMT stores this file encoded."
+   },
+   "MODEL_P2_CB_EXECUTE_SIM.py": {
+    "present": true,
+    "bytes": 27026,
+    "modified": "2027-01-02T19:13:35",
+    "sha256": "ca740978da9809a1c9222067b473f4a662e5a008145ce0cef3b0546e85832ad6",
+    "note": "Imported from the approved source through QMT model research and saved successfully. QMT stores this file encoded."
+   }
+  }
+ },
+ "strategy_entries": {
+  "MODEL_P3_STOCK_EXECUTE_SIM": {
+   "status": "running",
+   "account": "80008641(第十套股票)",
+   "run_mode": "模拟",
+   "main_symbol": "上证指数(000001)",
+   "period": "1分钟"
+  },
+  "MODEL_P2_CB_EXECUTE_SIM": {
+   "status": "running",
+   "account": "80008641(第十套股票)",
+   "run_mode": "模拟",
+   "main_symbol": "上证指数(000001)",
+   "period": "1分钟"
+  }
+ },
+ "started": {
+  "MODEL_P3_STOCK_EXECUTE_SIM": true,
+  "MODEL_P2_CB_EXECUTE_SIM": true,
+  "p3_start_time": "2027-01-02 19:21:40",
+  "p2_start_time": "2027-01-02 19:25:03"
+ },
+ "settings": {
+  "account": "80008641(第十套股票)",
+  "run_mode": "模拟",
+  "default_symbol": "000001.SH（上证指数）",
+  "period": "1分钟",
+  "adjustment": "不复权",
+  "quick_calc": 500,
+  "verified_in_strategy_table": true,
+  "verified_in_model_research": true
+ },
+ "log_evidence": {
+  "p3_exec_enabled_observed": true,
+  "p2_exec_enabled_observed": true,
+  "outside_trade_window_observed": false,
+  "no_plan_order_observed": true,
+  "safe_gate_reason": "outside_run_date for P3 and outside_exec_date for P2 because 2027-01-02 is Saturday",
+  "p3_observed_ticks": [
+   "2027-01-02 19:21:40",
+   "2027-01-02 19:22:10",
+   "2027-01-02 19:27:40",
+   "2027-01-02 19:30:10",
+   "2027-01-02 19:30:40"
+  ],
+  "p2_observed_ticks": [
+   "2027-01-02 19:25:03",
+   "2027-01-02 19:26:03",
+   "2027-01-02 19:26:33",
+   "2027-01-02 19:27:33",
+   "2027-01-02 19:30:33"
+  ],
+  "p3_lines": [
+   "[trade]start simulation mode",
+   "[P3EXEC] init build=P3EXEC20261231_DAILY enabled=True",
+   "[P3EXEC] build=P3EXEC20261231_DAILY enabled=True date=2027-01-02 sent=[]",
+   "[P3EXEC] outside_run_date: no plan/order"
+  ],
+  "p2_lines": [
+   "[EXEC] set_account ok",
+   "[EXEC] barpos=499 enabled=True date=2027-01-02 sent=0 failed=0 done=False",
+   "[EXEC] inflight {}",
+   "[EXEC] outside_exec_date: no plan/order"
+  ],
+  "v5_snapshot_times": [
+   "2027-01-02 19:25:51",
+   "2027-01-02 19:26:21",
+   "2027-01-02 19:26:51",
+   "2027-01-02 19:27:21",
+   "2027-01-02 19:30:21"
+  ],
+  "executing_strategies_count": 3
+ },
+ "orders_today": {
+  "count": 0,
+  "verified": true,
+  "status_filter": "全部状态",
+  "source_filter": "全部来源",
+  "order_table_empty": true,
+  "executing_orders_bottom_counter": 0
+ },
+ "v5_running": {
+  "value": true,
+  "source": "independently observed via continuing QMT_SNAPSHOT output through 2027-01-02 19:30:21 and blue running indicator in model trading"
+ },
+ "screenshots": [
+  {
+   "path": "C:\\quant_sim\\win_harness\\outbox\\evidence\\20270102_1941_01_all_models_orders_zero_clean.jpg",
+   "evidence": "All three strategy rows running (蓝色运行状态), 模拟模式, 上证指数(000001), 1分钟; 委托-全部状态 table empty; 执行中委托=0; 执行中策略=3."
+  },
+  {
+   "path": "C:\\quant_sim\\win_harness\\outbox\\evidence\\20270102_1930_02_exec_logs_three_running_clean.jpg",
+   "evidence": "P3 enabled=True and outside_run_date no plan/order; P2 enabled=True and outside_exec_date no plan/order; V5 QMT_SNAPSHOT continuing; all three rows running and 执行中策略=3."
+  }
+ ],
+ "errors": [],
+ "safety_notes": [
+  "MODEL_P2_CB_EXECUTE_SIM was imported from the approved source and saved; MODEL_P3_STOCK_EXECUTE_SIM already matched the approved enabled source and was not duplicated.",
+  "Both new strategy entries were created; no old execute/dry-run model was modified or deleted.",
+  "P2_SNAPSHOT_V5 remained running and continued emitting QMT_SNAPSHOT logs.",
+  "No order was placed and no manual buy/sell control was clicked.",
+  "Only the two user-approved owned confirmation prompts were handled by the user; no other modal was accepted.",
+  "No H:\\quant tracked file or .env file was modified."
+ ]
+}

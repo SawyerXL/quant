@@ -198,8 +198,8 @@ def main():
                   "docs/live_100w_unfreeze_checklist_20261109.md"))
     items.append(("H5", "⚠️ 人工",
                   "cash_sweep 300k dry-run（或直接禁用）",
-                  "Windows 外部 xtquant 曾 result=-1；增益仅 0.07pp，"
-                  "建议 100 万方案先禁用 cash_sweep"))
+                  "2027-01-02 已从 run_daily.bat 移除自动调用；脚本内部默认拒绝"
+                  "真实下单/单笔10万分拆待解除 deny；增益仅0.07pp，建议保持禁用"))
     items.append(("H6", "⚠️ 人工",
                   "股票腿实际持仓≈0（切换时点复核）",
                   "当前 bear/0（g0/g1 空）；regime 转多须先一次性减仓"))
@@ -208,7 +208,7 @@ def main():
                   "技术学习第15课；切换后先影子对账再谈规模"))
     items.append(("H8", "✅",
                   "全量 pytest 通过（含 test_nav_track 派生断言）",
-                  "patch 时 282 passed；2027-01-02 已复跑 615 passed"))
+                  "patch 时 282 passed；2027-01-02 已复跑 626 passed"))
 
     print("30/70 切换实盘前检查清单（只读，机器可查项 + 人工项）\n")
     blocked = 0
