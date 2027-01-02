@@ -257,9 +257,10 @@ def main():
         alerts.append(f"负持仓伪影 {len(neg_positions)} 只: "
                       f"{list(neg_positions)[:5]} (执行层已按0隔离, "
                       f"修复窗口 2026-10-29 前)")
-    if legacy_neg_positions and not neg_positions:
-        alerts.append(f"旧快照历史负持仓记录 {list(legacy_neg_positions)[:5]} "
-                      f"未在新内置快照出现（执行层仍按0隔离，缺清零证据）")
+    # 2027-01-02 取证澄清：legacy_neg_positions 来自已冻结旧外部 Matrix 账户
+    # （2026-10-27 文件；当前内置 V5 账户 80008641 无 002028），不再作为当前
+    # 账户活动告警；legacy_snapshot.negative_positions 仍保留在输出中供审计。
+    # 详见 docs/002028_600000_forensics_20270102.md。
     if adj_bad:
         alerts.append(f"股票持仓复权口径非qfq: {adj_bad[:5]} "
                       f"(旧史raw/unknown, 信号与回测需复核; 见 "
