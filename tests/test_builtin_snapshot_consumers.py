@@ -49,3 +49,18 @@ def test_cb_monthly_verify_reads_builtin_positions(tmp_path, monkeypatch):
     monkeypatch.setattr(vc, "BUILTIN_POSITIONS", snap)
     fails, warns, n = vc.check_positions(datetime.now().strftime("%Y-%m-%d"))
     assert fails == [] and warns == [] and n == 25
+
+
+def test_cb_rebalance_preview_reads_builtin_positions(tmp_path, monkeypatch):
+    import cb_rebalance_preview as crp
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    snap = tmp_path / "latest.json"
+    _write_snapshot(snap, ts, {
+        "110085": [220, 220, 108.5, 21333.6, 96.9],
+        "600000": [100, 100, 10.2, 1158.0, 11.58],
+    })
+    monkeypatch.setattr(crp, "BUILTIN_POS", snap)
+    positions, pos_ts = crp.load_positions()
+    assert positions["110085"] == 220 and positions["600000"] == 100
+    assert pos_ts == ts
+    assert crp.CB_CAPITAL == 700_000

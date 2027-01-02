@@ -19,10 +19,29 @@ from execution.trader import _round_cb_lot
 from scripts.fetch_and_execute import classify_tier
 from scripts.cb_signal import maturity_band
 
-CB_CAPITAL = 600_000
+CB_CAPITAL = 700_000
 TOP_N = 25
 N_DAYS = 10
+BUILTIN_POS = Path("logs/qmt_snapshot_latest.json")
 POS_FILE = Path("logs/qmt_positions_latest.json")
+
+
+def load_positions():
+    """内置快照优先；旧 qmt_positions_latest.json 自 2026-10-27 冻结，仅回退。"""
+    try:
+        from scripts.builtin_snapshot import load_builtin_snapshot
+        bs = load_builtin_snapshot(BUILTIN_POS)
+        if bs.get("status") == "ok":
+            pos = bs.get("positions") or {}
+            return ({str(k).split(".")[0]: int(v.get("volume", 0))
+                     for k, v in pos.items()}, bs.get("ts"))
+        logger.warning(f"内置快照不可用({bs.get('status')}:{bs.get('error')}), 回退旧快照")
+    except Exception as e:
+        logger.warning(f"读内置快照失败({e}), 回退旧快照")
+    pos = json.loads(POS_FILE.read_text(encoding="utf-8"))
+    return ({str(k).split(".")[0]: v.get("volume", 0)
+             for k, v in pos.get("positions", {}).items()},
+            pos.get("exported_at"))
 
 
 def main():
@@ -69,9 +88,8 @@ def main():
     except Exception:
         expiry = {}
     today = pd.Timestamp.now()
-    pos = json.loads(POS_FILE.read_text(encoding="utf-8"))
-    positions = {str(k).split(".")[0]: v.get("volume", 0)
-                 for k, v in pos.get("positions", {}).items()}
+    positions, pos_ts = load_positions()
+    print(f"持仓快照: {pos_ts}")
     import akshare as ak
     selected, excluded, buffer = [], {}, set()
     for c in ranked[:80]:
