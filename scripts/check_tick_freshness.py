@@ -25,6 +25,19 @@ SSH_KEY = "/root/.ssh/id_rsa"
 SSH_OPTS = ["-p", WIN_PORT, "-i", SSH_KEY, "-o", "StrictHostKeyChecking=no",
             "-o", "ConnectTimeout=8"]
 OUT = ROOT / "logs" / "tick_state.json"
+STATUS_FILE = ROOT / "config" / "tick_collection_status.json"
+
+
+def _load_pause(path=None):
+    """暂停标志只停止自动重试/轮询，不改变 ok/coverage 告警口径。"""
+    p = Path(path) if path else STATUS_FILE
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if d.get("paused") is True:
+            return str(d.get("reason") or "paused")
+    except Exception:
+        pass
+    return None
 
 
 def _list_files():
@@ -69,7 +82,8 @@ def main():
     state = {"as_of": now.isoformat(timespec="seconds"),
              "last_trade_day": last_td, "latest_file": None,
              "n_files": 0, "ok": None, "error": "",
-             "retried": False, "retry_ok": None, "retry_error": ""}
+             "retried": False, "retry_ok": None, "retry_error": "",
+             "paused": False, "pause_reason": ""}
     try:
         dates = _list_files()
         state["n_files"] = len(dates)
@@ -84,8 +98,14 @@ def main():
             state["coverage_ok"] = bool(
                 req > 0 and ok_n == req and not cov.get("errors")
             )
-        # 自愈：文件缺失时触发一次 Windows 任务，最多轮询 6 分钟
-        if state["ok"] is False and last_td:
+        # 自愈：文件缺失时触发一次 Windows 任务，最多轮询 6 分钟；
+        # 若数据源已按用户决定暂停（如券商无法开通 XtMiniQmt），只记录
+        # 暂停原因、不反复触发失败任务，但缺失/覆盖告警照常保留。
+        pause_reason = _load_pause()
+        if pause_reason:
+            state["paused"] = True
+            state["pause_reason"] = pause_reason
+        elif state["ok"] is False and last_td:
             state["retried"] = True
             rr = subprocess.run(
                 ["ssh"] + SSH_OPTS + [WIN_HOST,

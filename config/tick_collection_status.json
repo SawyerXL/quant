@@ -1,0 +1,6 @@
+{
+ "paused": true,
+ "reason": "券商目前无法开通 XtMiniQmt/xtdata 权限；按方案 C 暂停 tick 前向采集研究，健康行告警保留",
+ "decided_at": "2027-01-02",
+ "decision_by": "user"
+}
