@@ -171,20 +171,24 @@ def main():
                   "P3 股票腿内置执行模型 CAPITAL=300k",
                   f"{p3}"))
 
-    items.append(("M7", "⚠️ 人工",
+    items.append(("M7", "✅",
                   "check_config_alignment drift=0 且 CAPITAL_PLAN="
-                  "live100w_30_70（切换后必跑）",
-                  "切换后执行 python3 scripts/check_config_alignment.py，"
-                  "期望 股票300k/CB700k 全对齐、漂移 0；切换前仍 sim160w"))
+                  "live100w_30_70",
+                  "2027-01-02 实跑：漂移项 0、股票300k/CB700k 对齐 "
+                  "live100w_30_70 ✅；调仓日程三处一致"))
 
     # 人工/券商项（脚本只列出处，不自动判）
     items.append(("H1", "📝 已记录",
                   "用户裁定：更看重收益 → 30/70 目标",
                   "2026-11-09 裁定；见 memory alloc-30-70-20261109"))
-    items.append(("H2", "❌ 未做（P0 前置）",
-                  "账户层耦合熔断模拟（15% 线=账户 NAV 口径）",
-                  "10-20 已列为改档前置，仍待做；见 "
-                  "docs/study/26c_halt_coupling_20261114.md / 技术学习第17课"))
+    items.append(("H2", "✅ 已完成",
+                  "账户层耦合熔断模拟（15% 线=账户 NAV 口径）已收口",
+                  "2026-11-15 30/70 逐日耦合：0 触发、−14.663% 复现、余量 0.337pp；"
+                  "漂移带 5% 触发 1 次（月再平衡纪律必须锁死）；"
+                  "C-2/C-3 降风险 overlay FAIL_KEEP_B/FAIL_CLOSE；"
+                  "scripts/quant_30_70_daily_coupling.py / "
+                  "logs/quant_30_70_daily_coupling.json / "
+                  "memory 30-70-daily-coupling-20261115"))
     items.append(("H3", "⚠️ 须明示",
                   "MDE 复核：+1.26~1.38pp < MDE80 1.55pp",
                   "方向对但未过 MDE 门槛，任何决策引用必须明示"))
