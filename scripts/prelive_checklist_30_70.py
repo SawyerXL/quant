@@ -159,10 +159,11 @@ def main():
                   f"内置快照 ts={b.get('ts')}；旧文件 "
                   f"{sn['legacy_exported_at']}（历史证据）"))
 
-    items.append(("M5", "❌ BLOCKED" if "002028" in sn["negative_positions"]
-                  else "✅", "002028 −399 负持仓清零",
-                  f"内置negative={b.get('negative_positions')}；"
-                  f"旧文件negative={sn['legacy_negative_positions']}"))
+    items.append(("M5", "❌ BLOCKED" if "002028" in (b.get("negative_positions") or {})
+                  else "✅", "002028 −399 负持仓清零（当前内置账户）",
+                  f"内置negative={b.get('negative_positions')}；旧外部Matrix账户"
+                  f"历史negative={sn['legacy_negative_positions']}（已归档，证据见 "
+                  f"docs/002028_600000_forensics_20270102.md）"))
 
     p3 = check_p3()
     p3_ok = all(v == 300_000.0 for v in p3.values()) if p3 else False
