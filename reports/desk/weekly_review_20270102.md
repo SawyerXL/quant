@@ -1,6 +1,6 @@
 # 周末交易台复盘（只读） 2027-01-02
 
-- 生成时间: 2027-01-02T16:05:39
+- 生成时间: 2027-01-02T20:01:48
 - 性质: 周末复盘/下周准备；只读，不构成交易指令。
 
 ## 1. 本周市场
@@ -13,8 +13,8 @@
 
 ## 2. 组合/中后台状态
 
-- 快照: ts=2027-01-02 11:31:11，持仓 26 只，总资产 9971367.2，现金 9405133.31，市值 566277.77
-- 每日对账: {"ts": "2027-01-02T11:31:47", "date": "2027-01-02", "ok": true, "breaks": []}
+- 快照: ts=2027-01-02 19:49:51，持仓 26 只，总资产 9971367.2，现金 9405133.31，市值 566277.77
+- 每日对账: {"ts": "2027-01-02T18:15:03", "date": "2027-01-02", "ok": true, "breaks": []}
 - 合规: {"ts": "2027-01-01T23:28:09", "date": "2026-12-31", "ok": true, "high_n": 0}
 - 风控预检: {"ts": "2027-01-01T23:28:09", "date": "2026-12-31", "ok": true, "high_n": 0}
 - TCA: {"as_of": "2027-01-01T23:28:09", "snapshot_ts": "2026-12-31 15:04:53", "snapshot_date": "2026-12-31", "status": "no_orders", "order_counts": {"total": 0, "fill": 0, "cancel": 0, "reject": 0, "other": 0}, "fills_count": 0, "weighted_slippage_bp": {"prev_close": null, "open": null, "close": null, "vwap": null}, "fills": [], "limitations": ["snapshot has no order arrival timestamp; arrival mid not co
@@ -34,12 +34,12 @@
 
 - 周检: weekly_data_quality_20270101.json as_of=2027-01-01 FAIL=0
 - 日线血缘: {"status": "missing", "note": "forward tagging starts next trading-day update"}
-- 消息源覆盖: {"ts": "2027-01-02T15:30:01", "sources_ok": ["sina_global", "csrc", "sse", "szse", "mof", "gov_cn"], "sources_fail": [], "precheck_file": "news_precheck_20270102.json", "n_material": 315, "n_policy_hit": 308, "feed_incomplete": false}
+- 消息源覆盖: {"ts": "2027-01-02T19:30:01", "sources_ok": ["sina_global", "csrc", "sse", "szse", "mof", "gov_cn"], "sources_fail": [], "precheck_file": "news_precheck_20270102.json", "n_material": 315, "n_policy_hit": 308, "feed_incomplete": false}
 - 日历覆盖: {"ok": true, "n_missing": 0, "missing": []}
 - 下一批交易日: 2027-01-04, 2027-01-05, 2027-01-06, 2027-01-07, 2027-01-08
 
 ## 6. 下周准备（A股时间）
 
 - 周一 07:03 数据质量 → 09:03 外围快照 → 09:05 gap nowcast → 09:10 QMT 探针 → 09:20 开盘前简报
-- 周一 14:25/14:28 信号 → 14:29 风控预检+篮子同步 → 14:30-14:55 QMT 内置模型（默认禁用）
-- 人工事项：研究流水线 decide、周一 09:03 后预测确认/登记、45.14/002028/600000/tick/NAV 迁移等待解
+- 周一 14:25/14:28 信号 → 14:29 风控预检+篮子同步 → 14:30-14:55 QMT 内置模型（P2_SNAPSHOT_V5 + P3/CB SIM 已启用；日期元数据/配置门禁/人工锁 fail-closed）
+- 人工事项：研究流水线 decide、周一 09:03 后预测确认/登记；tick采集暂停（券商权限）；真实1M账户/API待解；10条历史结论待复核

@@ -265,7 +265,7 @@ def render_md(b: dict) -> str:
     lines += ["", "## 今日后续检查点（A股时间）"]
     for c in b.get("next_checkpoints") or []:
         lines.append(f"- {c.get('time')} {c.get('script')} ({c.get('role')}) — {c.get('note')}")
-    lines += ["", "> 纪律：外盘只改跳空提示，不改收盘方向；本简报不触发交易，QMT内置模型执行仍受默认禁用/日期闸/人工锁约束。", ""]
+    lines += ["", "> 纪律：外盘只改跳空提示，不改收盘方向；本简报不触发交易，QMT内置模型执行受日期元数据闸/配置门禁/人工锁约束（主策略仿真 P3/CB SIM 已于 2027-01-02 按批准启用）。", ""]
     return "\n".join(lines)
 
 

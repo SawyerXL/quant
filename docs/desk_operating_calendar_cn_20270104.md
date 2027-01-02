@@ -47,7 +47,7 @@
 | 14:25 | Track A 股票信号 | Strategy | `daily_signal_a_grouped.py` → `signal_a_g0/g1.json` | 调仓日按 `rebalance_schedule.py` |
 | 14:28 | CB 信号 | Strategy | `cb_signal.py` → `signal_cb_latest.json` | 月度 snapdelay；非调仓日仅风险过滤 |
 | 14:29 | 交易前风控预检 + 篮子同步 | Risk + Execution | `risk_precheck.py` → `sync_p3_baskets.py --build` | high violation 阻断同步；人工锁 fail-closed |
-| 14:30-14:55 | QMT 内置模型执行窗口 | Execution | `MODEL_P3_STOCK_EXECUTE_DAILY` / `MODEL_P2_CB_EXECUTE_DAILY` | 默认禁用；日期元数据 511991；15% 回撤禁买允卖；卖出先于买入 |
+| 14:30-14:55 | QMT 内置模型执行窗口 | Execution | `MODEL_P3_STOCK_EXECUTE_SIM` / `MODEL_P2_CB_EXECUTE_SIM`（2027-01-02 按批准启用；旧 DAILY 默认禁用） | 日期元数据 511991；配置/资金闸门 fail-closed；15% 回撤禁买允卖；卖出先于买入 |
 | 14:50 | 执行链缺失检查 | Execution | `check_execution_chain.py` | 14:30 链中断/CB 未执行发现 |
 | 14:55 | QMT 终端健康检查 | Windows Ops | `qmt_health_alert.py` | 盘后快照前确认 |
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T16:05:39",
+  "generated_at": "2027-01-02T20:01:48",
   "report_date": "2027-01-02",
   "read_only": true,
   "market_week": {
@@ -33,13 +33,13 @@
     "last_down_limit_nonst": 16.0
   },
   "portfolio": {
-    "snapshot_ts": "2027-01-02 11:31:11",
+    "snapshot_ts": "2027-01-02 19:49:51",
     "positions_n": 26,
     "account_total": 9971367.2,
     "cash": 9405133.31,
     "market_value": 566277.77,
     "recon": {
-      "ts": "2027-01-02T11:31:47",
+      "ts": "2027-01-02T18:15:03",
       "date": "2027-01-02",
       "ok": true,
       "breaks": []
@@ -83,7 +83,7 @@
     }
   },
   "health": {
-    "ts": "2027-01-02 16:01:41",
+    "ts": "2027-01-02 19:52:43",
     "n_alerts": 3,
     "alerts": [
       "方向台账只有 auto-base，无人工三层预测: 2027-01-04 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明",
@@ -110,7 +110,7 @@
     "note": "forward tagging starts next trading-day update"
   },
   "news_coverage": {
-    "ts": "2027-01-02T15:30:01",
+    "ts": "2027-01-02T19:30:01",
     "sources_ok": [
       "sina_global",
       "csrc",

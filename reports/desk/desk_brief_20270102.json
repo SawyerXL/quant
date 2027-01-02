@@ -1,0 +1,192 @@
+{
+ "as_of": "2027-01-02T20:01:03",
+ "role": "Head-of-Desk read-only brief (no orders)",
+ "market": {
+  "market_date": "2026-12-31",
+  "features": {
+   "vol20": 8.91,
+   "ret1": 0.76,
+   "ma200_dist": -7.04
+  },
+  "forecasts": [
+   {
+    "market_date": "2026-12-31",
+    "event": "abs_ret_ge_1pct",
+    "p_event": 0.1684,
+    "base_rate": 0.2548,
+    "valid": "ok"
+   },
+   {
+    "market_date": "2026-12-31",
+    "event": "abs_ret_ge_1.5pct",
+    "p_event": 0.0678,
+    "base_rate": 0.1169,
+    "valid": "ok"
+   }
+  ]
+ },
+ "signals": {
+  "g0": {
+   "signal_date": "2026-12-31",
+   "regime": "bear",
+   "holdings_n": 0,
+   "capital": 0
+  },
+  "g1": {
+   "signal_date": "2026-12-31",
+   "regime": "bear",
+   "holdings_n": 0,
+   "capital": 0
+  },
+  "cb": {
+   "signal_date": "2026-12-31",
+   "regime": null,
+   "holdings_n": 25,
+   "capital": 700000
+  }
+ },
+ "basket_sync": {
+  "ts": "2027-01-01T22:19:16",
+  "date": "2026-12-31",
+  "ok": true,
+  "skipped": null,
+  "error": null,
+  "signal_dates": {
+   "g0": "2026-12-31",
+   "g1": "2026-12-31",
+   "cb": "2026-12-31"
+  }
+ },
+ "builtin_snapshot": {
+  "status": "ok",
+  "ts": "2027-01-02 19:49:51",
+  "fresh": true,
+  "expected_date": "2026-12-31",
+  "positions_count": 26,
+  "orders_count": 0,
+  "account": {
+   "total_assets": 9971367.2,
+   "cash": 9405133.31,
+   "market_value": 566277.77,
+   "asset_balance": 9971367.2,
+   "balance": 9971367.2,
+   "frozen_cash": 0.0,
+   "frozen_commission": 0.0,
+   "position_profit": -28716.91,
+   "buy_wait_money": 0.0,
+   "sell_wait_money": 0.0,
+   "entrust_asset": 9971367.2,
+   "assure_asset": 9971367.2,
+   "total_debit": 0.0,
+   "fetch_balance": 9405133.31,
+   "commission": 0.0,
+   "curr_margin": 566233.89,
+   "pre_balance": 9971367.2,
+   "init_balance": 0.0,
+   "frozen_margin": 0.0,
+   "stock_value": 1158.0,
+   "fund_value": 0.0,
+   "loan_value": 565119.77,
+   "today_buy_balance": null,
+   "today_sell_balance": null,
+   "cash_in": 0.0
+  },
+  "negative_positions": {},
+  "alert": null
+ },
+ "health": {
+  "ts": "2027-01-02 19:52:43",
+  "alerts_n": 3,
+  "alerts": [
+   "方向台账只有 auto-base，无人工三层预测: 2027-01-04 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明",
+   "tick采集缺失: 最新20261030 < 上一交易日20261231 (Windows 15:10任务; 自动重试=None)",
+   "tick采集覆盖不足: 83/200 skipped=[] errors=117"
+  ]
+ },
+ "pipeline_pending": [],
+ "analyst_overlay_plan": {
+  "as_of": "2027-01-02",
+  "status": "non_trading_day",
+  "days": 20
+ },
+ "manual_exec_lock": {},
+ "risk_precheck": {
+  "ts": "2027-01-01T23:28:09",
+  "date": "2026-12-31",
+  "ok": true,
+  "high_n": 0,
+  "report": "/root/quant/reports/risk/risk_precheck_20261231.json"
+ },
+ "compliance": {
+  "ts": "2027-01-01T23:28:09",
+  "date": "2026-12-31",
+  "ok": true,
+  "findings_n": 1,
+  "high_n": 0,
+  "report": "/root/quant/reports/compliance/compliance_20261231.json"
+ },
+ "daily_recon": {
+  "ts": "2027-01-02T18:15:03",
+  "date": "2027-01-02",
+  "ok": true,
+  "breaks": [],
+  "report": "/root/quant/reports/recon/daily_recon_20270102.json"
+ },
+ "local_alerts_recent": [
+  {
+   "ts": "2027-01-02 19:57:07",
+   "level": "warning",
+   "content": "[track_cb] 对账未收敛 1只: 123107:实盘163≠目标0"
+  },
+  {
+   "ts": "2027-01-02 19:57:07",
+   "level": "info",
+   "content": "[track_cb] 调仓完成 (2026-09-23)\n卖出 1 笔 / 买入 0 笔 / 风控拦截 0 笔"
+  },
+  {
+   "ts": "2027-01-02 19:57:54",
+   "level": "error",
+   "content": "[track_cb] 删笔清单券触发强制退出: 128142 sell (清单原因: 合成删卖)"
+  },
+  {
+   "ts": "2027-01-02 19:57:55",
+   "level": "error",
+   "content": "[track_a] 持仓无目标手数, 跳过卖出 1只 (fail-safe): ['600030'] —— 信号生成器shares未补齐, 请检查 daily_signal 数据完整性"
+  },
+  {
+   "ts": "2027-01-02 19:57:55",
+   "level": "info",
+   "content": "[track_a] 调仓完成 (2026-09-02)\n卖出 0 笔 / 买入 1 笔 / 风控拦截 0 笔"
+  },
+  {
+   "ts": "2027-01-02 19:57:55",
+   "level": "warning",
+   "content": "[track_a] 对账未收敛 1只: 300433:实盘500≠目标0"
+  },
+  {
+   "ts": "2027-01-02 19:57:55",
+   "level": "info",
+   "content": "[track_a] 调仓完成 (2026-09-02)\n卖出 1 笔 / 买入 0 笔 / 风控拦截 0 笔"
+  },
+  {
+   "ts": "2027-01-02 19:57:55",
+   "level": "info",
+   "content": "[track_cb] 调仓完成 (2026-09-23)\n卖出 0 笔 / 买入 0 笔 / 风控拦截 0 笔"
+  },
+  {
+   "ts": "2027-01-02 19:57:55",
+   "level": "warning",
+   "content": "[track_cb] 对账未收敛 1只: 123107:实盘163≠目标0"
+  },
+  {
+   "ts": "2027-01-02 19:57:55",
+   "level": "info",
+   "content": "[track_cb] 调仓完成 (2026-09-23)\n卖出 1 笔 / 买入 0 笔 / 风控拦截 0 笔"
+  }
+ ],
+ "decision_queue": [
+  "健康行有 3 条告警待查看/处置",
+  "下一交易日三层预测需人工登记"
+ ],
+ "note": "本简报只汇总事实，不构成下单指令；任何交易需用户批准。"
+}
