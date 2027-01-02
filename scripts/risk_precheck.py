@@ -53,6 +53,15 @@ def _price(code: str, pos: dict, day: str) -> float:
     return 0.0
 
 
+def _capital_config_issues():
+    """Fail closed when signal/NAV/risk/QMT execution capital or risk constants drift."""
+    try:
+        import check_config_alignment as _cca
+        return list(_cca.capital_alignment_issues())
+    except Exception as exc:  # noqa: BLE001
+        return ["config alignment check unavailable: %s" % exc]
+
+
 def _industry_map() -> dict:
     try:
         import pandas as pd
@@ -73,6 +82,9 @@ def build() -> dict:
 
     def add(sev, code, detail):
         findings.append({"severity": sev, "code": code, "detail": detail})
+
+    for issue in _capital_config_issues():
+        add("high", "config_capital_drift", issue)
 
     stocks = {}
     for g in ("g0", "g1"):

@@ -1,0 +1,132 @@
+{
+ "as_of": "2026-09-30",
+ "cost_cb": 0.001,
+ "arms": {
+  "A_baseline": {
+   "metrics": {
+    "n": 1857,
+    "ann_pct": 9.15,
+    "sharpe": 1.158,
+    "dd_pct": -15.91
+   },
+   "cb": {
+    "n": 1857,
+    "ann_pct": 12.86,
+    "sharpe": 1.227,
+    "dd_pct": -22.06
+   },
+   "trig": 1,
+   "dh": 2,
+   "n": 1857
+  },
+  "B_st": {
+   "metrics": {
+    "n": 1857,
+    "ann_pct": 8.85,
+    "sharpe": 1.125,
+    "dd_pct": -15.91
+   },
+   "cb": {
+    "n": 1857,
+    "ann_pct": 12.42,
+    "sharpe": 1.192,
+    "dd_pct": -22.05
+   },
+   "trig": 1,
+   "dh": 2,
+   "n": 1857
+  },
+  "C_industry": {
+   "metrics": {
+    "n": 1857,
+    "ann_pct": 7.96,
+    "sharpe": 1.029,
+    "dd_pct": -15.74
+   },
+   "cb": {
+    "n": 1857,
+    "ann_pct": 11.12,
+    "sharpe": 1.092,
+    "dd_pct": -21.82
+   },
+   "trig": 1,
+   "dh": 2,
+   "n": 1857
+  },
+  "D_st_industry": {
+   "metrics": {
+    "n": 1857,
+    "ann_pct": 7.96,
+    "sharpe": 1.029,
+    "dd_pct": -15.74
+   },
+   "cb": {
+    "n": 1857,
+    "ann_pct": 11.12,
+    "sharpe": 1.092,
+    "dd_pct": -21.82
+   },
+   "trig": 1,
+   "dh": 2,
+   "n": 1857
+  }
+ },
+ "paired_vs_A": {
+  "B_st": {
+   "ann_delta_pp": -0.267,
+   "t": -1.567,
+   "ci95_pp": [
+    -0.601,
+    0.067
+   ],
+   "mde80_pp": 0.477,
+   "n_months": 92
+  },
+  "C_industry": {
+   "ann_delta_pp": -1.089,
+   "t": -2.471,
+   "ci95_pp": [
+    -1.952,
+    -0.225
+   ],
+   "mde80_pp": 1.234,
+   "n_months": 92
+  },
+  "D_st_industry": {
+   "ann_delta_pp": -1.089,
+   "t": -2.471,
+   "ci95_pp": [
+    -1.952,
+    -0.225
+   ],
+   "mde80_pp": 1.234,
+   "n_months": 92
+  }
+ },
+ "oos": {
+  "B_st": {
+   "n": 666,
+   "ann_pct": 7.17,
+   "sharpe": 0.751,
+   "dd_pct": -15.91
+  },
+  "C_industry": {
+   "n": 666,
+   "ann_pct": 6.76,
+   "sharpe": 0.72,
+   "dd_pct": -15.74
+  },
+  "D_st_industry": {
+   "n": 666,
+   "ann_pct": 6.76,
+   "sharpe": 0.72,
+   "dd_pct": -15.74
+  },
+  "A_baseline": {
+   "n": 666,
+   "ann_pct": 7.58,
+   "sharpe": 0.788,
+   "dd_pct": -15.91
+  }
+ }
+}

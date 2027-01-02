@@ -1,0 +1,177 @@
+{
+ "as_of": "2026-12-11",
+ "start": "2026-07-03",
+ "end": "2026-12-10",
+ "n_days": 109,
+ "core_cost": 0.0005,
+ "t_cost_rt": 0.001,
+ "note": "111 5min days; core Donchian20/10; T only if core long",
+ "main_sell_high": {
+  "core": {
+   "n": 109,
+   "ann_pct": -19.93,
+   "vol_pct": 24.4,
+   "sharpe": -0.786,
+   "maxdd_pct": -20.35,
+   "total_pct": -9.16
+  },
+  "combined": {
+   "n": 109,
+   "ann_pct": -20.78,
+   "vol_pct": 24.5,
+   "sharpe": -0.828,
+   "maxdd_pct": -20.45,
+   "total_pct": -9.59
+  },
+  "trades": {
+   "n": 20,
+   "win": 50.0,
+   "avg_pct": -0.26,
+   "median_pct": -0.519,
+   "sum_pct": -5.19,
+   "cum_pct": -5.19,
+   "maxdd_pct": -8.93,
+   "worst_pct": -1.385,
+   "best_pct": 0.927,
+   "t": -1.02,
+   "target_pct": 45.0,
+   "stop_pct": 50.0,
+   "close_pct": 5.0
+  },
+  "eligible_days": 19,
+  "trades_on_core_long": 6,
+  "overlay_sum_pct": -0.46,
+  "cost_sensitivity": {
+   "0.0005": {
+    "trades": 20,
+    "n": 109,
+    "ann_pct": -20.6,
+    "vol_pct": 24.5,
+    "sharpe": -0.818,
+    "maxdd_pct": -20.42,
+    "total_pct": -9.5
+   },
+   "0.001": {
+    "trades": 20,
+    "n": 109,
+    "ann_pct": -20.78,
+    "vol_pct": 24.5,
+    "sharpe": -0.828,
+    "maxdd_pct": -20.45,
+    "total_pct": -9.59
+   },
+   "0.0015": {
+    "trades": 20,
+    "n": 109,
+    "ann_pct": -20.97,
+    "vol_pct": 24.5,
+    "sharpe": -0.837,
+    "maxdd_pct": -20.48,
+    "total_pct": -9.68
+   }
+  }
+ },
+ "secondary_buy_low": {
+  "core_2_3": {
+   "n": 109,
+   "ann_pct": -13.19,
+   "vol_pct": 16.3,
+   "sharpe": -0.786,
+   "maxdd_pct": -13.92,
+   "total_pct": -5.93
+  },
+  "combined": {
+   "n": 109,
+   "ann_pct": -12.86,
+   "vol_pct": 16.1,
+   "sharpe": -0.776,
+   "maxdd_pct": -13.78,
+   "total_pct": -5.78
+  },
+  "trades": {
+   "n": 20,
+   "win": 65.0,
+   "avg_pct": 0.135,
+   "median_pct": 0.887,
+   "sum_pct": 2.7,
+   "cum_pct": 2.62,
+   "maxdd_pct": -5.33,
+   "worst_pct": -1.376,
+   "best_pct": 0.935,
+   "t": 0.56,
+   "target_pct": 65.0,
+   "stop_pct": 30.0,
+   "close_pct": 5.0
+  },
+  "eligible_days": 19,
+  "overlay_sum_pct": 0.15
+ },
+ "permanent_100_sell_high": {
+  "core": {
+   "n": 109,
+   "ann_pct": -58.3,
+   "vol_pct": 54.4,
+   "sharpe": -1.339,
+   "maxdd_pct": -47.9,
+   "total_pct": -31.5
+  },
+  "combined": {
+   "n": 109,
+   "ann_pct": -59.85,
+   "vol_pct": 54.0,
+   "sharpe": -1.425,
+   "maxdd_pct": -48.05,
+   "total_pct": -32.61
+  },
+  "trades": {
+   "n": 20,
+   "win": 50.0,
+   "avg_pct": -0.26,
+   "median_pct": -0.519,
+   "sum_pct": -5.19,
+   "cum_pct": -5.19,
+   "maxdd_pct": -8.93,
+   "worst_pct": -1.385,
+   "best_pct": 0.927,
+   "t": -1.02,
+   "target_pct": 45.0,
+   "stop_pct": 50.0,
+   "close_pct": 5.0
+  },
+  "overlay_sum_pct": -1.73
+ },
+ "permanent_2_3_buy_low": {
+  "core_2_3": {
+   "n": 109,
+   "ann_pct": -42.36,
+   "vol_pct": 36.3,
+   "sharpe": -1.339,
+   "maxdd_pct": -34.72,
+   "total_pct": -21.2
+  },
+  "combined": {
+   "n": 109,
+   "ann_pct": -41.22,
+   "vol_pct": 36.6,
+   "sharpe": -1.27,
+   "maxdd_pct": -34.76,
+   "total_pct": -20.53
+  },
+  "trades": {
+   "n": 20,
+   "win": 65.0,
+   "avg_pct": 0.135,
+   "median_pct": 0.887,
+   "sum_pct": 2.7,
+   "cum_pct": 2.62,
+   "maxdd_pct": -5.33,
+   "worst_pct": -1.376,
+   "best_pct": 0.935,
+   "t": 0.56,
+   "target_pct": 65.0,
+   "stop_pct": 30.0,
+   "close_pct": 5.0
+  },
+  "overlay_sum_pct": 0.9
+ }
+}

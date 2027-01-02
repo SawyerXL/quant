@@ -5,6 +5,8 @@ B. V0 baseline 重跑(复现现有口径) + 事件计数(pop/临时停牌/换仓
 C. V1: pop后剩余权重再归一(停牌即重配, 无闲置现金)
    V2: 僵尸券从宇宙剔除(文件已死尾的code不得进入任何快照选股)
 口径与 backtest_cb_doublelow.py 逐行一致, 仅加计数与变体。
+日程(2027-01-02 审计 F4 同步): 默认 snapdelay, 与 doublelow/实盘一致;
+旧同 bar 口径仅在显式 schedule="monthly_same_bar" 下复现。
 """
 import sys
 from pathlib import Path
@@ -14,7 +16,7 @@ import pandas as pd
 import numpy as np
 from loguru import logger
 from data.storage import load_meta
-from data.cb_select import select_double_low, filter_universe
+from data.cb_select import select_double_low, filter_universe, schedule_rebalance_due
 
 REAL_COST = 0.001
 TOP_N = 25
@@ -74,11 +76,14 @@ logger.info(f"   僵尸(券,月)记录: {zom_records}")
 # 选股过滤共用 data/cb_select (闸门二十一), 不再自带拷贝
 
 
-def run_bt(strategy="dblow", variant="V0", stats=None):
+def run_bt(strategy="dblow", variant="V0", stats=None, schedule="snapdelay"):
+    if schedule not in ("snapdelay", "monthly_same_bar"):
+        raise ValueError("unknown schedule: %r" % (schedule,))
     nav = pd.Series(1.0, index=all_dates)
     cur_weights = {}
     snap_idx = 0
     last_snap_date = None
+    last_acted_snap = None
     pops, temp_pops, skip_rebal, blocked_top = [], 0, 0, 0
 
     for i, date in enumerate(all_dates):
@@ -119,7 +124,8 @@ def run_bt(strategy="dblow", variant="V0", stats=None):
             last_snap_date = snap_dates[snap_idx]
             snap_idx += 1
 
-        if last_snap_date and str(last_snap_date.date())[:10] == date_str:
+        if schedule_rebalance_due(schedule, date, last_snap_date,
+                                  last_acted_snap):
             snap = snapshots[snapshots["snap_date"] == last_snap_date]
             if snap.empty:
                 continue
@@ -153,6 +159,7 @@ def run_bt(strategy="dblow", variant="V0", stats=None):
             exit_w = sum(cur_weights.get(c, 0) for c in old_set - new_set)
             nav.iloc[i] *= (1 - (enter_w + exit_w) / 2 * REAL_COST * 2)
             cur_weights = new_w
+            last_acted_snap = last_snap_date
 
     if stats is not None:
         stats["pops"] = len(pops)

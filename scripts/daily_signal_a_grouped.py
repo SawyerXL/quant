@@ -39,7 +39,7 @@ logger.add("logs/signal_a_grouped_{time:YYYY-MM-DD}.log",
            rotation="1 day", retention="365 days")
 
 GROUPS = {"g0": 2, "g1": 7}          # 组偏移(交易日), 摊平定案{2,7}
-GROUP_CAPITAL = 500_000              # 每组50万(方案A: 股票100万=2组)
+GROUP_CAPITAL = 150_000              # 30/70: 股票腿30万 = 2组×15万 (2026-12-14 配置)
 N_HOLDINGS = 30                      # pool30定案
 _DRY_RUN = os.environ.get("GROUP_SIGNAL_DRY_RUN", "0") == "1"
 # 2026-11-01 实盘隔离: live Linux 仓设 SIGNAL_DIR=signals; 默认仿真不变。

@@ -1,0 +1,65 @@
+{
+ "as_of": "2026-09-30",
+ "premium_rows": 37081,
+ "premium_dates": 95,
+ "arms": {
+  "A_price": {
+   "metrics": {
+    "n": 1857,
+    "ann_pct": 9.1,
+    "sharpe": 1.15,
+    "dd_pct": -15.91
+   },
+   "cb": {
+    "n": 1857,
+    "ann_pct": 12.78,
+    "sharpe": 1.218,
+    "dd_pct": -22.06
+   },
+   "trig": 1,
+   "dh": 2,
+   "n": 1857
+  },
+  "B_true_doublelow": {
+   "metrics": {
+    "n": 1857,
+    "ann_pct": 12.08,
+    "sharpe": 1.122,
+    "dd_pct": -11.46
+   },
+   "cb": {
+    "n": 1857,
+    "ann_pct": 17.18,
+    "sharpe": 1.194,
+    "dd_pct": -17.36
+   },
+   "trig": 0,
+   "dh": 0,
+   "n": 1857
+  }
+ },
+ "paired": {
+  "ann_delta_pp": 2.793,
+  "t": 1.188,
+  "ci95_pp": [
+   -1.815,
+   7.402
+  ],
+  "mde80_pp": 6.588,
+  "n_months": 92
+ },
+ "oos": {
+  "A_price": {
+   "n": 666,
+   "ann_pct": 7.59,
+   "sharpe": 0.79,
+   "dd_pct": -15.91
+  },
+  "B_true_doublelow": {
+   "n": 666,
+   "ann_pct": 4.23,
+   "sharpe": 0.448,
+   "dd_pct": -9.84
+  }
+ }
+}

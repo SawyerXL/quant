@@ -43,18 +43,23 @@ SPEC = {
 
 # 资金口径(2026-10-23 补): 实盘链多个脚本各写一份资金常量，切换时漏改一个
 # 就会"信号按40万下、NAV按100万算"——不报错、数字合理，与 TP 三方漂移同型。
-# 内部一致性(各常量互等)永远强制；声明计划(100万实盘)在切换日把
-# CAPITAL_PLAN 改为 "live100w" 后才强制(仿真期有意保持 160万口径)。
-CAPITAL_PLAN = "sim160w"
+# 内部一致性(各常量互等)永远强制；所有声明计划均强制对齐（2027-01-02 审计:
+# 旧逻辑只对 live100w 强制，live100w_30_70 不对齐也能 PASS）。
+CAPITAL_PLAN = "live100w_30_70"
 PLANS = {"sim160w": {"stock": 1_000_000, "cb": 600_000},
-         "live100w": {"stock": 400_000, "cb": 600_000}}
+         "live100w": {"stock": 400_000, "cb": 600_000},
+         "live100w_30_70": {"stock": 300_000, "cb": 700_000}}
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _const(path: str, name: str):
     """读模块级字面量常量(不 import, 避免副作用/重依赖)。"""
     import ast
+    p = Path(path)
+    if not p.is_absolute():
+        p = PROJECT_ROOT / p
     try:
-        tree = ast.parse(Path(path).read_text(encoding="utf-8"))
+        tree = ast.parse(p.read_text(encoding="utf-8"))
     except Exception:
         return None
     for node in tree.body:
@@ -66,6 +71,91 @@ def _const(path: str, name: str):
                     except Exception:
                         return None
     return None
+
+
+def capital_alignment_issues():
+    """资金/风控常量漂移清单；空列表=对齐。
+
+    所有已声明的计划都强制对齐（不再只对 live100w 生效）：信号、NAV、
+    cash_sweep、风控预检和 QMT 内置执行模型共用同一口径，任何一处漂移
+    都必须在篮子同步/交易前 fail-closed。
+    """
+    issues = []
+    gc = _const("scripts/daily_signal_a_grouped.py", "GROUP_CAPITAL")
+    groups = _const("scripts/daily_signal_a_grouped.py", "GROUPS")
+    cb = _const("scripts/cb_signal.py", "CB_CAPITAL")
+    nstock = _const("scripts/qmt_nav_track.py", "NOTIONAL")
+    ncb = _const("scripts/qmt_nav_track.py", "NOTIONAL_CB")
+    cash = _const("scripts/cash_sweep.py", "STOCK_CAPITAL")
+    stock_total = (gc * len(groups)
+                   if isinstance(gc, (int, float))
+                   and isinstance(groups, dict) and groups else None)
+
+    stock_vals = [stock_total, nstock, cash]
+    if any(v is None for v in stock_vals):
+        issues.append("stock capital constant missing: grouped=%r nav=%r cash=%r"
+                      % (stock_total, nstock, cash))
+    elif len(set(stock_vals)) != 1:
+        issues.append("stock capital inconsistent: grouped=%r nav=%r cash=%r"
+                      % (stock_total, nstock, cash))
+    if cb is None or ncb is None:
+        issues.append("CB capital constant missing: cb_signal=%r nav=%r"
+                      % (cb, ncb))
+    elif cb != ncb:
+        issues.append("CB capital inconsistent: cb_signal=%r nav=%r" % (cb, ncb))
+
+    plan = PLANS.get(CAPITAL_PLAN)
+    if not isinstance(plan, dict):
+        issues.append("unknown CAPITAL_PLAN=%r" % (CAPITAL_PLAN,))
+        return issues
+    if stock_total != plan["stock"]:
+        issues.append("stock plan mismatch: actual=%r plan[%s]=%r"
+                      % (stock_total, CAPITAL_PLAN, plan["stock"]))
+    if cb != plan["cb"]:
+        issues.append("CB plan mismatch: actual=%r plan[%s]=%r"
+                      % (cb, CAPITAL_PLAN, plan["cb"]))
+    total = plan["stock"] + plan["cb"]
+    # 下游实盘/执行载体同口径（2027-01-02 审计 F1/F3）
+    checks = [
+        ("daily_signal_a_v2 TRACK_A_CAPITAL",
+         _const("scripts/daily_signal_a_v2.py", "TRACK_A_CAPITAL"),
+         plan["stock"]),
+        ("cb_rebalance_preview CB_CAPITAL",
+         _const("scripts/cb_rebalance_preview.py", "CB_CAPITAL"), plan["cb"]),
+        ("risk_precheck STOCK_CAPITAL",
+         _const("scripts/risk_precheck.py", "STOCK_CAPITAL"), plan["stock"]),
+        ("risk_precheck CB_CAPITAL",
+         _const("scripts/risk_precheck.py", "CB_CAPITAL"), plan["cb"]),
+        ("risk_precheck TOTAL_CAPITAL",
+         _const("scripts/risk_precheck.py", "TOTAL_CAPITAL"), total),
+        ("P3_STOCK_EXEC CAPITAL",
+         _const("qmt_builtin/model_p3_stock_execute_ready.py", "CAPITAL"),
+         plan["stock"]),
+        ("P3_STOCK_EXEC TOTAL_CAPITAL",
+         _const("qmt_builtin/model_p3_stock_execute_ready.py", "TOTAL_CAPITAL"),
+         total),
+        ("P3_STOCK_EXEC MAX_DRAWDOWN",
+         _const("qmt_builtin/model_p3_stock_execute_ready.py", "MAX_DRAWDOWN"),
+         0.15),
+        ("P2_CB_EXEC CAPITAL",
+         _const("qmt_builtin/model_p2_cb_execute_ready.py", "CAPITAL"),
+         plan["cb"]),
+        ("P2_CB_EXEC TOTAL_CAPITAL",
+         _const("qmt_builtin/model_p2_cb_execute_ready.py", "TOTAL_CAPITAL"),
+         total),
+        ("P2_CB_EXEC MAX_DRAWDOWN",
+         _const("qmt_builtin/model_p2_cb_execute_ready.py", "MAX_DRAWDOWN"),
+         0.15),
+        ("P2_CB_EXEC MAX_ORDER",
+         _const("qmt_builtin/model_p2_cb_execute_ready.py", "MAX_ORDER"),
+         100_000.0),
+    ]
+    for label, actual, expected in checks:
+        if actual is None:
+            issues.append("%s missing" % label)
+        elif actual != expected:
+            issues.append("%s=%r expected %r" % (label, actual, expected))
+    return issues
 
 
 def capital_section() -> bool:
@@ -84,22 +174,18 @@ def capital_section() -> bool:
     print(f"  {'grouped GROUP_CAPITAL×组数':<30}{fmt(stock_total):>12}")
     print(f"  {'nav_track NOTIONAL':<30}{fmt(nstock):>12}")
     print(f"  {'cash_sweep STOCK_CAPITAL':<30}{fmt(cash):>12}")
-    # 缺失常量=fail（闸门五 fail-fast）：三处必须都读得到且互等，
-    # 少一处时"剩下的两处相等"不构成通过
-    vals = [stock_total, nstock, cash]
-    stock_ok = all(v is not None for v in vals) and len(set(vals)) == 1
-    cb_ok = cb is not None and ncb is not None and cb == ncb
-    print(f"  {'CB: cb_signal / nav_track':<30}{fmt(cb):>7} / {fmt(ncb)}"
-          f"  {'✅' if cb_ok else '❌'}")
-    if not (stock_ok and cb_ok):
-        print("  ❌ 资金常量内部不一致(部分切换?)")
-    plan = PLANS[CAPITAL_PLAN]
-    match = stock_total == plan["stock"] and cb == plan["cb"]
-    print(f"  声明计划 {CAPITAL_PLAN}: 股票{plan['stock']:,} + CB{plan['cb']:,}"
-          f" → {'已对齐 ✅' if match else '未对齐(切换未完成)'}")
-    if CAPITAL_PLAN == "live100w" and not match:
+    print(f"  {'CB: cb_signal / nav_track':<30}{fmt(cb):>7} / {fmt(ncb)}")
+    plan = PLANS.get(CAPITAL_PLAN)
+    if isinstance(plan, dict):
+        print(f"  声明计划 {CAPITAL_PLAN}: 股票{plan['stock']:,} + CB{plan['cb']:,}")
+    issues = capital_alignment_issues()
+    if issues:
+        print("  ❌ 资金/执行常量未对齐:")
+        for issue in issues:
+            print(f"    - {issue}")
         return False
-    return stock_ok and cb_ok
+    print(f"  资金/执行常量全部对齐 ✅ (计划 {CAPITAL_PLAN})")
+    return True
 
 
 def main():

@@ -18,8 +18,9 @@ git pull linux main >nul 2>&1
 python scripts\fetch_and_execute.py --track a
 python scripts\fetch_and_execute.py --track cb
 
-REM 现金短债扫尾: 档位≤0.5时闲置现金→511360(单次封顶20万, 分批建仓)
-python scripts\cash_sweep.py
+REM 2027-01-02: 旧外部 xtquant 链已冻结; QMT 内置模型为唯一执行路径。
+REM cash_sweep 仍可由人工显式调用但默认拒绝真实下单; 此处不再自动调用。
+REM python scripts\cash_sweep.py
 
 python scripts\reconcile.py --track a
 

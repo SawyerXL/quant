@@ -26,7 +26,7 @@ from monitoring.alerts import send_alert
 
 logger.add("logs/signal_a_v2_{time:YYYY-MM-DD}.log", rotation="1 day", retention="365 days")
 
-TRACK_A_CAPITAL = 300_000  # 2026-09-02 摊平口径定案: 股票100万(2组×50万, 过渡期单日历按全量生成; 摊平日历部署后按组50万拆分) + CB60万
+TRACK_A_CAPITAL = 300_000  # 30/70 股票腿名义30万 (2026-12-14 配置; 旧"股票100万+CB60万"口径作废)
 N_HOLDINGS      = 30
 MAX_VOL20       = 5.0   # v2.1 拥挤度过滤: 剔除20日波动率>5%的票(严格口径, 不含最近一日)
 MA10_EXIT_DAYS  = 4   # 2026-09-02 权威口径对齐(v2.3 MA10-4d; 原=3是遗留偏差, ptrade决策点4)

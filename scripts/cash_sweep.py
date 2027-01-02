@@ -26,7 +26,7 @@ from config.settings import MAX_SINGLE_ORDER_VALUE
 BOND_ETF = "511360"
 BOND_TICK = 0.001
 MIN_AMOUNT = 20_000          # 2万以下不折腾
-STOCK_CAPITAL = 1_000_000    # 方案A: 股票track名义100万
+STOCK_CAPITAL = 300_000    # 方案A: 股票track名义100万
 
 
 def _live_ref():

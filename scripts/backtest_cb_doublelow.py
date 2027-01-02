@@ -5,6 +5,9 @@
  price-only 是定案非欠账——修复否决三条: 30%下修率/乐观偏误/股票链耦合, 见账本)
 基准: 同期全市场存续可转债等权全持(同universe/同成本/同调仓频率)
 严格: 双边0.1%成本 | 排除临近强赎/低评级/小规模 | point-in-time | 含退市债
+日程(2027-01-02 审计 F4 修): 默认 snapdelay = 快照日之后首个交易日执行,
+与实盘 cb_signal 月度日程一致; 旧同 bar 口径仅用 schedule="monthly_same_bar"
+显式复现, 不得再作为实盘对照基线。
 """
 import sys
 from pathlib import Path
@@ -13,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import pandas as pd, numpy as np
 from loguru import logger
 from data.storage import load_meta
-from data.cb_select import select_double_low, filter_universe
+from data.cb_select import select_double_low, filter_universe, schedule_rebalance_due
 
 REAL_COST = 0.001   # 转债双边0.1%
 TOP_N = 25
@@ -60,11 +63,14 @@ all_dates = sorted(price_panel.keys())
 # 通用回测: strategy="dblow" or "equal"(全市场等权基准)
 # 选股过滤共用 data/cb_select (闸门二十一)
 # ══════════════════════════════════════════════════════════════════
-def run_bt(strategy="dblow"):
+def run_bt(strategy="dblow", schedule="snapdelay"):
+    if schedule not in ("snapdelay", "monthly_same_bar"):
+        raise ValueError("unknown schedule: %r" % (schedule,))
     nav = pd.Series(1.0, index=all_dates)
     cur_weights = {}
     snap_idx = 0
     last_snap_date = None
+    last_acted_snap = None
 
     for i, date in enumerate(all_dates):
         date_str = str(date.date())[:10]
@@ -92,8 +98,9 @@ def run_bt(strategy="dblow"):
             last_snap_date = snap_dates[snap_idx]
             snap_idx += 1
 
-        # Rebalance
-        if last_snap_date and str(last_snap_date.date())[:10] == date_str:
+        # Rebalance: 快照日收盘后才可用 → 默认在快照日之后首个交易日调仓
+        if schedule_rebalance_due(schedule, date, last_snap_date,
+                                  last_acted_snap):
             snap = snapshots[snapshots['snap_date'] == last_snap_date]
             if snap.empty: continue
 
@@ -119,6 +126,7 @@ def run_bt(strategy="dblow"):
             nav.iloc[i] *= (1 - (enter_w + exit_w)/2 * REAL_COST * 2)
 
             cur_weights = new_w
+            last_acted_snap = last_snap_date
     return nav
 
 # ══════════════════════════════════════════════════════════════════

@@ -57,3 +57,22 @@ def select_double_low(snap: pd.DataFrame, top=None) -> list:
     df = df.dropna(subset=["dblow"])
     ranked = df.sort_values("dblow")["code"].tolist()
     return ranked[:top] if top else ranked
+
+
+def schedule_rebalance_due(schedule, date, last_snap_date, last_acted_snap):
+    """CB 月度调仓日程判定（闸门二十一唯一实现，2027-01-02 审计 F4）。
+
+    snapdelay（实盘口径）= 快照日之后首个交易日执行（快照收盘后才可用）；
+    monthly_same_bar 仅为复现旧回测的同 bar 口径。"""
+    if last_snap_date is None:
+        return False
+    if schedule == "snapdelay":
+        d = pd.Timestamp(date)
+        s = pd.Timestamp(last_snap_date)
+        acted = (last_acted_snap is not None
+                 and pd.Timestamp(last_acted_snap) == s)
+        return (not acted) and d > s
+    if schedule == "monthly_same_bar":
+        return (pd.Timestamp(date).date()
+                == pd.Timestamp(last_snap_date).date())
+    raise ValueError("unknown schedule: %r" % (schedule,))

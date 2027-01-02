@@ -60,6 +60,19 @@ def is_trading_day(day: date, cal_path: Path | None = None) -> bool:
     return day.isoformat() in days
 
 
+def capital_config_blocked(issues=None) -> str | None:
+    """Fail closed before uploading baskets when capital/risk config drifts."""
+    if issues is None:
+        try:
+            import check_config_alignment as _cca
+            issues = _cca.capital_alignment_issues()
+        except Exception as exc:  # noqa: BLE001
+            return "capital config check failed: %s" % exc
+    if issues:
+        return "capital config drift: %s" % "; ".join(str(x) for x in issues)
+    return None
+
+
 def validate_manifest(staging: Path, require_date: str | None = None) -> dict:
     mp = staging / "manifest.json"
     if not mp.exists():
@@ -237,6 +250,9 @@ def main() -> int:
             write_state(state, state_path)
             logger.info("non-trading day {}, skip basket sync", as_of)
             return 0
+        cfg_reason = capital_config_blocked()
+        if cfg_reason:
+            raise SyncError(cfg_reason)
         local_lock = (ROOT / "logs" / "manual_exec_lock.json").exists()
         remote_state = remote_lock_state(args.host, args.port, args.user,
                                          args.key)

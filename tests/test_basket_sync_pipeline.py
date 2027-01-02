@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -38,6 +39,22 @@ def _signals(tmp_path):
     _write(tmp_path / "signal_cb_latest.json", {
         "signal_date": "2026-12-31", "capital": 700000,
         "holdings": ["110085"], "shares": {"110085": 220}})
+
+
+def test_capital_config_blocked_fail_closed(tmp_path, monkeypatch):
+    assert sync.capital_config_blocked([]) is None
+    assert "drift" in sync.capital_config_blocked(["stock plan mismatch"])
+    monkeypatch.setattr(sync, "is_trading_day",
+                        lambda d, cal_path=None: True)
+    monkeypatch.setattr(sync, "capital_config_blocked",
+                        lambda issues=None: "capital config drift: injected")
+    monkeypatch.setattr(sys, "argv",
+                        ["sync", "--state", str(tmp_path / "state.json"),
+                         "--as-of", "2026-12-31"])
+    assert sync.main() == 2
+    state = json.loads((tmp_path / "state.json").read_text(encoding="utf-8"))
+    assert state["ok"] is False
+    assert "capital config drift" in state["error"]
 
 
 def test_build_writes_industry_code_basket_and_manifest(tmp_path):

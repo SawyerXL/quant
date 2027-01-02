@@ -1,0 +1,362 @@
+{
+ "0.15": {
+  "0.00": {
+   "n": 1885,
+   "ann_pct": 14.9,
+   "sharpe": 1.411,
+   "dd_pct": -20.28,
+   "triggers": 3,
+   "days_halted": 42
+  },
+  "0.05": {
+   "n": 1885,
+   "ann_pct": 14.18,
+   "sharpe": 1.405,
+   "dd_pct": -19.35,
+   "triggers": 2,
+   "days_halted": 36
+  },
+  "0.10": {
+   "n": 1885,
+   "ann_pct": 13.46,
+   "sharpe": 1.397,
+   "dd_pct": -18.42,
+   "triggers": 2,
+   "days_halted": 30
+  },
+  "0.15": {
+   "n": 1885,
+   "ann_pct": 12.75,
+   "sharpe": 1.386,
+   "dd_pct": -17.48,
+   "triggers": 2,
+   "days_halted": 8
+  },
+  "0.20": {
+   "n": 1885,
+   "ann_pct": 12.03,
+   "sharpe": 1.372,
+   "dd_pct": -16.54,
+   "triggers": 1,
+   "days_halted": 2
+  },
+  "0.25": {
+   "n": 1885,
+   "ann_pct": 11.32,
+   "sharpe": 1.354,
+   "dd_pct": -15.6,
+   "triggers": 1,
+   "days_halted": 2
+  },
+  "0.30": {
+   "n": 1885,
+   "ann_pct": 10.6,
+   "sharpe": 1.331,
+   "dd_pct": -14.66,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.35": {
+   "n": 1885,
+   "ann_pct": 9.89,
+   "sharpe": 1.303,
+   "dd_pct": -13.72,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.40": {
+   "n": 1885,
+   "ann_pct": 9.18,
+   "sharpe": 1.267,
+   "dd_pct": -12.77,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.45": {
+   "n": 1885,
+   "ann_pct": 8.47,
+   "sharpe": 1.224,
+   "dd_pct": -11.83,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.50": {
+   "n": 1885,
+   "ann_pct": 7.75,
+   "sharpe": 1.171,
+   "dd_pct": -10.88,
+   "triggers": 0,
+   "days_halted": 0
+  }
+ },
+ "0.20": {
+  "0.00": {
+   "n": 1885,
+   "ann_pct": 14.9,
+   "sharpe": 1.411,
+   "dd_pct": -20.28,
+   "triggers": 1,
+   "days_halted": 2
+  },
+  "0.05": {
+   "n": 1885,
+   "ann_pct": 14.18,
+   "sharpe": 1.405,
+   "dd_pct": -19.35,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.10": {
+   "n": 1885,
+   "ann_pct": 13.46,
+   "sharpe": 1.397,
+   "dd_pct": -18.42,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.15": {
+   "n": 1885,
+   "ann_pct": 12.75,
+   "sharpe": 1.386,
+   "dd_pct": -17.48,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.20": {
+   "n": 1885,
+   "ann_pct": 12.03,
+   "sharpe": 1.372,
+   "dd_pct": -16.54,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.25": {
+   "n": 1885,
+   "ann_pct": 11.32,
+   "sharpe": 1.354,
+   "dd_pct": -15.6,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.30": {
+   "n": 1885,
+   "ann_pct": 10.6,
+   "sharpe": 1.331,
+   "dd_pct": -14.66,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.35": {
+   "n": 1885,
+   "ann_pct": 9.89,
+   "sharpe": 1.303,
+   "dd_pct": -13.72,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.40": {
+   "n": 1885,
+   "ann_pct": 9.18,
+   "sharpe": 1.267,
+   "dd_pct": -12.77,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.45": {
+   "n": 1885,
+   "ann_pct": 8.47,
+   "sharpe": 1.224,
+   "dd_pct": -11.83,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.50": {
+   "n": 1885,
+   "ann_pct": 7.75,
+   "sharpe": 1.171,
+   "dd_pct": -10.88,
+   "triggers": 0,
+   "days_halted": 0
+  }
+ },
+ "0.25": {
+  "0.00": {
+   "n": 1885,
+   "ann_pct": 14.9,
+   "sharpe": 1.411,
+   "dd_pct": -20.28,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.05": {
+   "n": 1885,
+   "ann_pct": 14.18,
+   "sharpe": 1.405,
+   "dd_pct": -19.35,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.10": {
+   "n": 1885,
+   "ann_pct": 13.46,
+   "sharpe": 1.397,
+   "dd_pct": -18.42,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.15": {
+   "n": 1885,
+   "ann_pct": 12.75,
+   "sharpe": 1.386,
+   "dd_pct": -17.48,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.20": {
+   "n": 1885,
+   "ann_pct": 12.03,
+   "sharpe": 1.372,
+   "dd_pct": -16.54,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.25": {
+   "n": 1885,
+   "ann_pct": 11.32,
+   "sharpe": 1.354,
+   "dd_pct": -15.6,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.30": {
+   "n": 1885,
+   "ann_pct": 10.6,
+   "sharpe": 1.331,
+   "dd_pct": -14.66,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.35": {
+   "n": 1885,
+   "ann_pct": 9.89,
+   "sharpe": 1.303,
+   "dd_pct": -13.72,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.40": {
+   "n": 1885,
+   "ann_pct": 9.18,
+   "sharpe": 1.267,
+   "dd_pct": -12.77,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.45": {
+   "n": 1885,
+   "ann_pct": 8.47,
+   "sharpe": 1.224,
+   "dd_pct": -11.83,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.50": {
+   "n": 1885,
+   "ann_pct": 7.75,
+   "sharpe": 1.171,
+   "dd_pct": -10.88,
+   "triggers": 0,
+   "days_halted": 0
+  }
+ },
+ "none": {
+  "0.00": {
+   "n": 1885,
+   "ann_pct": 14.9,
+   "sharpe": 1.411,
+   "dd_pct": -20.28,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.05": {
+   "n": 1885,
+   "ann_pct": 14.18,
+   "sharpe": 1.405,
+   "dd_pct": -19.35,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.10": {
+   "n": 1885,
+   "ann_pct": 13.46,
+   "sharpe": 1.397,
+   "dd_pct": -18.42,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.15": {
+   "n": 1885,
+   "ann_pct": 12.75,
+   "sharpe": 1.386,
+   "dd_pct": -17.48,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.20": {
+   "n": 1885,
+   "ann_pct": 12.03,
+   "sharpe": 1.372,
+   "dd_pct": -16.54,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.25": {
+   "n": 1885,
+   "ann_pct": 11.32,
+   "sharpe": 1.354,
+   "dd_pct": -15.6,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.30": {
+   "n": 1885,
+   "ann_pct": 10.6,
+   "sharpe": 1.331,
+   "dd_pct": -14.66,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.35": {
+   "n": 1885,
+   "ann_pct": 9.89,
+   "sharpe": 1.303,
+   "dd_pct": -13.72,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.40": {
+   "n": 1885,
+   "ann_pct": 9.18,
+   "sharpe": 1.267,
+   "dd_pct": -12.77,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.45": {
+   "n": 1885,
+   "ann_pct": 8.47,
+   "sharpe": 1.224,
+   "dd_pct": -11.83,
+   "triggers": 0,
+   "days_halted": 0
+  },
+  "0.50": {
+   "n": 1885,
+   "ann_pct": 7.75,
+   "sharpe": 1.171,
+   "dd_pct": -10.88,
+   "triggers": 0,
+   "days_halted": 0
+  }
+ }
+}

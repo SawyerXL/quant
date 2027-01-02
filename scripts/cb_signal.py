@@ -33,7 +33,7 @@ from data.storage import load_meta
 from data.cb_select import select_double_low
 from monitoring.alerts import send_alert
 
-CB_CAPITAL = 600_000
+CB_CAPITAL = 700_000
 TOP_N = 25
 # 2026-09-22 停牌过滤(甲乙丙定案=甲, N=10 与回测 V3 一致, 判据出数前锁):
 # 候选最新日线 bar 距今 >N 个交易日 → 排除, 从全排名向下补足 25 只。

@@ -1,0 +1,93 @@
+diff --git a/scripts/cash_sweep.py b/scripts/cash_sweep.py
+index 9c72ae0..0000001 100644
+--- a/scripts/cash_sweep.py
++++ b/scripts/cash_sweep.py
+@@ -26,5 +26,5 @@ from config.settings import MAX_SINGLE_ORDER_VALUE
+ BOND_ETF = "511360"
+ BOND_TICK = 0.001
+ MIN_AMOUNT = 20_000          # 2万以下不折腾
+-STOCK_CAPITAL = 300_000    # 方案A: 股票track名义100万
++STOCK_CAPITAL = 100_000    # 30/70 -> 10/90: 股票腿10万
+ 
+diff --git a/scripts/cb_signal.py b/scripts/cb_signal.py
+index d6695f1..0000001 100644
+--- a/scripts/cb_signal.py
++++ b/scripts/cb_signal.py
+@@ -33,7 +33,7 @@ from data.storage import load_meta
+ from data.cb_select import select_double_low
+ from monitoring.alerts import send_alert
+ 
+-CB_CAPITAL = 700_000
++CB_CAPITAL = 900_000
+ TOP_N = 25
+ # 2026-09-22 停牌过滤(甲乙丙定案=甲, N=10 与回测 V3 一致, 判据出数前锁):
+ # 候选最新日线 bar 距今 >N 个交易日 → 排除, 从全排名向下补足 25 只。
+diff --git a/scripts/check_config_alignment.py b/scripts/check_config_alignment.py
+index 848a27e..0000001 100644
+--- a/scripts/check_config_alignment.py
++++ b/scripts/check_config_alignment.py
+@@ -45,8 +45,9 @@ SPEC = {
+ # 就会"信号按40万下、NAV按100万算"——不报错、数字合理，与 TP 三方漂移同型。
+ # 内部一致性(各常量互等)永远强制；声明计划(100万实盘)在切换日把
+ # CAPITAL_PLAN 改为 "live100w" 后才强制(仿真期有意保持 160万口径)。
+-CAPITAL_PLAN = "live100w_30_70"
++CAPITAL_PLAN = "live100w_10_90"
+ PLANS = {"sim160w": {"stock": 1_000_000, "cb": 600_000},
+          "live100w": {"stock": 400_000, "cb": 600_000},
+-         "live100w_30_70": {"stock": 300_000, "cb": 700_000}}
++         "live100w_30_70": {"stock": 300_000, "cb": 700_000},
++         "live100w_10_90": {"stock": 100_000, "cb": 900_000}}
+ 
+diff --git a/scripts/daily_signal_a_grouped.py b/scripts/daily_signal_a_grouped.py
+index 0760597..0000001 100644
+--- a/scripts/daily_signal_a_grouped.py
++++ b/scripts/daily_signal_a_grouped.py
+@@ -39,7 +39,7 @@ logger.add("logs/signal_a_grouped_{time:YYYY-MM-DD}.log",
+            rotation="1 day", retention="365 days")
+ 
+ GROUPS = {"g0": 2, "g1": 7}          # 组偏移(交易日), 摊平定案{2,7}
+-GROUP_CAPITAL = 150_000              # 每组50万(方案A: 股票100万=2组)
++GROUP_CAPITAL = 50_000               # 10/90: 股票10万=2组×5万
+ N_HOLDINGS = 30                      # pool30定案
+ _DRY_RUN = os.environ.get("GROUP_SIGNAL_DRY_RUN", "0") == "1"
+ # 2026-11-01 实盘隔离: live Linux 仓设 SIGNAL_DIR=signals; 默认仿真不变。
+diff --git a/scripts/daily_signal_a_v2.py b/scripts/daily_signal_a_v2.py
+index 28773ef..0000001 100644
+--- a/scripts/daily_signal_a_v2.py
++++ b/scripts/daily_signal_a_v2.py
+@@ -26,7 +26,7 @@ from monitoring.alerts import send_alert
+ 
+ logger.add("logs/signal_a_v2_{time:YYYY-MM-DD}.log", rotation="1 day", retention="365 days")
+ 
+-TRACK_A_CAPITAL = 300_000  # 2026-09-02 摊平口径定案: 股票100万(2组×50万, 过渡期单日历按全量生成; 摊平日历部署后按组50万拆分) + CB60万
++TRACK_A_CAPITAL = 100_000  # 10/90: 股票10万 + CB90万
+ N_HOLDINGS      = 30
+ MAX_VOL20       = 5.0   # v2.1 拥挤度过滤: 剔除20日波动率>5%的票(严格口径, 不含最近一日)
+ MA10_EXIT_DAYS  = 4   # 2026-09-02 权威口径对齐(v2.3 MA10-4d; 原=3是遗留偏差, ptrade决策点4)
+diff --git a/scripts/qmt_nav_track.py b/scripts/qmt_nav_track.py
+index ae9a236..0000001 100644
+--- a/scripts/qmt_nav_track.py
++++ b/scripts/qmt_nav_track.py
+@@ -42,7 +42,7 @@ from data.storage import load_daily
+ from run_backtest_a import COMMISSION, CASH_YIELD
+ 
+-NOTIONAL   = 300_000
+-NOTIONAL_CB = 700_000
++NOTIONAL   = 100_000
++NOTIONAL_CB = 900_000
+ CB_PREFIX  = ("110", "111", "113", "118", "123", "127", "128")
+ SNAP_DIR   = Path("logs")
+ NAV_FILE   = Path("logs/qmt_nav_history.parquet")
+diff --git a/config/settings.py b/config/settings.py
+index 0000000..0000001 100644
+--- a/config/settings.py
++++ b/config/settings.py
+@@ -35,7 +35,7 @@
+ # ---------- 全局风控 ----------
+ # Track A: 每只约2万，Track B: 每只约5万，上限设10万（防止录入错误的0多打一个）
+ MAX_SINGLE_ORDER_VALUE   = 100_000   # 单笔订单金额上限（防错单）
+-MAX_ACCOUNT_DRAWDOWN     = 0.15      # 账户回撤熔断线(2026-09-02 约束引擎网格定案: -15%=约束画像黄金档, 全期触发1次/B伤害仅-0.43pp; 原25%在50万/组约束画像下永不触发)
++MAX_ACCOUNT_DRAWDOWN     = 0.20      # 草案待确认：10/90 回撤红线（方案文档列 18%，本草案 20%，原 15%）
+ 
+ # ---------- 环境标志 ----------
+ ENV = os.getenv("ENV", "development")

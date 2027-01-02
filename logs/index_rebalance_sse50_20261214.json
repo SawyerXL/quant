@@ -1,0 +1,92 @@
+{
+ "as_of": "2026-12-14",
+ "events": 15,
+ "coverage": {
+  "weights": 7000,
+  "event_dates": 15
+ },
+ "results": {
+  "add": {
+   "h5": {
+    "n": 71,
+    "n_events": 15,
+    "mean_pct": 0.813,
+    "median_pct": -0.285,
+    "win_rate": 46.5,
+    "t": 1.17,
+    "p": 0.2407,
+    "early_pct": 1.507,
+    "late_pct": 0.577,
+    "early_n": 18,
+    "late_n": 53
+   },
+   "h10": {
+    "n": 71,
+    "n_events": 15,
+    "mean_pct": 0.94,
+    "median_pct": 0.327,
+    "win_rate": 52.1,
+    "t": 1.01,
+    "p": 0.3114,
+    "early_pct": 0.3,
+    "late_pct": 1.157,
+    "early_n": 18,
+    "late_n": 53
+   },
+   "h20": {
+    "n": 71,
+    "n_events": 15,
+    "mean_pct": -0.001,
+    "median_pct": 0.603,
+    "win_rate": 53.5,
+    "t": -0.0,
+    "p": 0.9996,
+    "early_pct": 0.02,
+    "late_pct": -0.008,
+    "early_n": 18,
+    "late_n": 53
+   }
+  },
+  "del": {
+   "h5": {
+    "n": 70,
+    "n_events": 15,
+    "mean_pct": -1.007,
+    "median_pct": -1.498,
+    "win_rate": 32.9,
+    "t": -1.37,
+    "p": 0.1716,
+    "early_pct": 0.747,
+    "late_pct": -1.615,
+    "early_n": 18,
+    "late_n": 52
+   },
+   "h10": {
+    "n": 70,
+    "n_events": 15,
+    "mean_pct": -0.927,
+    "median_pct": -2.152,
+    "win_rate": 35.7,
+    "t": -0.94,
+    "p": 0.3459,
+    "early_pct": 0.106,
+    "late_pct": -1.284,
+    "early_n": 18,
+    "late_n": 52
+   },
+   "h20": {
+    "n": 70,
+    "n_events": 15,
+    "mean_pct": -0.863,
+    "median_pct": -2.805,
+    "win_rate": 30.0,
+    "t": -0.73,
+    "p": 0.4673,
+    "early_pct": -2.893,
+    "late_pct": -0.16,
+    "early_n": 18,
+    "late_n": 52
+   }
+  }
+ }
+}
