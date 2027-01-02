@@ -83,3 +83,26 @@ def test_tca_no_orders_does_not_report_zero_slippage(tmp_path, monkeypatch):
         "prev_close": None, "open": None, "close": None, "vwap": None}
     assert tca._slip_bp("BUY", 10.1, 10.0) == 100.0
     assert tca._slip_bp("SELL", 9.9, 10.0) == 100.0
+
+
+def test_daily_recon_uses_qmt_curr_margin_identity(tmp_path, monkeypatch):
+    logs = tmp_path / "logs"
+    logs.mkdir(parents=True)
+    payload = {
+        "parsed_at": "2027-01-02T10:00:00", "source_log": "x",
+        "snapshot": {
+            "ts": "2027-01-02 10:00:00",
+            "account": {"cash": 1000.0, "market": 500.0, "total": 1450.0,
+                        "curr_margin": 450.0},
+            "positions": {"600000": [100, 100, 9.0, 500.0, 10.0]},
+            "orders": [],
+        },
+    }
+    (logs / "qmt_snapshot_latest.json").write_text(
+        json.dumps(payload), encoding="utf-8")
+    monkeypatch.setattr(rec, "ROOT", tmp_path)
+    monkeypatch.setattr(rec, "ARCHIVE_DIR", tmp_path / "logs" / "arch")
+    rep = rec.build()
+    assert rep["breaks"] == []
+    assert rep["ok"] is True
+    assert rep["market_vs_margin_gap"] == 50.0

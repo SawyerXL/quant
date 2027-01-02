@@ -82,6 +82,7 @@ def _account():
         "total_debit": _opt_round(_get(a, ["m_dTotalDebit"]), 2),
         "fetch_balance": _opt_round(_get(a, ["m_dFetchBalance"]), 2),
         "commission": _opt_round(_get(a, ["m_dCommission", "m_dComission"]), 2),
+        "curr_margin": _opt_round(_get(a, ["m_dCurrMargin"]), 2),
         "pre_balance": _opt_round(_get(a, ["m_dPreBalance"]), 2),
         "init_balance": _opt_round(_get(a, ["m_dInitBalance"]), 2),
         "frozen_margin": _opt_round(_get(a, ["m_dFrozenMargin"]), 2),

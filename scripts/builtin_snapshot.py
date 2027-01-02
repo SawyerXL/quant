@@ -106,11 +106,18 @@ def load_builtin_snapshot(path: Any, expected_date: Optional[str] = None,
               "frozen_commission", "position_profit",
               "buy_wait_money", "sell_wait_money", "entrust_asset",
               "assure_asset", "total_debit", "fetch_balance", "commission",
+              "curr_margin",
               "pre_balance", "init_balance", "frozen_margin", "stock_value",
               "fund_value", "loan_value", "today_buy_balance",
               "today_sell_balance", "cash_in"):
         if k in acct_raw:
             account[k] = (None if acct_raw[k] is None else _float(acct_raw[k]))
+    # V4 debug snapshot stores m_dCurrMargin under all_numeric; expose it when
+    # the compact field is absent so reconciliation can use QMT's own formula.
+    if "curr_margin" not in account:
+        dbg = acct_raw.get("all_numeric") if isinstance(acct_raw.get("all_numeric"), dict) else {}
+        if "m_dCurrMargin" in dbg:
+            account["curr_margin"] = _float(dbg.get("m_dCurrMargin"))
     negatives = {c: row["volume"] for c, row in positions.items()
                  if row["volume"] < 0}
     age_h = (now - ts_dt).total_seconds() / 3600.0

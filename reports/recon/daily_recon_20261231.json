@@ -1,6 +1,6 @@
 {
  "ok": false,
- "as_of": "2027-01-01T22:53:44",
+ "as_of": "2027-01-01T23:28:09",
  "snapshot_ts": "2026-12-31 15:04:53",
  "snapshot_date": "2026-12-31",
  "account": {
@@ -8,6 +8,7 @@
   "cash": 9405133.31,
   "market_value": 566277.77
  },
+ "account_recon_fields": {},
  "positions_count": 26,
  "position_mv_sum": 566277.77,
  "unrealized_pnl_sum": -28716.91,

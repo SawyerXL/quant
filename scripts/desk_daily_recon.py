@@ -96,20 +96,37 @@ def build() -> dict:
         "frozen_commission", "position_profit",
         "buy_wait_money", "sell_wait_money", "entrust_asset",
         "assure_asset", "total_debit", "fetch_balance", "commission",
+        "curr_margin",
         "pre_balance", "init_balance", "frozen_margin", "stock_value",
         "fund_value", "loan_value", "today_buy_balance",
         "today_sell_balance", "cash_in") if k in raw_acct}
+    if "curr_margin" not in recon_fields and acct.get("curr_margin") is not None:
+        recon_fields["curr_margin"] = acct.get("curr_margin")
     breaks = []
+    market_vs_margin_gap = None
 
     mv_sum = round(sum(v.get("market_value", 0.0) for v in pos.values()), 2)
     if abs(mv_sum - acct.get("market_value", 0.0)) > 1.0:
         breaks.append("position_mv_sum %.2f != account.market_value %.2f" % (
             mv_sum, acct.get("market_value", 0.0)))
-    cm = round(acct.get("cash", 0.0) + acct.get("market_value", 0.0), 2)
-    if abs(cm - acct.get("total_assets", 0.0)) > 0.01:
-        breaks.append("cash+market %.2f != total %.2f (diff %.2f)" % (
-            cm, acct.get("total_assets", 0.0),
-            cm - acct.get("total_assets", 0.0)))
+    cash = acct.get("cash", 0.0)
+    market = acct.get("market_value", 0.0)
+    curr_margin = acct.get("curr_margin")
+    if curr_margin is not None:
+        # QMT m_dBalance/m_dPreBalance identity is cash + m_dCurrMargin, not
+        # cash + market value. For CBs the two valuation bases differ slightly.
+        cm = round(cash + curr_margin, 2)
+        market_vs_margin_gap = round(market - curr_margin, 2)
+        if abs(cm - acct.get("total_assets", 0.0)) > 0.01:
+            breaks.append("cash+curr_margin %.2f != total %.2f (diff %.2f)" % (
+                cm, acct.get("total_assets", 0.0),
+                cm - acct.get("total_assets", 0.0)))
+    else:
+        cm = round(cash + market, 2)
+        if abs(cm - acct.get("total_assets", 0.0)) > 0.01:
+            breaks.append("cash+market %.2f != total %.2f (diff %.2f)" % (
+                cm, acct.get("total_assets", 0.0),
+                cm - acct.get("total_assets", 0.0)))
     neg = {c: v["volume"] for c, v in pos.items() if v.get("volume", 0) < 0}
     if neg:
         breaks.append("negative_positions %s" % neg)
@@ -148,6 +165,7 @@ def build() -> dict:
         "snapshot_date": day,
         "account": acct,
         "account_recon_fields": recon_fields,
+        "market_vs_margin_gap": market_vs_margin_gap,
         "positions_count": len(pos),
         "position_mv_sum": mv_sum,
         "unrealized_pnl_sum": round(unrealized, 2),
@@ -161,6 +179,7 @@ def build() -> dict:
         "limitations": [
             "company actions/dividends/interest not in snapshot",
             "P&L attribution by trade/cash not exact without fills",
+            "QMT total = cash + m_dCurrMargin; market_vs_margin_gap is valuation basis difference, not cash loss",
         ],
     }
 
@@ -177,6 +196,7 @@ def main() -> int:
              "", "- ok: `%s`" % rep.get("ok"),
              "- account: `%s`" % rep.get("account"),
              "- raw_account_fields: `%s`" % rep.get("account_recon_fields"),
+             "- market_vs_margin_gap: `%s`" % rep.get("market_vs_margin_gap"),
              "- positions: %s, mv_sum=%s, unrealized=%s" % (
                  rep.get("positions_count"), rep.get("position_mv_sum"),
                  rep.get("unrealized_pnl_sum")),

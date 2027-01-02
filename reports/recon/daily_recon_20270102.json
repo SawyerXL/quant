@@ -1,0 +1,291 @@
+{
+ "ok": true,
+ "as_of": "2027-01-02T11:16:08",
+ "snapshot_ts": "2027-01-02 11:14:02",
+ "snapshot_date": "2027-01-02",
+ "account": {
+  "total_assets": 9971367.2,
+  "cash": 9405133.31,
+  "market_value": 566277.77,
+  "asset_balance": 9971367.2,
+  "balance": 9971367.2,
+  "frozen_cash": 0.0,
+  "frozen_commission": 0.0,
+  "position_profit": -28716.91,
+  "buy_wait_money": 0.0,
+  "sell_wait_money": 0.0,
+  "entrust_asset": 9971367.2,
+  "assure_asset": 9971367.2,
+  "total_debit": 0.0,
+  "fetch_balance": 9405133.31,
+  "commission": 0.0,
+  "pre_balance": 9971367.2,
+  "init_balance": 0.0,
+  "frozen_margin": 0.0,
+  "stock_value": 1158.0,
+  "fund_value": 0.0,
+  "loan_value": 565119.77,
+  "today_buy_balance": null,
+  "today_sell_balance": null,
+  "cash_in": 0.0,
+  "curr_margin": 566233.89
+ },
+ "account_recon_fields": {
+  "asset_balance": 9971367.2,
+  "balance": 9971367.2,
+  "frozen_cash": 0.0,
+  "frozen_commission": 0.0,
+  "position_profit": -28716.91,
+  "buy_wait_money": 0.0,
+  "sell_wait_money": 0.0,
+  "entrust_asset": 9971367.2,
+  "assure_asset": 9971367.2,
+  "total_debit": 0.0,
+  "fetch_balance": 9405133.31,
+  "commission": 0.0,
+  "pre_balance": 9971367.2,
+  "init_balance": 0.0,
+  "frozen_margin": 0.0,
+  "stock_value": 1158.0,
+  "fund_value": 0.0,
+  "loan_value": 565119.77,
+  "today_buy_balance": null,
+  "today_sell_balance": null,
+  "cash_in": 0.0,
+  "curr_margin": 566233.89
+ },
+ "market_vs_margin_gap": 43.88,
+ "positions_count": 26,
+ "position_mv_sum": 566277.77,
+ "unrealized_pnl_sum": -28716.91,
+ "breaks": [],
+ "daily_change": {
+  "prev_date": "2026-12-31",
+  "total_change": 1.26,
+  "cash_change": 0.0,
+  "market_change": 0.0
+ },
+ "stock_actual": [
+  "600000"
+ ],
+ "stock_target": [],
+ "stock_extra": [
+  "600000"
+ ],
+ "stock_missing": [],
+ "positions": [
+  {
+   "code": "110085",
+   "volume": 220,
+   "cost": 108.5065,
+   "last": 96.971,
+   "mv": 21333.62,
+   "unrealized_pnl": -2537.81
+  },
+  {
+   "code": "110087",
+   "volume": 210,
+   "cost": 113.4336,
+   "last": 103.994,
+   "mv": 21838.74,
+   "unrealized_pnl": -1982.32
+  },
+  {
+   "code": "110092",
+   "volume": 330,
+   "cost": 70.7939,
+   "last": 94.726,
+   "mv": 31259.58,
+   "unrealized_pnl": 7897.59
+  },
+  {
+   "code": "113048",
+   "volume": 210,
+   "cost": 112.8695,
+   "last": 109.897,
+   "mv": 23078.37,
+   "unrealized_pnl": -624.22
+  },
+  {
+   "code": "113049",
+   "volume": 220,
+   "cost": 106.7567,
+   "last": 106.209,
+   "mv": 23365.98,
+   "unrealized_pnl": -120.49
+  },
+  {
+   "code": "113051",
+   "volume": 210,
+   "cost": 114.2555,
+   "last": 109.631,
+   "mv": 23022.51,
+   "unrealized_pnl": -971.14
+  },
+  {
+   "code": "113052",
+   "volume": 210,
+   "cost": 113.0464,
+   "last": 109.31,
+   "mv": 22955.1,
+   "unrealized_pnl": -784.64
+  },
+  {
+   "code": "113053",
+   "volume": 210,
+   "cost": 117.5719,
+   "last": 111.4,
+   "mv": 23394.0,
+   "unrealized_pnl": -1296.1
+  },
+  {
+   "code": "113627",
+   "volume": 210,
+   "cost": 110.1881,
+   "last": 108.181,
+   "mv": 22718.01,
+   "unrealized_pnl": -421.49
+  },
+  {
+   "code": "113633",
+   "volume": 210,
+   "cost": 112.4221,
+   "last": 108.315,
+   "mv": 22746.15,
+   "unrealized_pnl": -862.49
+  },
+  {
+   "code": "113648",
+   "volume": 210,
+   "cost": 112.8367,
+   "last": 103.28,
+   "mv": 21688.8,
+   "unrealized_pnl": -2006.91
+  },
+  {
+   "code": "118022",
+   "volume": 210,
+   "cost": 113.3627,
+   "last": 108.055,
+   "mv": 22691.55,
+   "unrealized_pnl": -1114.62
+  },
+  {
+   "code": "118034",
+   "volume": 210,
+   "cost": 116.7263,
+   "last": 97.478,
+   "mv": 20470.38,
+   "unrealized_pnl": -4042.14
+  },
+  {
+   "code": "123107",
+   "volume": 210,
+   "cost": 114.8607,
+   "last": 109.756,
+   "mv": 23048.76,
+   "unrealized_pnl": -1071.99
+  },
+  {
+   "code": "123113",
+   "volume": 210,
+   "cost": 112.3505,
+   "last": 111.399,
+   "mv": 23393.79,
+   "unrealized_pnl": -199.81
+  },
+  {
+   "code": "123117",
+   "volume": 210,
+   "cost": 110.6642,
+   "last": 108.782,
+   "mv": 22844.22,
+   "unrealized_pnl": -395.26
+  },
+  {
+   "code": "123119",
+   "volume": 210,
+   "cost": 114.0417,
+   "last": 110.497,
+   "mv": 23204.37,
+   "unrealized_pnl": -744.39
+  },
+  {
+   "code": "127030",
+   "volume": 220,
+   "cost": 109.2159,
+   "last": 107.62,
+   "mv": 23676.4,
+   "unrealized_pnl": -351.1
+  },
+  {
+   "code": "127038",
+   "volume": 210,
+   "cost": 113.1096,
+   "last": 110.78,
+   "mv": 23263.8,
+   "unrealized_pnl": -489.22
+  },
+  {
+   "code": "127040",
+   "volume": 210,
+   "cost": 118.1342,
+   "last": 114.99,
+   "mv": 24147.9,
+   "unrealized_pnl": -660.28
+  },
+  {
+   "code": "127044",
+   "volume": 210,
+   "cost": 112.0719,
+   "last": 110.215,
+   "mv": 23145.15,
+   "unrealized_pnl": -389.95
+  },
+  {
+   "code": "127049",
+   "volume": 220,
+   "cost": 106.807,
+   "last": 101.51,
+   "mv": 22332.2,
+   "unrealized_pnl": -1165.34
+  },
+  {
+   "code": "127061",
+   "volume": 230,
+   "cost": 97.4692,
+   "last": 80.226,
+   "mv": 18451.98,
+   "unrealized_pnl": -3965.94
+  },
+  {
+   "code": "127068",
+   "volume": 210,
+   "cost": 114.5181,
+   "last": 100.315,
+   "mv": 21066.15,
+   "unrealized_pnl": -2982.65
+  },
+  {
+   "code": "127089",
+   "volume": 210,
+   "cost": 112.1449,
+   "last": 76.106,
+   "mv": 15982.26,
+   "unrealized_pnl": -7568.17
+  },
+  {
+   "code": "600000",
+   "volume": 100,
+   "cost": 10.2403,
+   "last": 11.58,
+   "mv": 1158.0,
+   "unrealized_pnl": 133.97
+  }
+ ],
+ "limitations": [
+  "company actions/dividends/interest not in snapshot",
+  "P&L attribution by trade/cash not exact without fills",
+  "QMT total = cash + m_dCurrMargin; market_vs_margin_gap is valuation basis difference, not cash loss"
+ ]
+}
