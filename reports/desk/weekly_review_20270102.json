@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T11:33:39",
+  "generated_at": "2027-01-02T15:22:04",
   "report_date": "2027-01-02",
   "read_only": true,
   "market_week": {
@@ -83,7 +83,7 @@
     }
   },
   "health": {
-    "ts": "2027-01-02 11:33:25",
+    "ts": "2027-01-02 15:19:24",
     "n_alerts": 4,
     "alerts": [
       "旧快照历史负持仓记录 ['002028'] 未在新内置快照出现（执行层仍按0隔离，缺清零证据）",
@@ -127,7 +127,7 @@
     "note": "forward tagging starts next trading-day update"
   },
   "news_coverage": {
-    "ts": "2027-01-02T11:30:02",
+    "ts": "2027-01-02T14:30:01",
     "sources_ok": [
       "sina_global",
       "csrc",
@@ -137,9 +137,9 @@
       "gov_cn"
     ],
     "sources_fail": [],
-    "precheck_file": "news_precheck_20270101.json",
-    "n_material": 265,
-    "n_policy_hit": 340,
+    "precheck_file": "news_precheck_20270102.json",
+    "n_material": 315,
+    "n_policy_hit": 308,
     "feed_incomplete": false
   },
   "calendar": {

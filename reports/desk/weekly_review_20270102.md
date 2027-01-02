@@ -1,6 +1,6 @@
 # 周末交易台复盘（只读） 2027-01-02
 
-- 生成时间: 2027-01-02T11:33:39
+- 生成时间: 2027-01-02T15:22:04
 - 性质: 周末复盘/下周准备；只读，不构成交易指令。
 
 ## 1. 本周市场
@@ -38,7 +38,7 @@
 
 - 周检: weekly_data_quality_20270101.json as_of=2027-01-01 FAIL=0
 - 日线血缘: {"status": "missing", "note": "forward tagging starts next trading-day update"}
-- 消息源覆盖: {"ts": "2027-01-02T11:30:02", "sources_ok": ["sina_global", "csrc", "sse", "szse", "mof", "gov_cn"], "sources_fail": [], "precheck_file": "news_precheck_20270101.json", "n_material": 265, "n_policy_hit": 340, "feed_incomplete": false}
+- 消息源覆盖: {"ts": "2027-01-02T14:30:01", "sources_ok": ["sina_global", "csrc", "sse", "szse", "mof", "gov_cn"], "sources_fail": [], "precheck_file": "news_precheck_20270102.json", "n_material": 315, "n_policy_hit": 308, "feed_incomplete": false}
 - 日历覆盖: {"ok": true, "n_missing": 0, "missing": []}
 - 下一批交易日: 2027-01-04, 2027-01-05, 2027-01-06, 2027-01-07, 2027-01-08
 

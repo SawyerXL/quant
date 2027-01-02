@@ -1,8 +1,8 @@
 # 待人工审阅包（只读）
 
-- 生成时间: 2027-01-02T03:33:39+00:00
+- 生成时间: 2027-01-02T07:22:05+00:00
 - 性质: **只读汇编；不替人类做 decide / accept / 清 flags**
-- 当前健康行: ts=2027-01-02 11:33:25，alerts=4，tunnel=up，daily_recon_ok=True，basket_sync_ok=True
+- 当前健康行: ts=2027-01-02 15:19:24，alerts=4，tunnel=up，daily_recon_ok=True，basket_sync_ok=True
 - 最新周检: logs/weekly_data_quality_20270101.json（as_of=2027-01-01，FAIL=0）
 
 ## 1. 研究流水线：待人类 decide 的假设
@@ -124,5 +124,5 @@
 - `logs/evolution_ledger.jsonl` sha256=b7bd28278e0a4f2457792bfcd9b040ff1224f13e34668253f430590d2ad0fd9d
 - `logs/conclusion_dependencies.json` sha256=ff36c68135c4b4a26987a630b1c531c975b0aa8178cb07f66fdba26ea94ee77c
 - `logs/conclusion_review_state.json` sha256=f5c3698869b9ed86ec6717ad7accc475d8b8451965e3d947dfee8bf882c9e6db
-- `logs/daily_health_line.json` sha256=7cd388ab050b5b02b92a57e1528e451f218f2f84367ff4bbf7570847841d9b5e
+- `logs/daily_health_line.json` sha256=a0ac44a85b09e56733e8f85297d63f8a6226b0c17c5b69736f43e691f3e03314
 - `logs/weekly_data_quality_20270101.json` sha256=3f8978d74e78fb5127352c040b8da2651a1098fd265c1c95b474b16d9253254c

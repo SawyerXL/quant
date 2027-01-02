@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T03:33:39+00:00",
+  "generated_at": "2027-01-02T07:22:05+00:00",
   "read_only": true,
   "human_decision_required": true,
   "pending_hypotheses": [
@@ -1066,7 +1066,7 @@
     }
   ],
   "current_signals": {
-    "health_ts": "2027-01-02 11:33:25",
+    "health_ts": "2027-01-02 15:19:24",
     "health_alerts": [
       "旧快照历史负持仓记录 ['002028'] 未在新内置快照出现（执行层仍按0隔离，缺清零证据）",
       "方向台账只有 auto-base，无人工三层预测: 2027-01-04 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明",
@@ -1105,7 +1105,7 @@
     },
     {
       "path": "logs/daily_health_line.json",
-      "sha256": "7cd388ab050b5b02b92a57e1528e451f218f2f84367ff4bbf7570847841d9b5e"
+      "sha256": "a0ac44a85b09e56733e8f85297d63f8a6226b0c17c5b69736f43e691f3e03314"
     },
     {
       "path": "logs/weekly_data_quality_20270101.json",
