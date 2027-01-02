@@ -27,3 +27,4 @@
 | 2027-01-02 | 600000 100 股处置：保留为 P3 smoke 测试遗留（不自动卖）；黄金/现金不处理 | Claude（用户授权按最优方案决定） | docs/002028_600000_forensics_20270102.md；成本 10.2403/现价 11.58/市值 1,158/浮盈 +133.97；非策略持仓 | 模拟账户观测；recon/compliance 继续标 stock_extra（低级别）；不启动 execute 模型/不下单；未来真实账户独立无残留 |
 | 2027-01-02 | 邮件告警通道：维持暂时关闭（ALERT_EMAIL_ENABLED!=1），本地 outbox + 健康行告警继续；模拟期不恢复邮件外发 | Claude（用户授权按最优方案决定） | monitoring/alerts.py；用户 2027-01-01 原决定；当前 3 条已知告警会形成日常噪音 | 告警不丢失（local JSONL）；实盘前/告警降噪后再评估恢复 |
 | 2027-01-02 | 10 条历史结论：维持 needs_review/冻结，不引用未复验结论；不沿用旧数值进入当前 30/70 决策 | Claude（用户授权按最优方案决定） | logs/conclusion_review_state.json；历史写库依赖交集 | 研究治理；后续引用前按 `conclusion_deps.py` 依赖表逐条复验 |
+| 2027-01-02 | 剩余 3 个工程候选（策略守护 unknown / 旧日期预测占位 / 结论复核）按 monitor/已转移关闭，evolution 14/14 retired | Claude（用户授权按最优方案决定） | evolution_ledger seq 26-28；audit_ok=true；review_pack pending_hypotheses=0, evolution_candidates=0, conclusions_needs_review=10 | 工程队列清空；结论治理与周一人工登记仍由对应流程跟踪 |

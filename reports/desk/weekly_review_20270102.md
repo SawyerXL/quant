@@ -1,6 +1,6 @@
 # 周末交易台复盘（只读） 2027-01-02
 
-- 生成时间: 2027-01-02T16:02:10
+- 生成时间: 2027-01-02T16:05:39
 - 性质: 周末复盘/下周准备；只读，不构成交易指令。
 
 ## 1. 本周市场
@@ -28,7 +28,7 @@
 ## 4. 研究与人工队列
 
 - 研究流水线待决: 0 条
-- 审阅包: {"pending_hypotheses": 0, "evolution_candidates": 3, "conclusions_needs_review": 10}
+- 审阅包: {"pending_hypotheses": 0, "evolution_candidates": 0, "conclusions_needs_review": 10}
 
 ## 5. 数据质量 / 血缘 / 消息覆盖 / 日历
 

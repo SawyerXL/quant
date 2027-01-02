@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T16:02:10",
+  "generated_at": "2027-01-02T16:05:39",
   "report_date": "2027-01-02",
   "read_only": true,
   "market_week": {
@@ -95,7 +95,7 @@
     "pending": [],
     "review_pack": {
       "pending_hypotheses": 0,
-      "evolution_candidates": 3,
+      "evolution_candidates": 0,
       "conclusions_needs_review": 10
     }
   },

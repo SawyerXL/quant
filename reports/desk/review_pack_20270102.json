@@ -1,58 +1,9 @@
 {
-  "generated_at": "2027-01-02T08:02:09+00:00",
+  "generated_at": "2027-01-02T08:05:39+00:00",
   "read_only": true,
   "human_decision_required": true,
   "pending_hypotheses": [],
-  "evolution_candidates": [
-    {
-      "id": "EV-c4b12842",
-      "event": "candidate",
-      "actor": "scan",
-      "ts": "2026-12-27T05:39:48+00:00",
-      "status": null,
-      "priority": "P2",
-      "layer": "prediction",
-      "title": "健康行告警: 方向台账只有 auto-base，无人工三层预测: 2026-12-28 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明",
-      "evidence": [
-        "logs/daily_health_line.json: 方向台账只有 auto-base，无人工三层预测: 2026-12-28 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明"
-      ],
-      "proposed_action": "定位根因（先证据后写入）；可修则补测试/脚本，不可修则登记阻塞",
-      "source": "auto_scan",
-      "previous_event": null
-    },
-    {
-      "id": "EV-3548e59b",
-      "event": "candidate",
-      "actor": "scan",
-      "ts": "2026-12-27T05:39:48+00:00",
-      "status": null,
-      "priority": "P2",
-      "layer": "research",
-      "title": "策略守护: 有策略处于 watch/retired/unknown",
-      "evidence": [
-        "logs/strategy_guard_state.json: combo_30_70:unknown,combo_40_60:unknown,cb_leg_n60:unknown,stock_leg_2x20:unknown"
-      ],
-      "proposed_action": "补齐守护指标或确认状态；unknown 需明确度量或退役判定",
-      "source": "auto_scan",
-      "previous_event": null
-    },
-    {
-      "id": "EV-ea674f84",
-      "event": "candidate",
-      "actor": "scan",
-      "ts": "2026-12-27T05:39:48+00:00",
-      "status": null,
-      "priority": "P2",
-      "layer": "research",
-      "title": "结论复核: 10 条结论被数据写入标需复核",
-      "evidence": [
-        "logs/conclusion_review_state.json: pool30_vs_800_draw,pool_contribution_neg,s68_four_arms,timing_effect,component_effect,pool30_negative_alpha,lookahead_constant,a0_800_negative,cb_backtest_results,residual_upper_bound"
-      ],
-      "proposed_action": "按 conclusion_deps 清单排序核对；确认无影响或重跑受影响结论",
-      "source": "auto_scan",
-      "previous_event": null
-    }
-  ],
+  "evolution_candidates": [],
   "conclusions_needs_review": [
     {
       "id": "residual_upper_bound",
@@ -332,7 +283,7 @@
     },
     {
       "path": "logs/evolution_ledger.jsonl",
-      "sha256": "8d3c0b29510d03536f1f736c3c859e5f944d27a77e5cece99c5d7a502e097bda"
+      "sha256": "70c42075e21553d136195e9600c4a7b5deae08ab62785e4b65828705a756ffa7"
     },
     {
       "path": "logs/conclusion_dependencies.json",

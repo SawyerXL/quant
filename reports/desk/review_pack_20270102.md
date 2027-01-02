@@ -1,6 +1,6 @@
 # 待人工审阅包（只读）
 
-- 生成时间: 2027-01-02T08:02:09+00:00
+- 生成时间: 2027-01-02T08:05:39+00:00
 - 性质: **只读汇编；不替人类做 decide / accept / 清 flags**
 - 当前健康行: ts=2027-01-02 16:01:41，alerts=3，tunnel=up，daily_recon_ok=True，basket_sync_ok=True
 - 最新周检: logs/weekly_data_quality_20270101.json（as_of=2027-01-01，FAIL=0）
@@ -12,9 +12,7 @@
 
 | ID | 优先级 | 层 | 事件 | 标题 | 证据 |
 |---|---|---|---|---|---|
-| EV-c4b12842 | P2 | prediction | candidate | 健康行告警: 方向台账只有 auto-base，无人工三层预测: 2026-12-28 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明 | logs/daily_health_line.json: 方向台账只有 auto-base，无人工三层预测: 2026-12-28 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明 |
-| EV-3548e59b | P2 | research | candidate | 策略守护: 有策略处于 watch/retired/unknown | logs/strategy_guard_state.json: combo_30_70:unknown,combo_40_60:unknown,cb_leg_n60:unknown,stock_leg_2x20:unknown |
-| EV-ea674f84 | P2 | research | candidate | 结论复核: 10 条结论被数据写入标需复核 | logs/conclusion_review_state.json: pool30_vs_800_draw,pool_contribution_neg,s68_four_arms,timing_effect,component_effect,pool30_negative_alpha,lookahead_constant,a0_800_negative,cb_backtest_results,residual_upper_bound |
+| — | — | — | — | （无） | — |
 
 说明：台账原始候选状态均为 event=candidate；当前周检 FAIL=0、健康行 alerts=3（见下），不代表候选已关闭，需人类逐项 accept/retire。
 
@@ -42,7 +40,7 @@
 ## 5. 数据来源指纹
 
 - `logs/research_pipeline.jsonl` sha256=841dcf30cee90cb8d49ef502f8b9481afb9f103e61870fe7bc2195aaecb4b1ed
-- `logs/evolution_ledger.jsonl` sha256=8d3c0b29510d03536f1f736c3c859e5f944d27a77e5cece99c5d7a502e097bda
+- `logs/evolution_ledger.jsonl` sha256=70c42075e21553d136195e9600c4a7b5deae08ab62785e4b65828705a756ffa7
 - `logs/conclusion_dependencies.json` sha256=ff36c68135c4b4a26987a630b1c531c975b0aa8178cb07f66fdba26ea94ee77c
 - `logs/conclusion_review_state.json` sha256=f5c3698869b9ed86ec6717ad7accc475d8b8451965e3d947dfee8bf882c9e6db
 - `logs/daily_health_line.json` sha256=0686cbe2426cae18a532d8c8d0644384d2a46494823ebd67e47fcdc04746d2fe
