@@ -51,3 +51,5 @@
 | `logs/research_registration_stock_leg_index_20261214.md` | 2,854 | `3cfc8bbf85ce457e3390dc8921fd93baece69068705dc1d736a69ad33d1acd40` |
 | `logs/stock_leg_index_ab_20261214.json` | 2,592 | `1b65490b3b5b7609c2103106db8dc9dc9d4cd54310f3455fb7116c0b634266b1` |
 | `logs/stock_leg_index_ab_20261214.md` | 2,013 | `fb05a5fbf0795672e9a01792980609fef6099fbb1593d4724cbfcb84c0d3d6cb` |
+| `logs/config_30_70_20261109.patch` | 5,255 | `3ccdc62f9d5b7032a7306699c127fb0794860e081e452cf490b164e7e21d5ca8` |
+| `logs/alloc_30_70_stock_nav_20261113.csv` | 131,590 | `301b315c9bde135c34a0fd25b99b51cd48ae3eebef3a059b67f866b39560c828` |
