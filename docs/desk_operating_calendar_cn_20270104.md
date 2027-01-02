@@ -119,7 +119,6 @@
   覆盖上表全部检查点，含 09:20 `desk_open_brief.py`；核查 0 missing。
 - 核查：`.venv/bin/python scripts/desk_calendar_check.py`（对照已安装 crontab 与
   `config/desk_calendar.json`，缺失项退出 1；产物 `reports/desk/calendar_check_*.md/json`）。
-- 已知未闭环（非排程问题）：QMT 内置模型文件加密/导入真机验收、45.14 对账差额、
-  600000 多仓/002028 清零证据、tick 采集缺口、纸面账本 10-27→12-31 NAV 缺口重置决策、邮件临时关闭。
+- 已知未闭环（非排程问题）：QMT 内置模型已通过 GUI 导入，只读快照 `P2_SNAPSHOT_V5` 运行中（execute 模型已保存未启动）；45.14/43.88 对账差额已关闭（QMT `total=cash+m_dCurrMargin`，gap 为 CB 估值口径差）；NAV/纸面账本已于 2026-12-31 按 30/70 重置为种子 1.0；遗留 600000 多仓/002028 清零证据、tick 采集缺口、邮件临时关闭待用户裁定。
 - 自动化边界：预测人工三层登记、研究 decide、参数变更、实盘开启仍需用户；其余
   数据/对账/健康/告警/CI/备份按本日历自动运转。

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T00:04:27",
+  "generated_at": "2027-01-02T11:33:39",
   "report_date": "2027-01-02",
   "read_only": true,
   "market_week": {
@@ -33,18 +33,16 @@
     "last_down_limit_nonst": 16.0
   },
   "portfolio": {
-    "snapshot_ts": "2026-12-31 15:04:53",
+    "snapshot_ts": "2027-01-02 11:31:11",
     "positions_n": 26,
-    "account_total": 9971365.94,
+    "account_total": 9971367.2,
     "cash": 9405133.31,
     "market_value": 566277.77,
     "recon": {
-      "ts": "2027-01-01T23:28:09",
-      "date": "2026-12-31",
-      "ok": false,
-      "breaks": [
-        "cash+market 9971411.08 != total 9971365.94 (diff 45.14)"
-      ]
+      "ts": "2027-01-02T11:31:47",
+      "date": "2027-01-02",
+      "ok": true,
+      "breaks": []
     },
     "compliance": {
       "ts": "2027-01-01T23:28:09",
@@ -85,13 +83,10 @@
     }
   },
   "health": {
-    "ts": "2027-01-01 23:39:44",
-    "n_alerts": 7,
+    "ts": "2027-01-02 11:33:25",
+    "n_alerts": 4,
     "alerts": [
       "旧快照历史负持仓记录 ['002028'] 未在新内置快照出现（执行层仍按0隔离，缺清零证据）",
-      "每日对账未通过: /root/quant/reports/recon/daily_recon_20261231.json breaks=['cash+market 9971411.08 != total 9971365.94 (diff 45.14)']",
-      "卫星100w5w账本停滞: 最新2026-10-27 < 上一交易日2026-12-31 (18:25 cron?)",
-      "CB趋势过滤纸面账本停滞: 最新2026-10-27 < 上一交易日2026-12-31",
       "方向台账只有 auto-base，无人工三层预测: 2027-01-04 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明",
       "tick采集缺失: 最新20261030 < 上一交易日20261231 (Windows 15:10任务; 自动重试=False)",
       "tick采集覆盖不足: 83/200 skipped=[] errors=117"
@@ -132,7 +127,7 @@
     "note": "forward tagging starts next trading-day update"
   },
   "news_coverage": {
-    "ts": "2027-01-01T23:56:03",
+    "ts": "2027-01-02T11:30:02",
     "sources_ok": [
       "sina_global",
       "csrc",

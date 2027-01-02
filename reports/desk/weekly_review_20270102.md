@@ -1,6 +1,6 @@
 # 周末交易台复盘（只读） 2027-01-02
 
-- 生成时间: 2027-01-02T00:04:27
+- 生成时间: 2027-01-02T11:33:39
 - 性质: 周末复盘/下周准备；只读，不构成交易指令。
 
 ## 1. 本周市场
@@ -13,8 +13,8 @@
 
 ## 2. 组合/中后台状态
 
-- 快照: ts=2026-12-31 15:04:53，持仓 26 只，总资产 9971365.94，现金 9405133.31，市值 566277.77
-- 每日对账: {"ts": "2027-01-01T23:28:09", "date": "2026-12-31", "ok": false, "breaks": ["cash+market 9971411.08 != total 9971365.94 (diff 45.14)"]}
+- 快照: ts=2027-01-02 11:31:11，持仓 26 只，总资产 9971367.2，现金 9405133.31，市值 566277.77
+- 每日对账: {"ts": "2027-01-02T11:31:47", "date": "2027-01-02", "ok": true, "breaks": []}
 - 合规: {"ts": "2027-01-01T23:28:09", "date": "2026-12-31", "ok": true, "high_n": 0}
 - 风控预检: {"ts": "2027-01-01T23:28:09", "date": "2026-12-31", "ok": true, "high_n": 0}
 - TCA: {"as_of": "2027-01-01T23:28:09", "snapshot_ts": "2026-12-31 15:04:53", "snapshot_date": "2026-12-31", "status": "no_orders", "order_counts": {"total": 0, "fill": 0, "cancel": 0, "reject": 0, "other": 0}, "fills_count": 0, "weighted_slippage_bp": {"prev_close": null, "open": null, "close": null, "vwap": null}, "fills": [], "limitations": ["snapshot has no order arrival timestamp; arrival mid not co
@@ -22,9 +22,6 @@
 ## 3. 健康行告警
 
 - 旧快照历史负持仓记录 ['002028'] 未在新内置快照出现（执行层仍按0隔离，缺清零证据）
-- 每日对账未通过: /root/quant/reports/recon/daily_recon_20261231.json breaks=['cash+market 9971411.08 != total 9971365.94 (diff 45.14)']
-- 卫星100w5w账本停滞: 最新2026-10-27 < 上一交易日2026-12-31 (18:25 cron?)
-- CB趋势过滤纸面账本停滞: 最新2026-10-27 < 上一交易日2026-12-31
 - 方向台账只有 auto-base，无人工三层预测: 2027-01-04 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明
 - tick采集缺失: 最新20261030 < 上一交易日20261231 (Windows 15:10任务; 自动重试=False)
 - tick采集覆盖不足: 83/200 skipped=[] errors=117
@@ -41,7 +38,7 @@
 
 - 周检: weekly_data_quality_20270101.json as_of=2027-01-01 FAIL=0
 - 日线血缘: {"status": "missing", "note": "forward tagging starts next trading-day update"}
-- 消息源覆盖: {"ts": "2027-01-01T23:56:03", "sources_ok": ["sina_global", "csrc", "sse", "szse", "mof", "gov_cn"], "sources_fail": [], "precheck_file": "news_precheck_20270101.json", "n_material": 265, "n_policy_hit": 340, "feed_incomplete": false}
+- 消息源覆盖: {"ts": "2027-01-02T11:30:02", "sources_ok": ["sina_global", "csrc", "sse", "szse", "mof", "gov_cn"], "sources_fail": [], "precheck_file": "news_precheck_20270101.json", "n_material": 265, "n_policy_hit": 340, "feed_incomplete": false}
 - 日历覆盖: {"ok": true, "n_missing": 0, "missing": []}
 - 下一批交易日: 2027-01-04, 2027-01-05, 2027-01-06, 2027-01-07, 2027-01-08
 
