@@ -36,6 +36,13 @@
 ## 2. P2 内置快照（替代外部 qmt_snapshot）
 
 1. 导入 `model_p2_snapshot_ready.py`，模型交易 → 模拟；
+   - **2027-01-02 复核**：新建策略交易若沿用 QMT 默认会变成主图
+     `沪深300` / 周期 `日线`；旧 `P2_SNAPSHOT` 是 `000001.SH` /
+     `1分钟` / 不复权 / 快速计算 500。V5 只读快照仅用
+     `ContextInfo.run_time("snapshot_timer","30nSecond",...)` + 账户/
+     持仓/委托读取，不依赖主图标的或K线周期，因此快照功能正常；但后续
+     新建 execute 模型仍应按第1节设置为 `000001.SH` / `1分钟` /
+     不复权 / 快速计算 500，避免默认参数混入。
 2. 每 30 秒输出 `QMT_SNAPSHOT {json}`；
 3. Linux 侧用 `scripts/qmt_snapshot_from_log.py` 读 QMT 日志解析；
 4. 通过标准：
