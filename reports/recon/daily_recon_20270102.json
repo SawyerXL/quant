@@ -1,7 +1,7 @@
 {
  "ok": true,
- "as_of": "2027-01-02T11:16:08",
- "snapshot_ts": "2027-01-02 11:14:02",
+ "as_of": "2027-01-02T11:31:47",
+ "snapshot_ts": "2027-01-02 11:31:11",
  "snapshot_date": "2027-01-02",
  "account": {
   "total_assets": 9971367.2,
@@ -19,6 +19,7 @@
   "total_debit": 0.0,
   "fetch_balance": 9405133.31,
   "commission": 0.0,
+  "curr_margin": 566233.89,
   "pre_balance": 9971367.2,
   "init_balance": 0.0,
   "frozen_margin": 0.0,
@@ -27,8 +28,7 @@
   "loan_value": 565119.77,
   "today_buy_balance": null,
   "today_sell_balance": null,
-  "cash_in": 0.0,
-  "curr_margin": 566233.89
+  "cash_in": 0.0
  },
  "account_recon_fields": {
   "asset_balance": 9971367.2,
@@ -43,6 +43,7 @@
   "total_debit": 0.0,
   "fetch_balance": 9405133.31,
   "commission": 0.0,
+  "curr_margin": 566233.89,
   "pre_balance": 9971367.2,
   "init_balance": 0.0,
   "frozen_margin": 0.0,
@@ -51,8 +52,7 @@
   "loan_value": 565119.77,
   "today_buy_balance": null,
   "today_sell_balance": null,
-  "cash_in": 0.0,
-  "curr_margin": 566233.89
+  "cash_in": 0.0
  },
  "market_vs_margin_gap": 43.88,
  "positions_count": 26,
