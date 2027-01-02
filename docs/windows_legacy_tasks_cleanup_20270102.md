@@ -1,4 +1,12 @@
-# Windows 遗留计划任务清理清单（2027-01-02，待用户明确批准）
+# Windows 遗留计划任务清理清单（2027-01-02，已执行）
+
+> **执行结果（2027-01-02 15:43）**：用户明确批准后，已通过 SSH 在 `quant-win`
+> 执行 `Disable-ScheduledTask`；11 个任务全部 `Ready → Disabled`。
+> 执行前状态已归档：`logs/archive/windows_legacy_tasks_before_20270102.json`。
+> 复核：保留任务 `Quant-Git-Sync`/`Quant-TunnelKeep`/`Quant_Tick_Collect`
+> 仍为 `Ready`；Windows 上无旧 `t0_auto`/`stop_monitor`/`fetch_and_execute`/
+> `buy_002028_fix` 进程，仅当前国金 QMT `XtItClient.exe` 运行。
+> 回滚：`Enable-ScheduledTask -TaskName <任务名>`。
 
 背景：执行架构已切到 Windows QMT 内置 Python 模型唯一通道（`P2_SNAPSHOT_V5`
 只读运行，execute 模型已保存未启动，`EXEC_ENABLED=False`）。外部 xtquant/
