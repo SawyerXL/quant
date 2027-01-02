@@ -24,3 +24,6 @@
 | 2027-01-02 | 券商无法开通 XtMiniQmt 权限 → tick 前向采集按方案 C 暂停（`config/tick_collection_status.json` paused=true）；健康行告警保留 | 用户 | docs/incidents_registry.md（2027-01-02 tick 暂停行） | 研究数据 |
 | 2027-01-02 | 禁用 Windows 11 个遗留外链计划任务（MatrixAutoStart/Quant-StopLoss/Quant-T0/T0Watch/TrackACheck/TrackA_Daily/Setup/RepairRebal/IPO-0920/Fix_002028_1000/1330） | 用户 | docs/windows_legacy_tasks_cleanup_20270102.md / commit 6c36143 | 执行安全 |
 | 2027-01-02 | 3 个待 decide 假设按预注册判据判 failed（box_breakout / shortline_video_proxy / cb_conversion_arb）；10 个已解决工程候选 retire | 用户 | logs/research_pipeline.jsonl (seq 13-15) / logs/evolution_ledger.jsonl (seq 15-24) / reports/desk/review_pack_20270102.md | 研究治理 |
+| 2027-01-02 | 600000 100 股处置：保留为 P3 smoke 测试遗留（不自动卖）；黄金/现金不处理 | Claude（用户授权按最优方案决定） | docs/002028_600000_forensics_20270102.md；成本 10.2403/现价 11.58/市值 1,158/浮盈 +133.97；非策略持仓 | 模拟账户观测；recon/compliance 继续标 stock_extra（低级别）；不启动 execute 模型/不下单；未来真实账户独立无残留 |
+| 2027-01-02 | 邮件告警通道：维持暂时关闭（ALERT_EMAIL_ENABLED!=1），本地 outbox + 健康行告警继续；模拟期不恢复邮件外发 | Claude（用户授权按最优方案决定） | monitoring/alerts.py；用户 2027-01-01 原决定；当前 3 条已知告警会形成日常噪音 | 告警不丢失（local JSONL）；实盘前/告警降噪后再评估恢复 |
+| 2027-01-02 | 10 条历史结论：维持 needs_review/冻结，不引用未复验结论；不沿用旧数值进入当前 30/70 决策 | Claude（用户授权按最优方案决定） | logs/conclusion_review_state.json；历史写库依赖交集 | 研究治理；后续引用前按 `conclusion_deps.py` 依赖表逐条复验 |
