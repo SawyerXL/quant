@@ -34,7 +34,7 @@
 | 09:03 | 盘前检查 + 外围快照 + MA10 清单 | Head of Desk | `preopen_check.py` → `logs/preopen_snapshot_YYYYMMDD.json` | 美股/A50/ADR/USDCNH 只作 gap 提示 |
 | 09:05 | gap 多特征 nowcast | Research | `gap_nowcast.py --apply` | 美股只改跳空；拆 gap/intraday |
 | 09:05 | CB 到期/强赎硬提醒 | CB Risk | `cb_expiry_alert.py` | 公告源最后交易日 |
-| 09:10 | QMT 终端登录探针 | Windows Ops | `qmt_health_alert.py` | 终端未登录→执行会静默失败，提前告警 |
+| 09:10 | QMT 内置快照模型存活探针 | Windows Ops | `qmt_health_alert.py` | 读 QMT 日志 QMT_SNAPSHOT 5分钟新鲜度；未登录/模型停→告警 |
 | **09:20** | **开盘前交易台简报（盘前会）** | Head of Desk | `desk_open_brief.py` → `reports/desk/open_brief_*.md/json` | 09:15-09:25 集合竞价，不追单；只读确认清单 |
 
 ### 2.2 盘中（09:30-15:00）

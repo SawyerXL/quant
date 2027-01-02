@@ -1,68 +1,69 @@
-"""
-QMT终端连接健康检查 — 跑在 Linux, 是"全自动下单"的关键护栏。
+"""QMT 内置快照模型存活检查 — 跑在 Linux, 是内置执行链的盘前/盘后护栏。
 
-为什么: fetch_and_execute 14:30 自动下单、qmt_snapshot 15:45 拉快照, 都要求 Windows 上
-Matrix 终端处于登录状态。终端没登录/掉线时, 自动下单会静默失败(connect result=-1)。
-本脚本盘前+调仓前 ssh 到 Windows 跑探针, 未连接就发邮件, 让人来得及登录。
+为什么: 外部 xtquant/Matrix 链已冻结，唯一执行通道是 Windows QMT 内置 Python
+模型；V5 只读快照每 30 秒在 QMT 日志打印一行 QMT_SNAPSHOT。终端未登录/模型
+被停时执行链会静默失败，因此读取 QMT 日志最后一条快照并校验新鲜度，失败即告警。
 
 三种结果:
-  探针 OK        → 记日志, 不告警
-  探针 FAIL      → 终端未登录 → 发邮件
+  探针 OK        → 记录快照时间/持仓数, 不告警
+  探针 FAIL      → 日志无新鲜 QMT_SNAPSHOT → 发邮件(终端未登录/模型未运行)
   ssh 失败       → 隧道断/QMT机不可达 → 发邮件(快照+远程控制也全废)
 
-Cron(交易日): 10 9 * * 1-5  和  25 14 * * 1-5
+Cron(交易日): 10 9 * * 1-5 和 55 14 * * 1-5
 用法: python scripts/qmt_health_alert.py
 """
-import os, subprocess, sys
+import sys
+from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
+sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from loguru import logger
-from monitoring.alerts import send_alert
+from loguru import logger  # noqa: E402
+from monitoring.alerts import send_alert  # noqa: E402
+from qmt_snapshot_from_log import (  # noqa: E402
+    _fetch_log, _validate_ts, extract_last_snapshot,
+)
 
 logger.add("logs/qmt_health_alert.log", rotation="7 days", retention="30 days")
 
-WIN_PY = r"C:\Users\Administrator\AppData\Local\Programs\Python\Python312\python.exe"
-SSH = ["ssh", "-p", "2222", "-i", "/root/.ssh/id_rsa",
-       "-o", "StrictHostKeyChecking=no", "-o", "ConnectTimeout=12"]
-HOST = "Administrator@127.0.0.1"
-WIN_ROOT = os.getenv("WIN_ROOT", "H:/quant")
-WIN_ROOT_WIN = WIN_ROOT.replace("/", "\\")
+DEFAULT_MAX_AGE_MIN = 5
 
 
-def probe():
-    """返回 (state, detail): state True=连上 / False=没连上 / None=ssh都不通。"""
-    cmd = SSH + [HOST, f'"{WIN_PY}" {WIN_ROOT_WIN}\\scripts\\qmt_conn_probe.py']
+def probe(max_age_min: int = DEFAULT_MAX_AGE_MIN):
+    """返回 (state, detail): True=快照新鲜 / False=陈旧或无输出 / None=ssh失败。"""
+    args = SimpleNamespace(
+        host="127.0.0.1", port=2222, user="Administrator",
+        key="/root/.ssh/id_rsa", date=date.today().isoformat(),
+        log=None, max_age_min=max_age_min)
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=60)
+        text = _fetch_log(args)
     except Exception as e:
-        return None, f"ssh到Windows失败: {e}"
-    out = ((r.stdout or "") + "\n" + (r.stderr or "")).strip()
-    if "QMT_CONN_OK" in out:
-        line = next((l for l in out.splitlines() if "QMT_CONN_OK" in l), "QMT_CONN_OK")
-        return True, line.strip()
-    if "QMT_CONN_FAIL" in out:
-        line = next((l for l in out.splitlines() if "QMT_CONN_FAIL" in l), out)
-        return False, line.strip()[:300]
-    # 既没OK也没FAIL: 可能ssh通了但探针没跑起来(python路径/脚本缺失)
-    return None, out[-300:] if out else "探针无输出"
+        return None, f"ssh到Windows/读取QMT日志失败: {e}"
+    try:
+        snap = extract_last_snapshot(text)
+        _validate_ts(snap, max_age_min)
+    except Exception as e:
+        return False, f"内置快照模型无新鲜输出: {e}"
+    return True, (
+        f"QMT_SNAPSHOT ts={snap.get('ts')} "
+        f"positions={len(snap.get('positions') or {})} "
+        f"orders={len(snap.get('orders') or [])}")
 
 
 def main():
     state, detail = probe()
     if state is True:
-        logger.info(f"✅ QMT终端连接正常: {detail}")
+        logger.info(f"✅ QMT内置快照模型正常: {detail}")
     elif state is None:
         logger.error(f"🔴 QMT机不可达: {detail}")
-        send_alert(f"【🔴 QMT机不可达】盘前/调仓前检查\n{detail}\n"
-                   f"→ 反向隧道可能断, 自动下单+快照+远程控制都会失败, 请检查Windows隧道",
+        send_alert(f"【🔴 QMT机不可达】盘前/盘后检查\n{detail}\n"
+                   f"→ 反向隧道可能断, 自动快照/执行链都会失败, 请检查Windows隧道",
                    level="error")
     else:
-        logger.error(f"🔴 QMT终端未连接: {detail}")
-        send_alert(f"【🔴 QMT终端未登录】盘前/调仓前检查\n"
-                   f"Matrix终端未登录 → 14:30自动下单会静默失败\n{detail}\n"
-                   f"请在Windows QMT机登录申万宏源Matrix仿真终端",
+        logger.error(f"🔴 QMT内置快照模型异常: {detail}")
+        send_alert(f"【🔴 QMT内置快照模型无新鲜输出】盘前/盘后检查\n"
+                   f"{detail}\n→ 请检查Windows QMT是否已登录、P2_SNAPSHOT_V5是否运行",
                    level="error")
 
 

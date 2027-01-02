@@ -34,6 +34,17 @@ SNAP_DIR = ROOT / "logs"
 LEDGER = pl.LEDGER
 FEATURES = ["a50_ret", "sox", "ndx", "spy",
             "fxi_resid", "kweb_resid", "ashr_resid"]
+CAL_PATH = ROOT / "data_store" / "meta" / "trade_calendar.parquet"
+
+
+def _is_trading_day(day: str) -> bool:
+    """Why: weekday cron still fires on weekday holidays (e.g. 2027-01-01);
+    without the calendar gate gap_nowcast crashes looking for a missing preopen
+    snapshot instead of cleanly skipping."""
+    df = pd.read_parquet(CAL_PATH)
+    col = "trade_date" if "trade_date" in df.columns else df.columns[0]
+    d8 = str(day).replace("-", "")[:8]
+    return d8 in {str(x).replace("-", "")[:8] for x in df[col]}
 
 
 def _us_overnight_features(target_date: str) -> dict:
@@ -149,6 +160,9 @@ def main() -> int:
     ap.add_argument("--ledger", default=str(LEDGER))
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
+    if not _is_trading_day(a.date):
+        logger.info(f"{a.date} 非交易日，跳过 gap nowcast")
+        return 0
     nc = build_nowcast(a.date)
     if a.out:
         Path(a.out).write_text(json.dumps(nc, ensure_ascii=False, indent=1) + "\n",
