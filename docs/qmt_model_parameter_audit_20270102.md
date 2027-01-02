@@ -48,3 +48,37 @@
   execute 模型未启动。
 - 注：QMT 客户端未重启，模型研究/模型交易界面列表可能需在界面刷新/重开后才反映
   文件删除；未重启 QMT（避免中断 V5 快照与登录态）。
+
+## 4. 主策略仿真启用后参数复核（2027-01-02 20:00–20:28）
+
+- **策略交易表**（启用后截图 `20270102_1941_01_all_models_orders_zero_clean.jpg`、
+  `20270102_1930_02_exec_logs_three_running_clean.jpg`）：
+  - 运行中三行：`P2_SNAPSHOT_V5`、`MODEL_P3_STOCK_EXECUTE_SIM`、
+    `MODEL_P2_CB_EXECUTE_SIM`；均为蓝色运行状态、**模拟**、主图
+    **上证指数(000001)**、策略周期 **1分钟**、资金账号 **80008641(第十套股票)**。
+  - 运行中策略三行的主图/账户/周期在设置对话框中为禁用态，且 QMT 进程自 08:53
+    未重启、三模型 reqid（`P2_SNAPSHOT_V5.py_00000159`、
+    `MODEL_P3_STOCK_EXECUTE_SIM.py_00000171`、`MODEL_P2_CB_EXECUTE_SIM.py_00000173`）
+    自启动后未变化，说明截图中的参数即当前生效值。
+  - V5 日志上下文 `[SH000001][1分钟]`；模型研究默认值由启用任务报告
+    （`reports/desk/enable_exec_sim_20270102.json`）记录为 000001.SH / 1分钟 /
+    不复权 / 快速计算 500，`settings.verified_in_model_research=true`。
+- **模型代码关键参数/哈希**（Windows `C:\quant_sim\import_models` 只读复核）：
+  - `MODEL_P3_STOCK_EXECUTE_SIM_ENABLED.py` sha256
+    `a6449dc5...636320e6`（匹配批准源：EXEC_ENABLED=True、CAPITAL=300000、
+    TOTAL_CAPITAL=1000000、RUN_DATE=AUTO、14:30-14:55）；
+  - `MODEL_P2_CB_EXECUTE_SIM_ENABLED.py` sha256
+    `328eca3c...b7f6510`（匹配批准源：EXEC_ENABLED=True、CAPITAL=700000、
+    TOTAL_CAPITAL=1000000、EXEC_DATE=AUTO）；
+  - `P2_SNAPSHOT_V5.py` sha256 `b525eba4...b377f6cd9`（匹配本地只读 V5 源）；
+  - 本地 `check_config_alignment.py` 校验模型模板 15% 熔断、10 万单笔上限通过。
+- **实时运行验证（20:23–20:28）**：日志持续显示 P3 `enabled=True ... outside_run_date;
+  no plan/order`、P2 `enabled=True ... outside_exec_date; no plan/order`、V5 每 30s
+  `QMT_SNAPSHOT`；`snapshot_pull.py` 20:28:21 快照 26 持仓 / 0 委托，账户
+  total=9,971,367.20 / cash=9,405,133.31 / curr_margin=566,233.89。
+- **插曲**：20:15:53 QMT 交易连接短暂断开，20:21:44 自动重连成功；期间模型进程
+  未停止，重连后三模型继续输出、无委托；无需纠正参数。
+- **未运行保留模型**：`MODEL_P3_STOCK_EXECUTE_DAILY`、`MODEL_P2_CB_EXECUTE_DAILY`、
+  `MODEL_P3_STOCK_DRYRUN` 不在策略交易运行表；源码模板 `EXEC_ENABLED=False`
+  未变。
+- **结论**：当前交易客户端运行模型参数全部正常，无需纠正。
