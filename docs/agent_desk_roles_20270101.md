@@ -80,3 +80,27 @@
 - 邮件关闭期间告警写 `logs/alerts_local.jsonl` 本地 outbox（不丢失）。
 - `scripts/sync_p3_baskets.py`、`deploy_builtin_models.py`、
   `builtin_snapshot.py`、`scripts/research_pipeline.py` 等既有链路。
+- `scripts/analyst_overlay_plan_monitor.py`：分析师调低 overlay 的 plan-only 前向观察
+  （默认不改信号；由 `desk_brief.py` 收盘后每日记录）。
+
+## 职责矩阵（RACI，2027-01-02 优化）
+
+| 工作项 | 负责执行（R） | 审批/知会（A/C） | 主通道 | 边界 |
+|---|---|---|---|---|
+| 日常代码/文档/数据清理/脚本修复 | Linux Claude（Head of Desk） | 用户知会；独立复核按需 | Git + CI | 不改变资金/参数/实盘权限 |
+| 研究假设登记、回测、判读 | Linux Claude（研究） | 用户 decide（A）；红队独立复核（C） | `research_pipeline.py` + `review_pack` | 预注册、N 单调、OOS 一次；不得调参续命 |
+| 参数/配置/资金/实盘开启 | 用户（CIO） | Linux Claude 准备变更包（R） | `decisions_registry.md` + 预登记三件套 | 任何策略参数变更须 A/B + 用户确认 |
+| QMT 模型导入/启动/登录/截图 | Windows GUI（Codex computer-use，仅按任务授权） | 用户（A）；Linux 记录（C） | Codex thread + `outbox` 报告 | 只按白名单操作；绝不点击下单/execute 运行 |
+| Windows 文件/任务/日志只读取证 | Windows headless（SSH/W-H） | Linux 派单与归档 | `win_harness` / SSH | 只读优先；写操作须具体点名单/任务 |
+| 独立红队代码/模型复核 | Codex CLI 或 Linux DSH（二选一主责） | Linux 响应整改 | `reports/redteam/` | 不重复双跑同一任务；只读、无下单 |
+| 盘前/收盘/中后台自动检查 | 确定性脚本（健康行/对账/合规/TCA） | Linux 处理异常；用户看决策队列 | `reports/desk|recon|compliance` + 健康行 | 异常进健康行/事件台账；不静默跳过 |
+| 人工决策队列/周会 | 用户 + 三名成员 | 金融 A 主持、金融 B 研究复核、IT/Ops 运维 | `weekly_review` + `review_pack` + 决策登记册 | 周度例会只处理异常/待批/复验 |
+
+**三人团队建议分工**：金融 A=Head of Desk/投委会（组合风险、券商、资金、最终审批）；
+金融 B=研究负责人（假设设计、证据复核、CB 信用/基本面、红队验收）；
+IT/Ops=平台/数据/安全/QMT Windows 运维与发布回滚。关键账号/模型操作至少双人可接手；
+同一错误第二次出现 → 固化为测试/健康行/守卫，不新增长期 prose。
+
+**授权分层**：① 日常修复/文档/清理/已批准规则内例行运行 → Head of Desk 可直接做并登记；
+② 研究 decide、参数/配置、资金与实盘开关 → 用户明确批准；③ 不可逆/对外发送/真实下单 → 永远人工确认。
+AI 通道主责不重叠：Codex 桌面负责 GUI；SSH/W-H 负责 Windows 只读取证；Codex CLI/Linux DSH 负责独立代码审计。

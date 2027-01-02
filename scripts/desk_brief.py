@@ -119,6 +119,12 @@ def build(as_of: str | None = None) -> dict:
     pending = _pipeline_pending()
     if pending:
         questions.append(f"研究流水线 {len(pending)} 个假设待人审 decide")
+    analyst_plan = {"status": "unavailable"}
+    try:
+        from analyst_overlay_plan_monitor import collect as _ap_collect
+        analyst_plan = _ap_collect((now or "")[:10] or None)
+    except Exception as e:  # noqa: BLE001
+        analyst_plan = {"status": "error", "error": str(e)[:120]}
     if lock:
         questions.append(f"人工执行锁存在: {lock}")
     for label, st in (("风控预检", risk), ("合规监控", compliance),
@@ -149,6 +155,7 @@ def build(as_of: str | None = None) -> dict:
         "health": {"ts": health.get("ts"), "alerts_n": len(health_alerts),
                    "alerts": health_alerts},
         "pipeline_pending": pending,
+        "analyst_overlay_plan": analyst_plan,
         "manual_exec_lock": lock,
         "risk_precheck": risk,
         "compliance": compliance,
@@ -184,6 +191,12 @@ def render_md(b: dict) -> str:
     lines += ["", "## 研究流水线待决"]
     lines += [f"- {x['id']}: {x['title']} ({x['stage']})"
               for x in b["pipeline_pending"]] or ["- 无"]
+    ap = b.get("analyst_overlay_plan") or {}
+    lines += ["", "## 分析师调低 overlay plan-only",
+              f"- status={ap.get('status')} as_of={ap.get('as_of')} "
+              f"blacklist_n={ap.get('blacklist_n')} "
+              f"overlap={ap.get('overlap_total')} "
+              f"fresh={((ap.get('data_freshness') or {}).get('ok'))}"]
     lines += ["", "## 需人工决定/关注"]
     lines += [f"- {q}" for q in b["decision_queue"]] or ["- 无"]
     lines += ["", f"> {b['note']}", ""]
