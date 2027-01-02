@@ -33,6 +33,7 @@ from monitoring.alerts import send_alert
 
 SIGNAL = Path("data_store/meta/signal_cb_latest.json")
 POSITIONS = Path("logs/qmt_positions_latest.json")
+BUILTIN_POSITIONS = Path("logs/qmt_snapshot_latest.json")
 STATE = Path("logs/cb_monthly_verify_state.json")
 CB_PREFIX = ("110", "111", "113", "118", "123", "127", "128")
 TOP_N = 25
@@ -132,8 +133,28 @@ def check_snapshot(expect_snap: str) -> tuple[list[str], int]:
 
 def check_positions(date_str: str) -> tuple[list[str], list[str], int]:
     fails, warns = [], []
+    try:
+        from builtin_snapshot import load_builtin_snapshot
+        bs = load_builtin_snapshot(BUILTIN_POSITIONS, expected_date=date_str)
+        if bs.get("status") == "ok" and bs.get("fresh"):
+            exp = str(bs.get("ts", ""))[:10]
+            if exp and exp < date_str:
+                warns.append(f"持仓快照日期 {exp} 早于 {date_str}")
+            pos = bs.get("positions") or {}
+            cb = [c for c, v in pos.items()
+                  if isinstance(v, dict) and v.get("volume", 0) > 0
+                  and str(c)[:3] in CB_PREFIX]
+            if not cb:
+                fails.append("内置持仓快照无 CB 持仓")
+            elif len(cb) < TOP_N:
+                warns.append(f"CB 持仓 {len(cb)} < {TOP_N}（执行摩擦/部分成交，需对账）")
+            return fails, warns, len(cb)
+        print(f"WARNING: 内置持仓快照不可用({bs.get('status')}:"
+              f"{bs.get('error') or bs.get('ts')}), 回退旧快照")
+    except Exception as e:
+        print(f"WARNING: 读取内置持仓快照失败({e}), 回退旧快照")
     if not POSITIONS.exists():
-        return ["无实盘持仓快照 logs/qmt_positions_latest.json"], warns, 0
+        return ["无实盘持仓快照(内置与旧文件均缺失)"], warns, 0
     try:
         d = json.loads(POSITIONS.read_text(encoding="utf-8"))
     except Exception as e:

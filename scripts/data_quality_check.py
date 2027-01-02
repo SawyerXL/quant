@@ -19,6 +19,7 @@ import json, pandas as pd, numpy as np
 from datetime import date, datetime, timedelta
 from loguru import logger
 from data.storage import load_daily, load_meta
+from data.integrity_gate import write_gate
 
 CHECK_LOG = Path("logs/data_quality.log")
 ALERT_THRESHOLD = 0.50
@@ -273,59 +274,50 @@ def check_signal_freshness():
         return False, f"🔴 信号文件读取失败: {e}"
 
 
-def check_qmt_snapshot():
-    """检查QMT快照是否存在、新鲜、数据合理。"""
-    snap_file = Path("logs/qmt_positions_latest.json")
+BUILTIN_SNAPSHOT = Path("logs/qmt_snapshot_latest.json")
+
+
+def check_qmt_snapshot(snap_file=None):
+    """检查内置 QMT 快照是否存在、新鲜、数据合理（旧 positions 文件已冻结）。"""
+    snap_file = Path(snap_file) if snap_file else BUILTIN_SNAPSHOT
     if not snap_file.exists():
-        return False, "🔴 QMT快照文件不存在 — 需运行 qmt_snapshot.py"
-    
+        return False, "🔴 内置QMT快照不存在 — 需确认 Windows P2_SNAPSHOT_V5 运行并拉取"
     try:
-        d = json.loads(snap_file.read_text(encoding="utf-8"))
-        exported = d.get("exported_at", "")
-        pos = d.get("positions", {})
-        acc = d.get("account", {})
-        mv = acc.get("market_value", 0)
-        total = acc.get("total_assets", 0)
-        
-        if exported:
-            snap_date = exported[:10]
-            today_str = date.today().strftime("%Y-%m-%d")
-            if snap_date != today_str:
-                # 用交易日历判定: 快照应不早于上一个交易日
-                cal = load_meta('trade_calendar')
-                tdays = sorted(cal['trade_date'].tolist()) if not cal.empty else []
-                past = [d for d in tdays if d < today_str]
-                prev_td = past[-1] if past else today_str
-                # 交易日15:45前: 快照=上一交易日 → 正常; 早于上一交易日 → 失效
-                if today_str in tdays and datetime.now().hour < 16:
-                    if snap_date == prev_td:
-                        return True, f"QMT昨日快照(正常, {snap_date}), 当日15:45更新"
-                    else:
-                        return False, f"QMT快照失效: {snap_date} vs 上一交易日{prev_td}, 快照管道可能断了"
-                # 16:00后(快照应已刷新) 或非交易日: 快照应>=上一交易日
-                if snap_date < (prev_td or today_str):
-                    return False, f"QMT快照失效: {snap_date} < {prev_td or today_str}, 快照管道可能断了"
-                # 非交易日, 快照=上一交易日 → 正常
-                return True, f"QMT快照{snap_date} (非交易日, 正常)"
-        
+        from scripts.builtin_snapshot import load_builtin_snapshot
+        today_str = date.today().strftime("%Y-%m-%d")
+        cal = load_meta("trade_calendar")
+        if not cal.empty:
+            tdays = sorted(pd.to_datetime(cal["trade_date"]).dt.strftime("%Y-%m-%d").unique())
+        else:
+            tdays = []
+        past = [d for d in tdays if d < today_str]
+        prev_td = past[-1] if past else today_str
+        bs = load_builtin_snapshot(snap_file, expected_date=prev_td)
+        if bs.get("status") != "ok" or not bs.get("fresh"):
+            return False, (f"内置QMT快照失效: status={bs.get('status')} "
+                           f"ts={bs.get('ts')} < {prev_td} "
+                           f"({bs.get('error') or 'stale'})")
+        pos = bs.get("positions") or {}
+        acc = bs.get("account") or {}
+        mv = float(acc.get("market_value") or 0)
+        total = float(acc.get("total_assets") or 0)
         n = len(pos)
         if n < 10:
             return False, f"QMT positions too few: {n} (possible liquidation)"
         if n > 35:
             return False, f"QMT positions too many: {n}"
-        
         ratio = mv / total * 100 if total > 0 else 0
         if ratio > 50:
             return False, f"QMT position ratio abnormal: {ratio:.0f}% (data contamination?)"
         if ratio < 0.3:
             return False, f"QMT position ratio too low: {ratio:.1f}% (possible liquidation)"
-        
-        return True, f"QMT snapshot OK: {n} pos, {mv:,.0f} ({ratio:.1f}%)"
+        return True, (f"内置QMT快照 OK: {n} pos, {mv:,.0f} ({ratio:.1f}%), "
+                      f"ts={bs.get('ts')}")
     except Exception as e:
         return False, f"QMT snapshot read failed: {e}"
 
 # ── 主流程 ──────────────────────────────────────────
-def run(fix=False):
+def run(fix=False, alert=True):
     today = date.today().strftime("%Y-%m-%d")
     now = datetime.now().strftime("%H:%M")
     is_premarket = datetime.now().hour < 10
@@ -348,7 +340,7 @@ def run(fix=False):
     check_codes = list(set(c800_codes[:200] + holdings_codes))  # 只查前200+持仓, 加快速度
 
     # ── 运行所有检查 ──
-    results = {"errors": [], "warnings": [], "ok": []}
+    results = {"errors": [], "warnings": [], "ok": [], "execution_errors": []}
 
     # 1. 数据新鲜度 (红灯)
     fresh_ok, fresh_msg, staleness = check_data_freshness(cal_list, today)
@@ -414,6 +406,7 @@ def run(fix=False):
     sig_ok, sig_msg = check_signal_freshness()
     if not sig_ok:
         results["errors"].append(sig_msg)
+        results["execution_errors"].append(sig_msg)
     else:
         results["ok"].append(sig_msg)
     logger.info(f"  信号: {sig_msg}")
@@ -422,6 +415,7 @@ def run(fix=False):
     qmt_ok, qmt_msg = check_qmt_snapshot()
     if not qmt_ok:
         results["errors"].append(qmt_msg)
+        results["execution_errors"].append(qmt_msg)
     else:
         results["ok"].append(qmt_msg)
     logger.info(f"  QMT快照: {qmt_msg}")
@@ -447,8 +441,26 @@ def run(fix=False):
     report = '\n'.join(lines)
     print(report)
 
+    # 硬闸门状态：失败/缺失/过期时回测/研究入口必须拒绝继续。
+    # 写失败本身也要告警，但不能因写状态失败而放过本次检查结果。
+    try:
+        execution_errs = list(results["execution_errors"])
+        research_errs = [e for e in results["errors"] if e not in execution_errs]
+        gate_path = write_gate(
+            ok=not has_errors, errors=results["errors"],
+            warnings=results["warnings"],
+            checked_at=datetime.now().isoformat(timespec="seconds"), as_of=today,
+            source="scripts/data_quality_check.py",
+            research_ok=not research_errs, execution_ok=not execution_errs,
+            research_errors=research_errs, execution_errors=execution_errs)
+        logger.info(f"  完整性闸门已写入: {gate_path}")
+    except Exception as e:  # noqa: BLE001
+        logger.error(f"  完整性闸门写入失败: {e}")
+        results["errors"].append(f"完整性闸门写入失败: {e}")
+        has_errors = True
+
     # ── 告警 ──
-    if has_errors:
+    if has_errors and alert:
         # P0(2026-09-06): 数据质量异常=必须响应, 登记后两天未确认升级重发
         from monitoring.alerts import p0_alert
         msg = f"【{phase}数据质量告警 {now}】\n" + "\n".join(results["errors"])
@@ -463,8 +475,10 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--fix", action="store_true", help="自动修复脏数据")
+    parser.add_argument("--no-alert", action="store_true",
+                        help="只检查/写 gate，不发 P0 告警（夜间 dry-run 用）")
     args = parser.parse_args()
-    ok = run(fix=args.fix)
+    ok = run(fix=args.fix, alert=not args.no_alert)
     sys.exit(0 if ok else 1)
 
 # ── 检查9: QMT快照状态 (2026-07-08 新增) ──

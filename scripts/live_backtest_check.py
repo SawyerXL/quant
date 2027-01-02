@@ -24,9 +24,10 @@ import pandas as pd
 
 from data.storage import load_meta
 from run_backtest_a2 import get_position_ratio
+from builtin_snapshot import load_builtin_snapshot
 
 ROOT = Path(__file__).parent.parent
-SNAP = ROOT / "logs" / "qmt_positions_latest.json"
+SNAP = ROOT / "logs" / "qmt_snapshot_latest.json"
 OUT = ROOT / "logs" / "live_backtest_check.json"
 
 
@@ -173,22 +174,45 @@ def main(report=False):
         OUT.write_text(json.dumps(res, ensure_ascii=False, indent=1))
         print(json.dumps(res, ensure_ascii=False))
         return
-    if not SNAP.exists():
-        res["status"] = "快照缺失, 对账不可行"
+    today = pd.Timestamp.now().strftime("%Y-%m-%d")
+
+    def _write_and_print():
         OUT.write_text(json.dumps(res, ensure_ascii=False, indent=1))
         print(json.dumps(res, ensure_ascii=False))
-        return
 
-    snap = json.loads(SNAP.read_text(encoding="utf-8"))
-    exported = str(snap.get("exported_at", ""))[:10]
-    today = pd.Timestamp.now().strftime("%Y-%m-%d")
+    try:
+        cal_df = load_meta("trade_calendar")
+        cal_days = (set(pd.to_datetime(cal_df["trade_date"])
+                        .dt.strftime("%Y-%m-%d").tolist())
+                    if not cal_df.empty else set())
+    except Exception:
+        cal_days = set()
+    if cal_days and today not in cal_days:
+        res["status"] = "非交易日，跳过对账"
+        _write_and_print()
+        return
+    if not SNAP.exists():
+        res["status"] = "内置快照缺失, 对账不可行"
+        _write_and_print()
+        return
+    try:
+        bs = load_builtin_snapshot(SNAP, expected_date=today)
+    except Exception as e:
+        res["status"] = f"内置快照读取失败: {e}"
+        _write_and_print()
+        return
+    if bs.get("status") != "ok" or not bs.get("fresh"):
+        res["status"] = (f"内置快照不可用({bs.get('status')}: "
+                         f"{bs.get('error') or bs.get('ts')}), 对账不可行")
+        _write_and_print()
+        return
+    exported = str(bs.get("ts", ""))[:10]
     if exported != today:
         res["status"] = f"快照陈旧({exported}), 对账不可行"
-        OUT.write_text(json.dumps(res, ensure_ascii=False, indent=1))
-        print(json.dumps(res, ensure_ascii=False))
+        _write_and_print()
         return
 
-    pos = snap.get("positions", [])
+    pos = bs.get("positions", {})
     live_codes = _codes_from_positions(pos)
     live_w = _weight_from_positions(pos)
     target, sig_regime, sig_date, tier_pos = _target_holdings()
@@ -234,10 +258,6 @@ def main(report=False):
         events.append(f"CB张数差>10%: {len(cb_vol_diff)}只")
     # 2026-09-27: 非交易日信号不更新属正常(09-25 中秋实证假警: 信号正确
     # 跳过生成却被报"信号陈旧")——只在交易日比
-    try:
-        cal_days = set(load_meta("trade_calendar")["trade_date"].tolist())
-    except Exception:
-        cal_days = set()
     if (not cal_days or today in cal_days) and sig_date != today:
         events.append(f"信号陈旧: signal_date={sig_date} ≠ {today}")
     if len(list_extra) + len(list_missing) > 2:
