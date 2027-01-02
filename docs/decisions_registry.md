@@ -20,3 +20,7 @@
 | 2027-01-01 | 交易日 crontab v3 安装（含 09:20 开盘前简报）：`desk_calendar_check.py` 0 missing | 用户 | deploy/crontab_quant_20270104.txt（23:48:40 安装） | 自动运转 |
 | 2027-01-01 | 消息面机制修复：官方源(证监会/上交所/深交所/财政部/中国政府网)为一等源+源覆盖状态；预检照交易日历最小7天窗口；FEED_INCOMPLETE 阻断预测登记 | 用户（继续授权/纠错） | scripts/news_capture.py / news_precheck.py / prediction_preflight.py | 研究/消息面治理 |
 | 2027-01-02 | 批准 NAV/纸面账本方案A：归档旧账，2026-12-31 重置 NAV 起点=1.0（30/70 300k/700k）；satellite 统一核心1M；不伪造缺口桥接 | 用户 | docs/nav_paper_migration_decision_20270102.md | 观测/纸面账本 |
+| 2027-01-02 | QMT 只读快照 P2_SNAPSHOT_V5 部署（Codex GUI 导入，模拟模式只读运行）；45.14/43.88 对账差额按 QMT `total=cash+m_dCurrMargin` 根因关闭 | 用户 | docs/incidents_registry.md / commit 7e0aa03 / memory windows-codex-computer-use-20270102 | 执行观测 |
+| 2027-01-02 | 券商无法开通 XtMiniQmt 权限 → tick 前向采集按方案 C 暂停（`config/tick_collection_status.json` paused=true）；健康行告警保留 | 用户 | docs/incidents_registry.md（2027-01-02 tick 暂停行） | 研究数据 |
+| 2027-01-02 | 禁用 Windows 11 个遗留外链计划任务（MatrixAutoStart/Quant-StopLoss/Quant-T0/T0Watch/TrackACheck/TrackA_Daily/Setup/RepairRebal/IPO-0920/Fix_002028_1000/1330） | 用户 | docs/windows_legacy_tasks_cleanup_20270102.md / commit 6c36143 | 执行安全 |
+| 2027-01-02 | 3 个待 decide 假设按预注册判据判 failed（box_breakout / shortline_video_proxy / cb_conversion_arb）；10 个已解决工程候选 retire | 用户 | logs/research_pipeline.jsonl (seq 13-15) / logs/evolution_ledger.jsonl (seq 15-24) / reports/desk/review_pack_20270102.md | 研究治理 |
