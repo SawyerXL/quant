@@ -144,7 +144,7 @@
     "direction": "close 基准 0.5/0.5、flat；gap 两可略偏弱（基准 p_gap_up=0.401）；intra 基准偏修复（p_intra_up=0.559）；全部为 BASE_RATE/NO_EDGE，不是方向 edge",
     "volatility": "状态模型 p(|ret|>=1%)=0.168（基准 0.255）、p(|ret|>=1.5%)=0.068（基准 0.117），低波动概率高于基准，但外盘商品/关税风险可能打破",
     "base_scenario": "低开或平开后盘中修复、收盘小幅波动（基准情景）",
-    "risk_scenario": "SOX/美股续跌或关税/油价冲击→低开低走；观察周一09:03 A50/美股收盘与09:05 gap_nowcast",
+    "risk_scenario": "SOX/美股续跌或关税/油价冲击→低开低走；观察周一09:03 A50/美股收盘与09:05 gap_nowcast；周末地缘升级（美以-伊朗）增加低开/避险波动风险",
     "conflict_rule": "ADR偏多 vs 美股/SOX偏空→按charter §6.6 标 gap 两可/高波动，不压成单边高开"
   },
   "sources": [
@@ -194,5 +194,10 @@
       }
     ],
     "effect_on_forecast": "A层政策背景更完整（投资者保护/法治/做市/REITs/LOF/长钱），但均为中期制度供给，非已过闸门的事件驱动alpha；B层仍按外盘冲突标gap两可，不改变基准概率。"
+  },
+  "weekend_update_20270102": {
+    "source": "logs/news_precheck_20270102.json",
+    "summary": "美以对伊朗新一轮联合空袭、伊朗导弹反击、美对波斯湾七国4级旅行警告；B层地缘背景，未过闸门十九/MDE/OOS，不改方向概率，抬升风险情景权重",
+    "next_action": "2027-01-04 09:03 preopen_check + 09:05 gap_nowcast 以实际A50修订"
   }
 }
