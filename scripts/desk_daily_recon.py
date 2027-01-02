@@ -90,7 +90,12 @@ def build() -> dict:
     raw_acct = snap.get("account") or {}
     recon_fields = {k: raw_acct.get(k) for k in (
         "asset_balance", "balance", "frozen_cash",
-        "frozen_commission", "position_profit") if k in raw_acct}
+        "frozen_commission", "position_profit",
+        "buy_wait_money", "sell_wait_money", "entrust_asset",
+        "assure_asset", "total_debit", "fetch_balance", "commission",
+        "pre_balance", "init_balance", "frozen_margin", "stock_value",
+        "fund_value", "loan_value", "today_buy_balance",
+        "today_sell_balance", "cash_in") if k in raw_acct}
     breaks = []
 
     mv_sum = round(sum(v.get("market_value", 0.0) for v in pos.values()), 2)

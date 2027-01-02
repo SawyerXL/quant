@@ -73,6 +73,23 @@ def _account():
         "frozen_cash": _opt_round(_get(a, ["m_dFrozenCash"]), 2),
         "frozen_commission": _opt_round(_get(a, ["m_dFrozenCommission"]), 2),
         "position_profit": _opt_round(_get(a, ["m_dPositionProfit"]), 2),
+        # 45.14/43.88 recon: settlement / wait / cross-check fields (read-only)
+        "buy_wait_money": _opt_round(_get(a, ["m_dBuyWaitMoney"]), 2),
+        "sell_wait_money": _opt_round(_get(a, ["m_dSellWaitMoney"]), 2),
+        "entrust_asset": _opt_round(_get(a, ["m_dEntrustAsset"]), 2),
+        "assure_asset": _opt_round(_get(a, ["m_dAssureAsset"]), 2),
+        "total_debit": _opt_round(_get(a, ["m_dTotalDebit"]), 2),
+        "fetch_balance": _opt_round(_get(a, ["m_dFetchBalance"]), 2),
+        "commission": _opt_round(_get(a, ["m_dCommission", "m_dComission"]), 2),
+        "pre_balance": _opt_round(_get(a, ["m_dPreBalance"]), 2),
+        "init_balance": _opt_round(_get(a, ["m_dInitBalance"]), 2),
+        "frozen_margin": _opt_round(_get(a, ["m_dFrozenMargin"]), 2),
+        "stock_value": _opt_round(_get(a, ["m_dStockValue"]), 2),
+        "fund_value": _opt_round(_get(a, ["m_dFundValue"]), 2),
+        "loan_value": _opt_round(_get(a, ["m_dLoanValue"]), 2),
+        "today_buy_balance": _opt_round(_get(a, ["m_dTodayBuyBalance"]), 2),
+        "today_sell_balance": _opt_round(_get(a, ["m_dTodaySellBalance"]), 2),
+        "cash_in": _opt_round(_get(a, ["m_dCashIn"]), 2),
     }
 
 

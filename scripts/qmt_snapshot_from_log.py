@@ -91,6 +91,20 @@ def _validate_ts(snapshot: Dict[str, Any], max_age_min: int) -> None:
         raise ValueError("snapshot stale: %.1f min > %s min" % (age_min, max_age_min))
 
 
+def _is_trading_day(day: str) -> bool:
+    """Archive/NAV only on A-share trading days; weekend test snapshots still
+    update latest for reconciliation but must not create a NAV row."""
+    try:
+        import pandas as pd
+        p = Path(__file__).resolve().parents[1] / "data_store" / "meta" / "trade_calendar.parquet"
+        df = pd.read_parquet(p)
+        col = "trade_date" if "trade_date" in df.columns else df.columns[0]
+        d8 = str(day).replace("-", "")[:8]
+        return d8 in {str(x).replace("-", "")[:8] for x in df[col]}
+    except Exception:
+        return True
+
+
 def selftest() -> int:
     good = ('x QMT_SNAPSHOT {"ts":"2026-11-06 14:45:00","account":{"total":1},'
             '"positions":{},"orders":[]}\n')
@@ -148,29 +162,34 @@ def main() -> int:
     tmp.replace(out)
     # 2027-01-01: archive daily snapshot for NAV/daily reconciliation history
     day = str(snapshot.get("ts", ""))[:10].replace("-", "")
+    trading = len(day) == 8 and day.isdigit() and _is_trading_day(day)
     if len(day) == 8 and day.isdigit():
-        adir = out.parent / "qmt_snapshot_archive"
-        adir.mkdir(parents=True, exist_ok=True)
-        ap = adir / ("snapshot_%s.json" % day)
-        if not ap.exists():
-            atmp = ap.with_name(ap.name + ".tmp")
-            atmp.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n",
-                            encoding="utf-8")
-            atmp.replace(ap)
+        if trading:
+            adir = out.parent / "qmt_snapshot_archive"
+            adir.mkdir(parents=True, exist_ok=True)
+            ap = adir / ("snapshot_%s.json" % day)
+            if not ap.exists():
+                atmp = ap.with_name(ap.name + ".tmp")
+                atmp.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n",
+                                encoding="utf-8")
+                atmp.replace(ap)
+        else:
+            logger.info("non-trading snapshot {}: update latest only, skip archive/NAV", day)
     logger.info("wrote {} ts={} positions={} orders={}",
                 out, snapshot.get("ts"),
                 len(snapshot.get("positions") or {}),
                 len(snapshot.get("orders") or []))
-    try:
-        from qmt_nav_track import rebuild_and_save
-        nav = rebuild_and_save()
-        if nav is not None and not nav.empty:
-            logger.info("NAV rebuild ok rows={} last={} nav_combined={}",
-                        len(nav), str(nav.iloc[-1]["date"])[:10],
-                        round(float(nav.iloc[-1]["nav_combined"]), 6))
-    except Exception as exc:  # noqa: BLE001
-        # NAV failure must be visible but must not block snapshot parsing/health
-        logger.error("NAV rebuild failed after snapshot: {}", exc)
+    if trading:
+        try:
+            from qmt_nav_track import rebuild_and_save
+            nav = rebuild_and_save()
+            if nav is not None and not nav.empty:
+                logger.info("NAV rebuild ok rows={} last={} nav_combined={}",
+                            len(nav), str(nav.iloc[-1]["date"])[:10],
+                            round(float(nav.iloc[-1]["nav_combined"]), 6))
+        except Exception as exc:  # noqa: BLE001
+            # NAV failure must be visible but must not block snapshot parsing/health
+            logger.error("NAV rebuild failed after snapshot: {}", exc)
     return 0
 
 

@@ -103,7 +103,12 @@ def load_builtin_snapshot(path: Any, expected_date: Optional[str] = None,
         "market_value": _float(acct_raw.get("market", acct_raw.get("market_value", 0))),
     }
     for k in ("asset_balance", "balance", "frozen_cash",
-              "frozen_commission", "position_profit"):
+              "frozen_commission", "position_profit",
+              "buy_wait_money", "sell_wait_money", "entrust_asset",
+              "assure_asset", "total_debit", "fetch_balance", "commission",
+              "pre_balance", "init_balance", "frozen_margin", "stock_value",
+              "fund_value", "loan_value", "today_buy_balance",
+              "today_sell_balance", "cash_in"):
         if k in acct_raw:
             account[k] = (None if acct_raw[k] is None else _float(acct_raw[k]))
     negatives = {c: row["volume"] for c, row in positions.items()
