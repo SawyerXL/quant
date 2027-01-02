@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T15:51:18",
+  "generated_at": "2027-01-02T16:02:10",
   "report_date": "2027-01-02",
   "read_only": true,
   "market_week": {
@@ -83,10 +83,9 @@
     }
   },
   "health": {
-    "ts": "2027-01-02 15:27:26",
-    "n_alerts": 4,
+    "ts": "2027-01-02 16:01:41",
+    "n_alerts": 3,
     "alerts": [
-      "旧快照历史负持仓记录 ['002028'] 未在新内置快照出现（执行层仍按0隔离，缺清零证据）",
       "方向台账只有 auto-base，无人工三层预测: 2027-01-04 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明",
       "tick采集缺失: 最新20261030 < 上一交易日20261231 (Windows 15:10任务; 自动重试=None)",
       "tick采集覆盖不足: 83/200 skipped=[] errors=117"
@@ -96,7 +95,7 @@
     "pending": [],
     "review_pack": {
       "pending_hypotheses": 0,
-      "evolution_candidates": 4,
+      "evolution_candidates": 3,
       "conclusions_needs_review": 10
     }
   },
