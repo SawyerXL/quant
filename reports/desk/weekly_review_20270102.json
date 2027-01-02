@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T15:22:04",
+  "generated_at": "2027-01-02T15:51:18",
   "report_date": "2027-01-02",
   "read_only": true,
   "market_week": {
@@ -83,36 +83,20 @@
     }
   },
   "health": {
-    "ts": "2027-01-02 15:19:24",
+    "ts": "2027-01-02 15:27:26",
     "n_alerts": 4,
     "alerts": [
       "旧快照历史负持仓记录 ['002028'] 未在新内置快照出现（执行层仍按0隔离，缺清零证据）",
       "方向台账只有 auto-base，无人工三层预测: 2027-01-04 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明",
-      "tick采集缺失: 最新20261030 < 上一交易日20261231 (Windows 15:10任务; 自动重试=False)",
+      "tick采集缺失: 最新20261030 < 上一交易日20261231 (Windows 15:10任务; 自动重试=None)",
       "tick采集覆盖不足: 83/200 skipped=[] errors=117"
     ]
   },
   "research": {
-    "pending": [
-      {
-        "id": "H20261227_box_breakout",
-        "title": "达瓦斯箱体突破日线版（CSI800 PIT，2019-2026）",
-        "stage": "testing"
-      },
-      {
-        "id": "H20261227_shortline_video_proxy",
-        "title": "头条短线打法日线代理（小盘活跃+昨日强势，T+1开盘，TP11%/SL6.6%/次日低开割）",
-        "stage": "testing"
-      },
-      {
-        "id": "H20261227_cb_conversion_arb",
-        "title": "可转债折价转股套利（T收盘折价信号，T+1开盘买CB，T+2收盘估值卖）",
-        "stage": "testing"
-      }
-    ],
+    "pending": [],
     "review_pack": {
-      "pending_hypotheses": 3,
-      "evolution_candidates": 14,
+      "pending_hypotheses": 0,
+      "evolution_candidates": 4,
       "conclusions_needs_review": 10
     }
   },
@@ -127,7 +111,7 @@
     "note": "forward tagging starts next trading-day update"
   },
   "news_coverage": {
-    "ts": "2027-01-02T14:30:01",
+    "ts": "2027-01-02T15:30:01",
     "sources_ok": [
       "sina_global",
       "csrc",

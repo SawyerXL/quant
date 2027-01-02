@@ -1,6 +1,6 @@
 # 周末交易台复盘（只读） 2027-01-02
 
-- 生成时间: 2027-01-02T15:22:04
+- 生成时间: 2027-01-02T15:51:18
 - 性质: 周末复盘/下周准备；只读，不构成交易指令。
 
 ## 1. 本周市场
@@ -23,22 +23,19 @@
 
 - 旧快照历史负持仓记录 ['002028'] 未在新内置快照出现（执行层仍按0隔离，缺清零证据）
 - 方向台账只有 auto-base，无人工三层预测: 2027-01-04 (rows=1, auto=1); 需补 A/B/C/D 登记或明确说明
-- tick采集缺失: 最新20261030 < 上一交易日20261231 (Windows 15:10任务; 自动重试=False)
+- tick采集缺失: 最新20261030 < 上一交易日20261231 (Windows 15:10任务; 自动重试=None)
 - tick采集覆盖不足: 83/200 skipped=[] errors=117
 
 ## 4. 研究与人工队列
 
-- 研究流水线待决: 3 条
-  - H20261227_box_breakout: 达瓦斯箱体突破日线版（CSI800 PIT，2019-2026） (testing)
-  - H20261227_shortline_video_proxy: 头条短线打法日线代理（小盘活跃+昨日强势，T+1开盘，TP11%/SL6.6%/次日低开割） (testing)
-  - H20261227_cb_conversion_arb: 可转债折价转股套利（T收盘折价信号，T+1开盘买CB，T+2收盘估值卖） (testing)
-- 审阅包: {"pending_hypotheses": 3, "evolution_candidates": 14, "conclusions_needs_review": 10}
+- 研究流水线待决: 0 条
+- 审阅包: {"pending_hypotheses": 0, "evolution_candidates": 4, "conclusions_needs_review": 10}
 
 ## 5. 数据质量 / 血缘 / 消息覆盖 / 日历
 
 - 周检: weekly_data_quality_20270101.json as_of=2027-01-01 FAIL=0
 - 日线血缘: {"status": "missing", "note": "forward tagging starts next trading-day update"}
-- 消息源覆盖: {"ts": "2027-01-02T14:30:01", "sources_ok": ["sina_global", "csrc", "sse", "szse", "mof", "gov_cn"], "sources_fail": [], "precheck_file": "news_precheck_20270102.json", "n_material": 315, "n_policy_hit": 308, "feed_incomplete": false}
+- 消息源覆盖: {"ts": "2027-01-02T15:30:01", "sources_ok": ["sina_global", "csrc", "sse", "szse", "mof", "gov_cn"], "sources_fail": [], "precheck_file": "news_precheck_20270102.json", "n_material": 315, "n_policy_hit": 308, "feed_incomplete": false}
 - 日历覆盖: {"ok": true, "n_missing": 0, "missing": []}
 - 下一批交易日: 2027-01-04, 2027-01-05, 2027-01-06, 2027-01-07, 2027-01-08
 
