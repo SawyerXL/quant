@@ -8,6 +8,7 @@
 
 ACCOUNT_ID = "80008641"
 SNAPSHOT_ENABLED = True
+ACCOUNT_DEBUG_ALL = False  # set True only for one-off reconciliation diagnosis
 
 
 def _get(obj, names, default=None):
@@ -63,7 +64,7 @@ def _account():
     a = raw[0] if raw else None
     if a is None:
         return {}
-    return {
+    out = {
         "total": _round(_get(a, ["m_dBalance", "m_dTotalAsset", "total_assets"]), 2),
         "cash": _round(_get(a, ["m_dAvailable", "cash"]), 2),
         "market": _round(_get(a, ["m_dInstrumentValue", "market_value"]), 2),
@@ -91,6 +92,22 @@ def _account():
         "today_sell_balance": _opt_round(_get(a, ["m_dTodaySellBalance"]), 2),
         "cash_in": _opt_round(_get(a, ["m_dCashIn"]), 2),
     }
+    if ACCOUNT_DEBUG_ALL:
+        dbg = {}
+        try:
+            for name in dir(a):
+                if not name.startswith("m_"):
+                    continue
+                try:
+                    v = getattr(a, name)
+                except Exception:
+                    continue
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    dbg[name] = round(float(v), 4)
+            out["all_numeric"] = dbg
+        except Exception as e:
+            out["all_numeric_error"] = str(e)[:120]
+    return out
 
 
 def _positions():
