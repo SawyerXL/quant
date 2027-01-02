@@ -41,6 +41,9 @@ def archive_current(payload: dict) -> Path:
     day = str(snap.get("ts", ""))[:10]
     if not day:
         raise ValueError("snapshot ts missing")
+    from scripts.qmt_snapshot_from_log import _is_trading_day
+    if not _is_trading_day(day):
+        return _archive_path(day)  # do not persist weekend/test snapshots into NAV archive
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
     p = _archive_path(day)
     if not p.exists():
