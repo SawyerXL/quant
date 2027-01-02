@@ -119,6 +119,6 @@
   覆盖上表全部检查点，含 09:20 `desk_open_brief.py`；核查 0 missing。
 - 核查：`.venv/bin/python scripts/desk_calendar_check.py`（对照已安装 crontab 与
   `config/desk_calendar.json`，缺失项退出 1；产物 `reports/desk/calendar_check_*.md/json`）。
-- 已知未闭环（非排程问题）：QMT 内置模型已通过 GUI 导入，只读快照 `P2_SNAPSHOT_V5` 运行中（execute 模型已保存未启动）；45.14/43.88 对账差额已关闭（QMT `total=cash+m_dCurrMargin`，gap 为 CB 估值口径差）；NAV/纸面账本已于 2026-12-31 按 30/70 重置为种子 1.0；002028 已澄清为旧外部 Matrix 账户历史伪影、当前内置账户无该券；遗留 600000 100 股处置、tick 采集缺口（券商无法开通 XtMiniQmt，已按方案 C 暂停、告警保留）、邮件临时关闭待用户裁定。
+- 已知未闭环（非排程问题）：QMT 内置模型已通过 GUI 导入，只读快照 `P2_SNAPSHOT_V5` 运行中（execute 模型已保存未启动）；45.14/43.88 对账差额已关闭（QMT `total=cash+m_dCurrMargin`，gap 为 CB 估值口径差）；NAV/纸面账本已于 2026-12-31 按 30/70 重置为种子 1.0；002028 已澄清为旧外部 Matrix 账户历史伪影、当前内置账户无该券；600000 100 股已决定保留（测试遗留，监控）；tick 采集缺口（券商无法开通 XtMiniQmt，已按方案 C 暂停、告警保留）；邮件维持暂时关闭（本地 outbox）；真实 1M 账户/QMT 权限待券商。
 - 自动化边界：预测人工三层登记、研究 decide、参数变更、实盘开启仍需用户；其余
   数据/对账/健康/告警/CI/备份按本日历自动运转。
