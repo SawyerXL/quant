@@ -19,8 +19,22 @@ from monitoring.alerts import send_alert
 CACHE = Path("data_store/meta/cb_expiry_watch.parquet")
 HISTORY = Path("data_store/meta/cb_expiry_jsl_history.parquet")
 POS_FILE = Path("logs/qmt_positions_latest.json")
+BUILTIN_SNAP = Path("logs/qmt_snapshot_latest.json")
+CAL_PATH = Path("data_store/meta/trade_calendar.parquet")
+CB_PREFIXES = ("110", "111", "113", "118", "123", "127", "128")
 URGENT_DAYS = 5      # 自然日
 NOTICE_DAYS = 35     # 2026-09-23 定: 覆盖 10-09/10-16/10-27 三只 (自然日)
+
+
+def _prev_trading_day(today_str: str):
+    try:
+        df = pd.read_parquet(CAL_PATH)
+        col = "trade_date" if "trade_date" in df.columns else df.columns[0]
+        past = sorted(d for d in {str(x)[:10] for x in df[col]} if d < today_str)
+        return past[-1] if past else None
+    except Exception as e:
+        logger.warning(f"读取交易日历失败({e}), 不校验内置快照日期")
+        return None
 
 
 def fetch_jsl():
@@ -46,12 +60,29 @@ def fetch_jsl():
 
 
 def load_held():
+    """内置快照优先；旧的 qmt_positions_latest.json 自 2026-10-27 已冻结，仅回退。"""
+    prev_td = _prev_trading_day(str(date.today()))
+    if BUILTIN_SNAP.exists():
+        try:
+            from scripts.builtin_snapshot import load_builtin_snapshot
+            bs = load_builtin_snapshot(BUILTIN_SNAP, expected_date=prev_td)
+            if bs.get("fresh") and bs.get("status") == "ok":
+                pos = bs.get("positions") or {}
+                cb = {str(k).split(".")[0] for k, v in pos.items()
+                      if isinstance(v, dict) and v.get("volume", 0) > 0
+                      and str(k).split(".")[0][:3] in CB_PREFIXES}
+                return cb, bs.get("ts")
+            logger.warning(
+                f"内置快照不可用({bs.get('status')}:{bs.get('error') or bs.get('ts')}), "
+                f"回退旧持仓快照")
+        except Exception as e:
+            logger.warning(f"读内置快照失败({e}), 回退旧持仓快照")
     if not POS_FILE.exists():
         return set(), None
     d = json.loads(POS_FILE.read_text(encoding="utf-8"))
     cb = {str(k).split(".")[0] for k, v in d.get("positions", {}).items()
           if isinstance(v, dict) and v.get("volume", 0) > 0
-          and str(k)[:3] in ("110", "111", "113", "118", "123", "127", "128")}
+          and str(k).split(".")[0][:3] in CB_PREFIXES}
     ts = d.get("exported_at", "")
     return cb, ts
 
